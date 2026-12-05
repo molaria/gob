@@ -248,6 +248,108 @@
   color: var(--color-ink-secondary);
 }
 
+/* ---------- Höstens anmälningar: staplar med siffran som text ---------- */
+.gob-enkat-attendance {
+  padding: var(--space-6) var(--space-6) var(--space-5);
+  background: var(--color-canvas);
+  border-radius: var(--radius-lg);
+}
+
+.gob-enkat-attendance__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-xl);
+  color: var(--color-ink);
+}
+
+.gob-enkat-attendance__sub {
+  margin: var(--space-2) 0 var(--space-5);
+  font-size: var(--text-md);
+  color: var(--color-ink-secondary);
+}
+
+.gob-enkat-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.gob-enkat-bar {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+}
+
+.gob-enkat-bar__n {
+  margin-block-end: var(--space-2);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+}
+
+.gob-enkat-bar__track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 110px;
+  background: var(--color-line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.gob-enkat-bar__fill {
+  display: block;
+  width: 100%;
+  background: var(--color-accent);
+}
+
+.gob-enkat-bar__d {
+  margin-block-start: var(--space-2);
+  font-size: var(--text-2xs);
+  color: var(--color-ink-secondary);
+  white-space: nowrap;
+}
+
+.gob-enkat-attendance__text {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+  color: var(--color-ink);
+}
+
+@media (max-width: 560px) {
+  .gob-enkat-attendance {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  /* Tio staplar per rad, så att siffrorna går att läsa. */
+  .gob-enkat-bars {
+    flex-wrap: wrap;
+    gap: var(--space-5) 4px;
+  }
+
+  .gob-enkat-bar {
+    flex: 0 0 calc((100% - 36px) / 10);
+  }
+
+  .gob-enkat-bar__track {
+    height: 70px;
+  }
+
+  /* Datumen får inte plats under 20 staplar på smal skärm. Extremvärdena
+     står i meningen under, och varje stapel har sitt antal ovanför. */
+  .gob-enkat-bar__d {
+    display: none;
+  }
+}
+
 /* ---------- Långa listor (sånger): tätare, två kolumner på bred skärm ---------- */
 .gob-enkat-card .gob-enkat-compact .form-checkboxes {
   gap: var(--space-3);

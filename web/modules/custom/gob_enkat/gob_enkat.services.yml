@@ -2,6 +2,9 @@ services:
   gob_enkat.storage:
     class: Drupal\gob_enkat\SurveyStorage
     arguments: ['@logger.factory']
+  gob_enkat.attendance_summary:
+    class: Drupal\gob_enkat\AttendanceSummary
+    arguments: ['@database']
   gob_enkat.login_redirect:
     class: Drupal\gob_enkat\EventSubscriber\LoginRedirectSubscriber
     arguments: ['@current_user', '@url_generator']

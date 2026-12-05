@@ -6,6 +6,7 @@ use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\Site\Settings;
+use Drupal\gob_enkat\AttendanceSummary;
 use Drupal\gob_enkat\SurveyStorage;
 use Drupal\user\UserDataInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -31,6 +32,7 @@ class SurveyForm extends FormBase {
     protected UserDataInterface $userData,
     protected AccountProxyInterface $account,
     protected SurveyStorage $storage,
+    protected AttendanceSummary $attendanceSummary,
   ) {}
 
   public static function create(ContainerInterface $container): static {
@@ -38,6 +40,7 @@ class SurveyForm extends FormBase {
       $container->get('user.data'),
       $container->get('current_user'),
       $container->get('gob_enkat.storage'),
+      $container->get('gob_enkat.attendance_summary'),
     );
   }
 
@@ -92,8 +95,14 @@ class SurveyForm extends FormBase {
         'Gemenskapen först, men jag vill gärna bli utmanad lite mer.',
         'Gemenskapen först. Hellre en trevlig kväll än extra repetition.',
       ]),
+      $choice('prioritet', $t2, 'Kören blir bäst när alla är på plats. Hur ser du på ditt eget deltagande?', [
+        'Övningarna går före det mesta. Jag är med om det inte är helt omöjligt.',
+        'Jag prioriterar övningarna, men kan behöva missa någon gång per termin.',
+        'Jag kommer när det passar. Ibland går annat före.',
+        'Jag har svårt att prioritera övningarna just nu.',
+      ]),
       $choice('ovning_hemma', $t2, 'Hur mycket övar du hemma mellan övningarna?', [
-        'Inte alls', 'Någon gång', 'Varje vecka', 'Flera gånger i veckan',
+        'Flera gånger i veckan', 'Varje vecka', 'Någon gång', 'Inte alls',
       ]),
       $choice('storre_projekt', $t2, 'Skulle du kunna tänka dig att lägga extra tid, till exempel en helg eller några extra övningar, på ett större projekt?', [
         'Ja, gärna', 'Ja, om det passar', 'Nej',
@@ -105,14 +114,14 @@ class SurveyForm extends FormBase {
       $multi('sanger_mest', $t3, 'Vi har sjungit dessa sånger under höstterminen. Vilka sånger tyckte du mest om?', static::getSongs(), FALSE, TRUE),
       $multi('sanger_minst', $t3, 'Vilka sånger tyckte du minst om?', static::getSongs(), FALSE, TRUE),
       $choice('stamdelning', $t3, 'Hur mycket stämdelning vill du ha?', [
-        '3-stämmigt', '4-stämmigt', '5-stämmigt eller mer',
+        '5-stämmigt eller mer', '4-stämmigt', '3-stämmigt',
       ]),
 
       $choice('framtraden_termin', $t4, 'Hur många framträdanden per termin är lagom för dig?', [
-        '1–2', '3–4', 'Fler',
+        'Fler', '3–4', '1–2',
       ]),
       $choice('onsdagar', $t4, 'Är onsdagar fortfarande en bra dag för dig?', [
-        'Ja', 'Nej', 'Ibland',
+        'Ja', 'Ibland', 'Nej',
       ]),
       $choice('tiden', $t4, 'Är tiden 18.20–20.35, med fika först och sång från 18.50, bra för dig?', [
         'Ja', 'Nej, för tidigt', 'Nej, för sent',
@@ -130,7 +139,7 @@ class SurveyForm extends FormBase {
       $scale('folja_dirigent', $t5, 'Hur lätt är det att följa dirigenten?', 'Svårt', 'Mycket lätt'),
 
       $choice('lyssning', $t6, 'Hur ofta använder du lyssningsexemplen på hemsidan?', [
-        'Aldrig', 'Ibland', 'Ofta', 'Inför varje övning',
+        'Inför varje övning', 'Ofta', 'Ibland', 'Aldrig',
       ]),
       $scale('hitta_noter', $t6, 'Hur lätt är det att hitta noter och information på hemsidan?', 'Svårt', 'Mycket lätt'),
       $choice('anmalan_system', $t6, 'Fungerar systemet med anmälan och avanmälan bra för dig?', [
@@ -142,7 +151,7 @@ class SurveyForm extends FormBase {
 
       $scale('valkommen', $t7, 'Känner du dig välkommen och sedd i kören?', 'Inte alls', 'Helt och hållet'),
       $choice('sociala', $t7, 'Skulle du vilja ha fler sociala aktiviteter utöver övningarna?', [
-        'Ja', 'Nej', 'Kanske',
+        'Ja', 'Kanske', 'Nej',
       ]),
 
       $choice('fortsatta', $t8, 'Tänker du fortsätta i kören till våren?', [
@@ -286,6 +295,10 @@ class SurveyForm extends FormBase {
           '#attributes' => ['class' => ['gob-enkat-card']],
         ];
       }
+      // Före frågan om deltagande visas hur hösten faktiskt har sett ut.
+      if ($question['slug'] === 'prioritet' && ($summary = $this->buildAttendanceSummary())) {
+        $form[$theme_key]['attendance_summary'] = $summary;
+      }
       $name = 'q_' . $question['slug'];
       $element = ['#title' => $question['title'], '#required' => FALSE];
       switch ($question['type']) {
@@ -349,6 +362,60 @@ class SurveyForm extends FormBase {
     $form['actions'] = ['#type' => 'actions'];
     $form['actions']['submit'] = ['#type' => 'submit', '#value' => 'Skicka in'];
     return $form;
+  }
+
+  /**
+   * Staplar över hur många som anmält sig till höstens övningar.
+   *
+   * Bara gruppsiffror. Varje stapel har sitt antal som text, så inget bärs
+   * av höjd eller färg ensam.
+   */
+  protected function buildAttendanceSummary(): ?array {
+    $summary = $this->attendanceSummary->getSummary();
+    if (!$summary) {
+      return NULL;
+    }
+    $items = [];
+    foreach ($summary['items'] as $item) {
+      $items[] = [
+        'label' => $item['date']->format('j/n'),
+        'count' => $item['count'],
+        'pct' => $item['pct'],
+      ];
+    }
+    $first = reset($summary['items']);
+    $low = NULL;
+    foreach ($summary['items'] as $item) {
+      if ($item['count'] === $summary['min']) {
+        $low = $item;
+        break;
+      }
+    }
+    return [
+      '#type' => 'inline_template',
+      '#template' => '<div class="gob-enkat-attendance form-item">
+        <p class="gob-enkat-attendance__title">Så här har hösten sett ut</p>
+        <p class="gob-enkat-attendance__sub">Antal som anmält sig till varje tillfälle i höst, av {{ members }} medlemmar.</p>
+        <ol class="gob-enkat-bars">
+          {% for item in items %}
+            <li class="gob-enkat-bar">
+              <span class="gob-enkat-bar__n">{{ item.count }}</span>
+              <span class="gob-enkat-bar__track"><span class="gob-enkat-bar__fill" style="height: {{ item.pct }}%"></span></span>
+              <span class="gob-enkat-bar__d">{{ item.label }}</span>
+            </li>
+          {% endfor %}
+        </ol>
+        <p class="gob-enkat-attendance__text">I snitt anmälde sig {{ average }} av {{ members }} till ett tillfälle. Lägst var vi {{ min }} ({{ low }}), högst {{ max }}.</p>
+      </div>',
+      '#context' => [
+        'members' => $summary['members'],
+        'items' => $items,
+        'average' => $summary['average'],
+        'min' => $summary['min'],
+        'max' => $summary['max'],
+        'low' => $low['date']->format('j/n'),
+      ],
+    ];
   }
 
   /**
