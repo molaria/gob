@@ -118,16 +118,16 @@ class SurveyForm extends FormBase {
       ]),
 
       $choice('framtraden_termin', $t4, 'Hur många framträdanden per termin är lagom för dig?', [
-        'Fler', '3–4', '1–2',
+        '> 4', '4', '3', '2', '1',
       ]),
       $choice('onsdagar', $t4, 'Är onsdagar fortfarande en bra dag för dig?', [
-        'Ja', 'Ibland', 'Nej',
+        'Ja', 'Nej',
       ]),
       $choice('tiden', $t4, 'Är tiden 18.20–20.35, med fika först och sång från 18.50, bra för dig?', [
         'Ja', 'Nej, för tidigt', 'Nej, för sent',
       ]),
       $multi('missar_skal', $t4, 'Vad är det vanligaste skälet till att du missar en övning?', [
-        'Arbete', 'Familj', 'Hälsa', 'För tröttsamt', self::OTHER,
+        'Arbete', 'Familj', 'Hälsa', 'Jag är för trött efter dagen', self::OTHER,
       ], TRUE),
 
       $choice('tid_stamma', $t5, 'Får du tillräckligt med tid att lära dig din stämma under övningarna?', [
@@ -365,10 +365,10 @@ class SurveyForm extends FormBase {
   }
 
   /**
-   * Staplar över hur många som anmält sig till höstens övningar.
+   * Staplar över hur många som anmält sig, avanmält sig eller inte svarat.
    *
-   * Bara gruppsiffror. Varje stapel har sitt antal som text, så inget bärs
-   * av höjd eller färg ensam.
+   * Bara gruppsiffror. Varje stapel har sina tal som text, och "saknar
+   * besked" skiljs från "kommer" med mönster och förklaring, inte bara färg.
    */
   protected function buildAttendanceSummary(): ?array {
     $summary = $this->attendanceSummary->getSummary();
@@ -376,36 +376,50 @@ class SurveyForm extends FormBase {
       return NULL;
     }
     $items = [];
+    $low = [];
     foreach ($summary['items'] as $item) {
       $items[] = [
         'label' => $item['date']->format('j/n'),
-        'count' => $item['count'],
-        'pct' => $item['pct'],
+        'attending' => $item['attending'],
+        'declined' => $item['declined'],
+        'unanswered' => $item['unanswered'],
+        'pct_attending' => $item['pct_attending'],
+        'pct_unanswered' => $item['pct_unanswered'],
+        'pct_declined' => $item['pct_declined'],
+        'performance' => $item['performance'],
       ];
-    }
-    $first = reset($summary['items']);
-    $low = NULL;
-    foreach ($summary['items'] as $item) {
-      if ($item['count'] === $summary['min']) {
-        $low = $item;
-        break;
+      // Alla tillfällen med lägst antal (det kan vara flera).
+      if ($item['attending'] === $summary['min']) {
+        $low[] = $item['date']->format('j/n');
       }
     }
     return [
       '#type' => 'inline_template',
       '#template' => '<div class="gob-enkat-attendance form-item">
         <p class="gob-enkat-attendance__title">Så här har hösten sett ut</p>
-        <p class="gob-enkat-attendance__sub">Antal som anmält sig till varje tillfälle i höst, av {{ members }} medlemmar.</p>
+        <p class="gob-enkat-attendance__sub">Så har vi svarat på varje tillfälle i höst. Vi är {{ members }} medlemmar.</p>
+        <ul class="gob-enkat-legend">
+          <li><i class="gob-enkat-legend__key gob-enkat-legend__key--yes"></i>Kommer</li>
+          <li><i class="gob-enkat-legend__key gob-enkat-legend__key--no"></i>Kommer inte</li>
+          <li><i class="gob-enkat-legend__key gob-enkat-legend__key--none"></i>Saknar besked (siffran under)</li>
+          <li><i class="gob-enkat-legend__key gob-enkat-legend__key--event"></i>Framträdande</li>
+        </ul>
         <ol class="gob-enkat-bars">
           {% for item in items %}
-            <li class="gob-enkat-bar">
-              <span class="gob-enkat-bar__n">{{ item.count }}</span>
-              <span class="gob-enkat-bar__track"><span class="gob-enkat-bar__fill" style="height: {{ item.pct }}%"></span></span>
+            <li class="gob-enkat-bar{{ item.performance ? " gob-enkat-bar--event" : "" }}" title="{{ item.label }}{{ item.performance ? " (framträdande)" : "" }}: {{ item.attending }} kommer, {{ item.unanswered }} saknar besked, {{ item.declined }} kommer inte">
+              <span class="gob-enkat-bar__n">{{ item.attending }}</span>
+              <span class="gob-enkat-bar__track">
+                <span class="gob-enkat-bar__fill" style="height: {{ item.pct_attending }}%"></span>
+                <span class="gob-enkat-bar__no" style="height: {{ item.pct_declined }}%"></span>
+                <span class="gob-enkat-bar__none" style="height: {{ item.pct_unanswered }}%"></span>
+              </span>
+              <span class="gob-enkat-bar__m">{{ item.unanswered }}</span>
               <span class="gob-enkat-bar__d">{{ item.label }}</span>
+              <span class="visually-hidden">{{ item.label }}{{ item.performance ? " (framträdande)" : "" }}: {{ item.attending }} kommer, {{ item.unanswered }} saknar besked, {{ item.declined }} kommer inte.</span>
             </li>
           {% endfor %}
         </ol>
-        <p class="gob-enkat-attendance__text">I snitt anmälde sig {{ average }} av {{ members }} till ett tillfälle. Lägst var vi {{ min }} ({{ low }}), högst {{ max }}.</p>
+        <p class="gob-enkat-attendance__text">I snitt svarade {{ average.attending }} av {{ members }} att de kommer till ett tillfälle, {{ average.declined }} att de inte kommer och {{ average.unanswered }} hade inte svarat. Lägst var vi {{ min }} ({{ low }}), högst {{ max }}.</p>
       </div>',
       '#context' => [
         'members' => $summary['members'],
@@ -413,7 +427,7 @@ class SurveyForm extends FormBase {
         'average' => $summary['average'],
         'min' => $summary['min'],
         'max' => $summary['max'],
-        'low' => $low['date']->format('j/n'),
+        'low' => count($low) > 3 ? 'flera tillfällen' : implode(' och ', $low),
       ],
     ];
   }
