@@ -2,3 +2,8 @@ survey:
   css:
     theme:
       css/enkat.css: {}
+  js:
+    js/enkat.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

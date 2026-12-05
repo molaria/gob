@@ -1,24 +1,404 @@
-/* Enkäten: små tillägg ovanpå temats formulärstil. */
-.gob-enkat-intro {
-  margin-block-end: 1.5rem;
-  padding: 1rem 1.25rem;
-  background: var(--color-info-tint);
-  color: var(--color-info-ink);
-  border-radius: 12px;
+/* Enkäten: kortlayout med stora tryckytor, i temats färger. */
+
+.gob-enkat-form {
+  max-width: 760px;
 }
 
-.gob-enkat-form fieldset {
-  margin-block-end: 1.5rem;
+/* ---------- Huvud: samma stillsamma språk som framsidan ---------- */
+.gob-enkat-head {
+  margin-block-end: var(--space-8);
 }
 
-/* Skalfrågor: knapparna 1-5 på en rad, med siffran som text. */
-.gob-enkat-scale .form-radios,
-.gob-enkat-scale .js-form-type-radio {
-  display: inline-block;
+.gob-enkat-eyebrow {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-accent-strong);
 }
 
-.gob-enkat-scale .form-radios {
+.gob-enkat-lede {
+  margin: 0;
+  max-width: 34em;
+  font-size: var(--text-xl);
+  line-height: var(--leading-snug);
+  color: var(--color-ink);
+}
+
+/* De fem prickarna ur logotypen, som på framsidan. */
+.gob-enkat-dots {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
+  gap: 9px;
+  margin-block-start: var(--space-7);
+}
+
+.gob-enkat-dots i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.gob-enkat-dots i:nth-child(1) { background: var(--dot-purple); }
+.gob-enkat-dots i:nth-child(2) { background: var(--dot-red); }
+.gob-enkat-dots i:nth-child(3) { background: var(--dot-gold); }
+.gob-enkat-dots i:nth-child(4) { background: var(--dot-navy); }
+.gob-enkat-dots i:nth-child(5) { background: var(--dot-plum); }
+
+/* ---------- Temakort ---------- */
+.gob-enkat-form {
+  counter-reset: gob-enkat-theme;
+}
+
+.gob-enkat-card {
+  min-width: 0;
+  margin: 0 0 var(--space-6);
+  padding: var(--space-8) var(--space-8) var(--space-7);
+  background: var(--color-surface-raised);
+  border: 0;
+  border-radius: 20px;
+  box-shadow: 0 1px 3px rgba(34, 41, 59, 0.15);
+}
+
+.gob-enkat-card > legend {
+  display: block;
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 var(--space-5);
+}
+
+.gob-enkat-card > legend .fieldset-legend {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-tight);
+  color: var(--color-accent-strong);
+}
+
+/* Temats nummer i en cirkel ovanför rubriken. */
+.gob-enkat-card > legend .fieldset-legend::before {
+  counter-increment: gob-enkat-theme;
+  content: counter(gob-enkat-theme);
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-block-end: var(--space-4);
+  background: var(--color-accent-tint);
+  color: var(--color-accent-strong);
+  font-size: var(--text-lg);
+  border-radius: 50%;
+}
+
+/* Innehållet börjar under en flytande legend. */
+.gob-enkat-card legend + .fieldset-wrapper {
+  clear: both;
+}
+
+/* Varje fråga i kortet, åtskilda av en tunn linje. */
+.gob-enkat-card > .fieldset-wrapper > :is(.form-item, .fieldgroup) + :is(.form-item, .fieldgroup) {
+  margin-block-start: var(--space-7);
+  padding-block-start: var(--space-7);
+  border-top: var(--border-hairline);
+}
+
+/* "Annat, vad?" hör ihop med frågan ovanför: ingen linje emellan. */
+.gob-enkat-card > .fieldset-wrapper > .fieldgroup + .form-type-textfield {
+  margin-block-start: var(--space-4);
+  padding-block-start: 0;
+  border-top: 0;
+}
+
+.gob-enkat-card .form-item,
+.gob-enkat-card .fieldgroup {
+  margin-block: 0;
+}
+
+.gob-enkat-card fieldset.fieldgroup {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.gob-enkat-card fieldset.fieldgroup > legend {
+  display: block;
+  float: left;
+  width: 100%;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+}
+
+.gob-enkat-card fieldset.fieldgroup > legend .fieldset-legend,
+.gob-enkat-card .form-type-textarea > label,
+.gob-enkat-card .form-type-textfield > label {
+  display: block;
+  margin-block-end: var(--space-4);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+  color: var(--color-ink);
+}
+
+.gob-enkat-card .description {
+  margin-block-start: var(--space-4);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-md);
+}
+
+/* ---------- Val som stora kort ---------- */
+.gob-enkat-card .form-radios,
+.gob-enkat-card .form-checkboxes {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.gob-enkat-card .form-type-radio,
+.gob-enkat-card .form-type-checkbox {
+  position: relative;
+  margin: 0;
+  background: var(--color-surface-raised);
+  border: 2px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  transition: background var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out);
+}
+
+.gob-enkat-card .form-type-radio:hover,
+.gob-enkat-card .form-type-checkbox:hover {
+  border-color: var(--color-line-strong);
+}
+
+/* Den riktiga rutan ligger kvar (tangentbord, skärmläsare) men syns inte. */
+.gob-enkat-card .form-type-radio input,
+.gob-enkat-card .form-type-checkbox input {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.gob-enkat-card .form-type-radio label,
+.gob-enkat-card .form-type-checkbox label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-height: 56px;
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+  cursor: pointer;
+}
+
+/* Markeringen: cirkel för ett val, rundad ruta för flera. */
+.gob-enkat-card .form-type-radio label::before,
+.gob-enkat-card .form-type-checkbox label::before {
+  content: "";
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 2px solid var(--color-line-strong);
+  background: var(--color-surface-raised);
+  color: var(--color-on-accent);
+  font-weight: var(--weight-display);
+  font-size: var(--text-md);
+  line-height: 1;
+  border-radius: 50%;
+}
+
+.gob-enkat-card .form-type-checkbox label::before {
+  border-radius: var(--radius-sm);
+}
+
+/* Valt: färgad ruta OCH en bock, så färg aldrig står ensam. */
+.gob-enkat-card .form-type-radio:has(input:checked),
+.gob-enkat-card .form-type-checkbox:has(input:checked) {
+  background: var(--color-accent-tint);
+  border-color: var(--color-accent);
+}
+
+.gob-enkat-card .form-type-radio:has(input:checked) label::before,
+.gob-enkat-card .form-type-checkbox:has(input:checked) label::before {
+  content: "✓";
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.gob-enkat-card .form-type-radio:has(input:focus-visible),
+.gob-enkat-card .form-type-checkbox:has(input:focus-visible) {
+  outline: 3px solid var(--color-caution);
+  outline-offset: 2px;
+}
+
+/* Kommentarsfältet hör ihop med frågan ovanför: ingen linje, mindre rubrik. */
+.gob-enkat-card > .fieldset-wrapper > .gob-enkat-comment {
+  margin-block-start: var(--space-4);
+  padding-block-start: 0;
+  border-top: 0;
+}
+
+.gob-enkat-card .gob-enkat-comment > label {
+  font-weight: var(--weight-regular);
+  font-size: var(--text-md);
+  color: var(--color-ink-secondary);
+}
+
+/* ---------- Långa listor (sånger): tätare, två kolumner på bred skärm ---------- */
+.gob-enkat-card .gob-enkat-compact .form-checkboxes {
+  gap: var(--space-3);
+}
+
+.gob-enkat-card .gob-enkat-compact .form-type-checkbox label {
+  min-height: 48px;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-md);
+}
+
+@media (min-width: 700px) {
+  .gob-enkat-card .gob-enkat-compact .form-checkboxes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Skalfrågor: fem lika stora knappar på en rad ---------- */
+.gob-enkat-card .gob-enkat-scale .form-radios {
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-3);
+}
+
+.gob-enkat-card .gob-enkat-scale .form-type-radio label {
+  justify-content: center;
+  min-height: 64px;
+  padding: var(--space-3);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-2xl);
+}
+
+/* Siffran är själva knappen, ingen extra markering. */
+.gob-enkat-card .gob-enkat-scale .form-type-radio label::before {
+  display: none;
+}
+
+.gob-enkat-card .gob-enkat-scale .form-type-radio:has(input:checked) {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.gob-enkat-card .gob-enkat-scale .form-type-radio:has(input:checked) label {
+  color: var(--color-on-accent);
+}
+
+/* ---------- Textfält ---------- */
+.gob-enkat-card textarea,
+.gob-enkat-card input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--space-5);
+  font: inherit;
+  font-size: var(--text-lg);
+  background: var(--color-surface-raised);
+  border: 2px solid var(--color-line);
+  border-radius: var(--radius-lg);
+}
+
+.gob-enkat-card textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.gob-enkat-card textarea:focus,
+.gob-enkat-card input[type="text"]:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+/* ---------- Rensa-knapp (läggs till av enkat.js) ---------- */
+.gob-enkat-clear {
+  margin-block-start: var(--space-3);
+  padding: var(--space-2) 0;
+  background: none;
+  border: 0;
+  color: var(--color-accent-strong);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.gob-enkat-clear[hidden] {
+  display: none;
+}
+
+/* ---------- Skicka ---------- */
+.gob-enkat-form .form-actions {
+  margin: 0;
+  padding: var(--space-6) var(--space-8);
+  background: var(--color-surface-raised);
+  border-radius: 20px;
+  box-shadow: 0 1px 3px rgba(34, 41, 59, 0.15);
+}
+
+.gob-enkat-form .form-submit {
+  padding: var(--space-4) var(--space-9);
+  background: var(--color-accent);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-weight: var(--weight-display);
+  font-size: var(--text-xl);
+  cursor: pointer;
+}
+
+.gob-enkat-form .form-submit:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+.gob-enkat-form .form-submit:focus-visible {
+  outline: 3px solid var(--color-caution);
+  outline-offset: 2px;
+}
+
+/* ---------- Meddelanden (tack, stängd, redan svarat) ---------- */
+.gob-enkat-notice {
+  max-width: 760px;
+  margin: 0;
+  padding: var(--space-9) var(--space-8);
+  background: var(--color-surface-raised);
+  border-radius: 20px;
+  box-shadow: 0 1px 3px rgba(34, 41, 59, 0.15);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-snug);
+  text-align: center;
+  color: var(--color-accent-strong);
+}
+
+@media (max-width: 560px) {
+  .gob-enkat-card {
+    padding: var(--space-7) var(--space-5) var(--space-6);
+  }
+
+  .gob-enkat-form .form-actions {
+    padding: var(--space-5);
+  }
+
+  .gob-enkat-card .gob-enkat-scale .form-type-radio label {
+    min-height: 56px;
+    font-size: var(--text-xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gob-enkat-card * {
+    transition: none !important;
+  }
 }

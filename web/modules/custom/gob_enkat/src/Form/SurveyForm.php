@@ -49,21 +49,24 @@ class SurveyForm extends FormBase {
    * Alla frågor, i den ordning de visas och sparas.
    *
    * Nycklar: slug (CSV-kolumn), theme, title, type (scale|choice|multi|text),
-   * options (för choice/multi), labels (ändpunkter för scale) och other
-   * (TRUE ger en extra kolumn <slug>_annat och ett textfält).
+   * options (för choice/multi), compact (tätare layout för långa listor),
+   * labels (ändpunkter för scale), other
+   * (TRUE ger en extra kolumn <slug>_annat och ett textfält) och comment
+   * (TRUE på choice ger en kolumn <slug>_kommentar och ett frivilligt
+   * kommentarsfält som visas när man har gjort sitt val).
    */
   public static function getQuestions(): array {
     $scale = fn (string $slug, string $theme, string $title, string $low, string $high) => [
       'slug' => $slug, 'theme' => $theme, 'title' => $title, 'type' => 'scale',
       'labels' => [1 => $low, 5 => $high],
     ];
-    $choice = fn (string $slug, string $theme, string $title, array $options) => [
+    $choice = fn (string $slug, string $theme, string $title, array $options, bool $comment = FALSE) => [
       'slug' => $slug, 'theme' => $theme, 'title' => $title, 'type' => 'choice',
-      'options' => $options,
+      'options' => $options, 'comment' => $comment,
     ];
-    $multi = fn (string $slug, string $theme, string $title, array $options, bool $other = FALSE) => [
+    $multi = fn (string $slug, string $theme, string $title, array $options, bool $other = FALSE, bool $compact = FALSE) => [
       'slug' => $slug, 'theme' => $theme, 'title' => $title, 'type' => 'multi',
-      'options' => $options, 'other' => $other,
+      'options' => $options, 'other' => $other, 'compact' => $compact,
     ];
     $text = fn (string $slug, string $theme, string $title) => [
       'slug' => $slug, 'theme' => $theme, 'title' => $title, 'type' => 'text',
@@ -83,29 +86,24 @@ class SurveyForm extends FormBase {
       $text('basta_stund', $t1, 'Vad var höstens bästa stund?'),
       $text('andra_en_sak', $t1, 'Om du fick ändra en sak, vad skulle det vara?'),
 
-      $choice('ambition', $t2, 'Vilket påstående stämmer bäst för dig?', [
-        'Jag sjunger främst för gemenskapen och glädjen',
-        'Jag vill både ha trevligt och utvecklas',
-        'Jag vill att kören satsar mer på kvalitet och utmaningar',
+      $choice('ambition', $t2, 'Om gemenskap och ambition måste vägas mot varandra, vad ska kören prioritera?', [
+        'Kvaliteten först. Jag vill att kören satsar och kräver mer av oss.',
+        'Kvaliteten först, men gemenskapen ska finnas kvar.',
+        'Gemenskapen först, men jag vill gärna bli utmanad lite mer.',
+        'Gemenskapen först. Hellre en trevlig kväll än extra repetition.',
       ]),
       $choice('ovning_hemma', $t2, 'Hur mycket övar du hemma mellan övningarna?', [
         'Inte alls', 'Någon gång', 'Varje vecka', 'Flera gånger i veckan',
       ]),
-      $choice('antal_framtraden', $t2, 'Skulle du vilja ha fler, färre eller lika många framträdanden?', [
-        'Fler', 'Lika många', 'Färre',
-      ]),
-      $multi('storre_projekt', $t2, 'Vore du intresserad av ett större projekt?', [
-        'Egen konsert', 'Körresa', 'Samarbete med andra körer', 'Nej, inte just nu',
+      $choice('storre_projekt', $t2, 'Skulle du kunna tänka dig att lägga extra tid, till exempel en helg eller några extra övningar, på ett större projekt?', [
+        'Ja, gärna', 'Ja, om det passar', 'Nej',
       ]),
 
       $choice('svarighetsgrad', $t3, 'Hur upplever du svårighetsgraden på höstens sånger?', [
         'För lätt', 'Lagom', 'För svår',
-      ]),
-      $text('sanger_mest', $t3, 'Vilka sånger tyckte du mest om?'),
-      $text('sanger_minst', $t3, 'Vilka sånger tyckte du minst om?'),
-      $multi('musik_mer', $t3, 'Vilken sorts musik skulle du vilja sjunga mer av?', [
-        'Psalmer och lovsång', 'Gospel', 'Pop och visor', 'Klassiskt', 'Julmusik', self::OTHER,
       ], TRUE),
+      $multi('sanger_mest', $t3, 'Vi har sjungit dessa sånger under höstterminen. Vilka sånger tyckte du mest om?', static::getSongs(), FALSE, TRUE),
+      $multi('sanger_minst', $t3, 'Vilka sånger tyckte du minst om?', static::getSongs(), FALSE, TRUE),
       $choice('stamdelning', $t3, 'Hur mycket stämdelning vill du ha?', [
         '3-stämmigt', '4-stämmigt', '5-stämmigt eller mer',
       ]),
@@ -155,6 +153,42 @@ class SurveyForm extends FormBase {
   }
 
   /**
+   * Alla sånger som övats och sjungits hösten 2026, i bokstavsordning.
+   *
+   * Används av båda sångfrågorna. Ändra här om listan ska justeras.
+   */
+  public static function getSongs(): array {
+    return [
+      'Adventsljus',
+      'Afrikansk bön',
+      "Ain't No Mountain High Enough",
+      'Bring Him Home',
+      'Christmas Lullaby',
+      'Dotter Sion',
+      'Esmeraldas bön',
+      'Gabriellas sång',
+      'Helige Fader',
+      "I'll Come To Get My People",
+      "I'm dreaming of a white Christmas",
+      'Jingle Bells',
+      'Jul, jul, strålande jul',
+      'Julnattens drama',
+      'Kom till mig',
+      'Kyrie (Orlandi di Lasso)',
+      'Låt gatans stenar ropa',
+      'När juldagsmorgon glimmar',
+      'Portar, öppna er vida',
+      'Rum Tum Tugger',
+      'Se på din värld',
+      'Stilla natt - gospel',
+      'Stilla natt - trad',
+      'The Night That Christ Was Born',
+      'Våga sätta fulla segel',
+      'We wish you a merry Christmas',
+    ];
+  }
+
+  /**
    * CSV-kolumner: en per fråga, "annat" direkt efter sin fråga.
    */
   public static function getColumns(): array {
@@ -163,6 +197,9 @@ class SurveyForm extends FormBase {
       $columns[] = $question['slug'];
       if (!empty($question['other'])) {
         $columns[] = $question['slug'] . '_annat';
+      }
+      if (!empty($question['comment'])) {
+        $columns[] = $question['slug'] . '_kommentar';
       }
     }
     return $columns;
@@ -218,17 +255,36 @@ class SurveyForm extends FormBase {
 
     $form['#attributes']['class'][] = 'gob-enkat-form';
     $form['#attached']['library'][] = 'gob_enkat/survey';
+    // Huvudet: eyebrow med de tre snabbfakta, den fastställda introtexten
+    // och de fem prickarna ur logotypen som signatur.
     $form['intro'] = [
-      '#type' => 'html_tag',
-      '#tag' => 'p',
-      '#value' => 'Tack för att du tar dig tid! Enkäten tar cirka 6–8 minuter. Ingen fråga är obligatorisk – hoppa över det du inte vill svara på. Svaren sparas utan namn, användarkonto, IP-adress eller tidpunkt, så de kan inte kopplas till dig. Sista svarsdag är söndag 20 december.',
-      '#attributes' => ['class' => ['gob-enkat-intro']],
+      '#type' => 'container',
+      '#attributes' => ['class' => ['gob-enkat-head']],
+      'eyebrow' => [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => 'Anonym · cirka 6–8 minuter · svara senast söndag 20 december',
+        '#attributes' => ['class' => ['gob-enkat-eyebrow']],
+      ],
+      'text' => [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => 'Tack för att du tar dig tid! Enkäten tar cirka 6–8 minuter. Ingen fråga är obligatorisk – hoppa över det du inte vill svara på. Det är bra att läsa igenom frågorna först och svara sedan. Svaren sparas utan namn och kan inte kopplas till dig. Sista svarsdag är söndag 20 december.',
+        '#attributes' => ['class' => ['gob-enkat-lede']],
+      ],
+      'dots' => [
+        '#markup' => '<div class="gob-enkat-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>',
+      ],
     ];
 
     foreach (static::getQuestions() as $question) {
       $theme_key = 'theme_' . md5($question['theme']);
       if (!isset($form[$theme_key])) {
-        $form[$theme_key] = ['#type' => 'fieldset', '#title' => $question['theme']];
+        $form[$theme_key] = [
+          '#type' => 'fieldset',
+          '#title' => $question['theme'],
+          '#attributes' => ['class' => ['gob-enkat-card']],
+        ];
       }
       $name = 'q_' . $question['slug'];
       $element = ['#title' => $question['title'], '#required' => FALSE];
@@ -239,7 +295,6 @@ class SurveyForm extends FormBase {
             '#options' => array_combine(range(1, 5), range(1, 5)),
             '#description' => '1 = ' . $question['labels'][1] . ', 5 = ' . $question['labels'][5],
             '#attributes' => ['class' => ['gob-enkat-scale']],
-            '#wrapper_attributes' => ['class' => ['gob-enkat-scale']],
           ];
           break;
 
@@ -249,6 +304,10 @@ class SurveyForm extends FormBase {
 
         case 'multi':
           $element += ['#type' => 'checkboxes', '#options' => array_combine($question['options'], $question['options'])];
+          if (!empty($question['compact'])) {
+            // Långa listor (sånger) läggs tätare, i två kolumner på bred skärm.
+            $element['#attributes']['class'][] = 'gob-enkat-compact';
+          }
           break;
 
         case 'text':
@@ -256,6 +315,25 @@ class SurveyForm extends FormBase {
           break;
       }
       $form[$theme_key][$name] = $element;
+
+      if (!empty($question['comment'])) {
+        // Kommentarsfältet visas så fort något alternativ är valt.
+        $conditions = [];
+        foreach ($question['options'] as $option) {
+          if ($conditions) {
+            $conditions[] = 'or';
+          }
+          $conditions[] = [':input[name="' . $name . '"][value="' . $option . '"]' => ['checked' => TRUE]];
+        }
+        $form[$theme_key][$name . '_kommentar'] = [
+          '#type' => 'textarea',
+          '#title' => 'Vill du kommentera? (frivilligt)',
+          '#rows' => 2,
+          '#maxlength' => 1000,
+          '#wrapper_attributes' => ['class' => ['gob-enkat-comment']],
+          '#states' => ['visible' => $conditions],
+        ];
+      }
 
       if (!empty($question['other'])) {
         // Textfältet visas bara när "Annat" är ikryssat.
@@ -282,6 +360,7 @@ class SurveyForm extends FormBase {
       $name = 'q_' . $question['slug'];
       $value = $form_state->getValue($name);
       $other = '';
+      $comment = '';
       switch ($question['type']) {
         case 'multi':
           $chosen = array_values(array_filter((array) $value));
@@ -298,10 +377,17 @@ class SurveyForm extends FormBase {
 
         default:
           $cell = (string) ($value ?? '');
+          // Kommentaren räknas bara om ett alternativ faktiskt är valt.
+          if (!empty($question['comment']) && $cell !== '') {
+            $comment = $this->cleanText((string) $form_state->getValue($name . '_kommentar'));
+          }
       }
       $row[$question['slug']] = $cell;
       if (!empty($question['other'])) {
         $row[$question['slug'] . '_annat'] = $other;
+      }
+      if (!empty($question['comment'])) {
+        $row[$question['slug'] . '_kommentar'] = $comment;
       }
     }
     return $row;
