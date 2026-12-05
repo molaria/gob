@@ -89,11 +89,11 @@ class SurveyForm extends FormBase {
       $text('basta_stund', $t1, 'Vad var höstens bästa stund?'),
       $text('andra_en_sak', $t1, 'Om du fick ändra en sak, vad skulle det vara?'),
 
-      $choice('ambition', $t2, 'Om gemenskap och ambition måste vägas mot varandra, vad ska kören prioritera?', [
-        'Kvaliteten först. Jag vill att kören satsar och kräver mer av oss.',
-        'Kvaliteten först, men gemenskapen ska finnas kvar.',
-        'Gemenskapen först, men jag vill gärna bli utmanad lite mer.',
-        'Gemenskapen först. Hellre en trevlig kväll än extra repetition.',
+      $choice('ambition', $t2, 'Hur ambitiös tycker du att kören ska vara?', [
+        'Mycket ambitiös. Vi ska ställa höga krav och bli riktigt bra.',
+        'Ganska ambitiös. Vi ska utvecklas, utan att glädjen försvinner.',
+        'Lagom. Vi är bra som vi är och ska framför allt ha trevligt.',
+        'Mindre ambitiös. Gemenskapen är det viktigaste för mig.',
       ]),
       $choice('prioritet', $t2, 'Kören blir bäst när alla är på plats. Hur ser du på ditt eget deltagande?', [
         'Övningarna går före det mesta. Jag är med om det inte är helt omöjligt.',
