@@ -1,0 +1,9 @@
+services:
+  gob_enkat.storage:
+    class: Drupal\gob_enkat\SurveyStorage
+    arguments: ['@logger.factory']
+  gob_enkat.login_redirect:
+    class: Drupal\gob_enkat\EventSubscriber\LoginRedirectSubscriber
+    arguments: ['@current_user', '@url_generator']
+    tags:
+      - { name: event_subscriber }

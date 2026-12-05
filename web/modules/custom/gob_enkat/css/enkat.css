@@ -1,0 +1,24 @@
+/* Enkäten: små tillägg ovanpå temats formulärstil. */
+.gob-enkat-intro {
+  margin-block-end: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--color-info-tint);
+  color: var(--color-info-ink);
+  border-radius: 12px;
+}
+
+.gob-enkat-form fieldset {
+  margin-block-end: 1.5rem;
+}
+
+/* Skalfrågor: knapparna 1-5 på en rad, med siffran som text. */
+.gob-enkat-scale .form-radios,
+.gob-enkat-scale .js-form-type-radio {
+  display: inline-block;
+}
+
+.gob-enkat-scale .form-radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}

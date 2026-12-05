@@ -1,0 +1,14 @@
+<?php
+
+/**
+ * @file
+ * Install hooks for gob_enkat.
+ */
+
+/**
+ * Implements hook_uninstall().
+ */
+function gob_enkat_uninstall(): void {
+  // Tar bort alla "har svarat"-flaggor. CSV-filen rörs medvetet inte.
+  \Drupal::service('user.data')->delete('gob_enkat');
+}
