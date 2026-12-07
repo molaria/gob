@@ -91,8 +91,8 @@ class SurveyForm extends FormBase {
 
       $choice('ambition', $t2, 'Hur ambitiös tycker du att kören ska vara?', [
         'Mycket ambitiös. Vi ska ställa höga krav och bli riktigt bra.',
-        'Ganska ambitiös. Vi ska utvecklas, utan att glädjen försvinner.',
-        'Lagom. Vi är bra som vi är och ska framför allt ha trevligt.',
+        'Ganska ambitiös, med en blandning av svårare och enklare arrangemang.',
+        'Inte så ambitiös, det är viktigare att ha kul med blandad repertoar.',
         'Mindre ambitiös. Gemenskapen är det viktigaste för mig.',
       ]),
       $choice('prioritet', $t2, 'Kören blir bäst när alla är på plats. Hur ser du på ditt eget deltagande?', [
@@ -184,6 +184,7 @@ class SurveyForm extends FormBase {
       'Julnattens drama',
       'Kom till mig',
       'Kyrie (Orlandi di Lasso)',
+      'Let it rain',
       'Låt gatans stenar ropa',
       'När juldagsmorgon glimmar',
       'Portar, öppna er vida',
