@@ -15,9 +15,8 @@ smtp_fromname: 'Kören Gott och Blandat'
 smtp_client_hostname: betelkyrkan.se
 smtp_client_helo: ''
 smtp_allowhtml: true
-smtp_test_address: mats-olof.liljegren@liberalerna.se
 smtp_reroute_address: ''
-smtp_debugging: false
 smtp_debug_level: 1
 prev_mail_system: php_mail
 smtp_keepalive: false
+log_level: 3

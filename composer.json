@@ -40,12 +40,12 @@
         "drupal/quick_node_clone": "^1.22",
         "drupal/realname": "^2.0",
         "drupal/redirect": "^1.11",
-        "drupal/smtp": "^1.4",
+        "drupal/smtp": "^1.6",
         "drupal/time_field": "^2.2",
         "drupal/token": "^1.17",
         "drupal/vapn": "^3.0@alpha",
         "drush/drush": "^13.8",
-        "phpmailer/phpmailer": "^6.12",
+        "phpmailer/phpmailer": "^7.4",
         "psr/log": "^3.0"
     },
     "conflict": {
