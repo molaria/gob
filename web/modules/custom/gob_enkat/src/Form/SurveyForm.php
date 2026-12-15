@@ -116,6 +116,11 @@ class SurveyForm extends FormBase {
       $choice('stamdelning', $t3, 'Hur mycket stämdelning vill du ha?', [
         '5-stämmigt eller mer', '4-stämmigt', '3-stämmigt',
       ]),
+      $choice('konsert_april', $t3, 'Lördag 10 april har vi nästa konsert. Vad vill du att den ska innehålla?', [
+        'Enbart musikallåtar, 12 stycken (krävande)',
+        'Musikallåtar blandat med redan känd repertoar (medel)',
+        'Enbart redan känd repertoar (lättare)',
+      ]),
 
       $choice('framtraden_termin', $t4, 'Hur många framträdanden per termin är lagom för dig?', [
         '> 4', '4', '3', '2', '1',
