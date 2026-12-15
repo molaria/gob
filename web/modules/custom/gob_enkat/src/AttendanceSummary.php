@@ -26,9 +26,10 @@ class AttendanceSummary {
 
   // Fram till enkätens öppning visas de siffror som kontrollerades mot
   // närvarosidan den 5 december 2026 (36 medlemmar), så att förhandsgranskning
-  // blir rätt även i en lokal databas med gamla data. Från öppningen tar
-  // live-uträkningen över, då alla datum har passerat och siffrorna är
-  // slutgiltiga. Inget behöver bytas för hand.
+  // blir rätt även i en lokal databas med gamla data. De två sista raderna
+  // (9/12 och 16/12) är uppdaterade mot produktionsdatabasen den 15 december.
+  // Från öppningen tar live-uträkningen över, då alla datum har passerat och
+  // siffrorna är slutgiltiga. Inget behöver bytas för hand.
   const SNAPSHOT_MEMBERS = 36;
   const SNAPSHOT_UNTIL = '2026-12-17 00:00:00';
 
@@ -53,8 +54,8 @@ class AttendanceSummary {
     ['2026-11-25', 19, 16, 1, FALSE],
     ['2026-11-29', 21, 14, 1, TRUE],
     ['2026-12-02', 24, 11, 1, FALSE],
-    ['2026-12-09', 26, 4, 6, FALSE],
-    ['2026-12-16', 31, 3, 2, TRUE],
+    ['2026-12-09', 27, 8, 1, FALSE],
+    ['2026-12-16', 30, 6, 0, TRUE],
   ];
   const MEMBER_ROLE = 'aktiv_kormedlem';
 
