@@ -147,6 +147,11 @@
   font-size: var(--text-md);
 }
 
+/* Hjälptext mellan frågan och alternativen: luft innan första kortet. */
+.gob-enkat-card .description + .form-radios {
+  margin-block-start: var(--space-4);
+}
+
 /* ---------- Val som stora kort ---------- */
 .gob-enkat-card .form-radios,
 .gob-enkat-card .form-checkboxes {

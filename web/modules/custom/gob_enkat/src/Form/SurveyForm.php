@@ -56,16 +56,18 @@ class SurveyForm extends FormBase {
    * labels (ändpunkter för scale), other
    * (TRUE ger en extra kolumn <slug>_annat och ett textfält) och comment
    * (TRUE på choice ger en kolumn <slug>_kommentar och ett frivilligt
-   * kommentarsfält som visas när man har gjort sitt val).
+   * kommentarsfält som visas när man har gjort sitt val) och description
+   * (på choice: en hjälptext mellan frågan och alternativen, får innehålla
+   * <strong>).
    */
   public static function getQuestions(): array {
     $scale = fn (string $slug, string $theme, string $title, string $low, string $high) => [
       'slug' => $slug, 'theme' => $theme, 'title' => $title, 'type' => 'scale',
       'labels' => [1 => $low, 5 => $high],
     ];
-    $choice = fn (string $slug, string $theme, string $title, array $options, bool $comment = FALSE) => [
+    $choice = fn (string $slug, string $theme, string $title, array $options, bool $comment = FALSE, ?string $description = NULL) => [
       'slug' => $slug, 'theme' => $theme, 'title' => $title, 'type' => 'choice',
-      'options' => $options, 'comment' => $comment,
+      'options' => $options, 'comment' => $comment, 'description' => $description,
     ];
     $multi = fn (string $slug, string $theme, string $title, array $options, bool $other = FALSE, bool $compact = FALSE) => [
       'slug' => $slug, 'theme' => $theme, 'title' => $title, 'type' => 'multi',
@@ -162,6 +164,9 @@ class SurveyForm extends FormBase {
       $choice('fortsatta', $t8, 'Tänker du fortsätta i kören till våren?', [
         'Ja', 'Tveksam', 'Nej',
       ]),
+      $choice('aland_maj', $t8, 'Vill du åka med till Åland 22–23 maj?', [
+        'Ja', 'Nej',
+      ], description: 'Prisuppgift saknas i dagsläget. Utgå från att vi reser till självkostnadspris. <strong>Observera att detta INTE är en anmälan utan en undersökning av intresse.</strong>'),
       $text('synpunkter', $t8, 'Har du andra synpunkter eller idéer?'),
     ];
   }
@@ -319,6 +324,10 @@ class SurveyForm extends FormBase {
 
         case 'choice':
           $element += ['#type' => 'radios', '#options' => array_combine($question['options'], $question['options'])];
+          if (!empty($question['description'])) {
+            // Före alternativen, så att den läses innan man väljer.
+            $element['#description'] = ['#markup' => $question['description']];
+            $element['#description_display'] = 'before';          }
           break;
 
         case 'multi':
