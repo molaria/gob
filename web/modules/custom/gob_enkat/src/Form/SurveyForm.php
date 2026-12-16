@@ -4,6 +4,7 @@ namespace Drupal\gob_enkat\Form;
 
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\Site\Settings;
 use Drupal\gob_enkat\AttendanceSummary;
@@ -33,6 +34,7 @@ class SurveyForm extends FormBase {
     protected AccountProxyInterface $account,
     protected SurveyStorage $storage,
     protected AttendanceSummary $attendanceSummary,
+    protected LockBackendInterface $lock,
   ) {}
 
   public static function create(ContainerInterface $container): static {
@@ -41,6 +43,7 @@ class SurveyForm extends FormBase {
       $container->get('current_user'),
       $container->get('gob_enkat.storage'),
       $container->get('gob_enkat.attendance_summary'),
+      $container->get('lock'),
     );
   }
 
@@ -520,16 +523,33 @@ class SurveyForm extends FormBase {
   }
 
   public function submitForm(array &$form, FormStateInterface $form_state): void {
-    $row = $this->collectRow($form_state);
-    if (!$this->storage->append(static::getColumns(), array_values($row))) {
-      $this->messenger()->addError('Det gick inte att spara dina svar. Försök igen om en stund.');
-      $form_state->setRebuild(TRUE);
-      return;
+    // Ett lås per användare: utan det kan ett dubbelklick hinna spara två
+    // svar innan flaggan är satt. Det andra anropet väntar på det första.
+    $lock = self::MODULE . ':' . $this->account->id();
+    while (!$this->lock->acquire($lock)) {
+      if ($this->lock->wait($lock, 10)) {
+        $this->messenger()->addError('Det gick inte att spara dina svar. Försök igen om en stund.');
+        $form_state->setRebuild(TRUE);
+        return;
+      }
     }
-    // Flaggan sätts först när CSV-skrivningen har lyckats.
-    $this->userData->set(self::MODULE, $this->account->id(), self::FLAG, 1);
-    $form_state->set('submitted', TRUE);
-    $form_state->setRebuild(TRUE);
+    try {
+      // Kontrolleras igen nu när låset är taget.
+      if (!$this->hasAnswered()) {
+        if (!$this->storage->append(static::getColumns(), array_values($this->collectRow($form_state)))) {
+          $this->messenger()->addError('Det gick inte att spara dina svar. Försök igen om en stund.');
+          $form_state->setRebuild(TRUE);
+          return;
+        }
+        // Flaggan sätts först när CSV-skrivningen har lyckats.
+        $this->userData->set(self::MODULE, $this->account->id(), self::FLAG, 1);
+      }
+      $form_state->set('submitted', TRUE);
+      $form_state->setRebuild(TRUE);
+    }
+    finally {
+      $this->lock->release($lock);
+    }
   }
 
 }
