@@ -248,10 +248,10 @@ class SurveyForm extends FormBase {
   }
 
   /**
-   * Förhandsvisning: administratörer ser formuläret före öppningen.
-   * Ingenting sparas och ingen flagga sätts.
+   * Provläge: administratörer kan svara före öppningen. Svaret sparas på
+   * riktigt, så provraden och flaggan tas bort innan länken går ut.
    */
-  protected function isPreview(): bool {
+  protected function isTrial(): bool {
     return $this->getPeriod() === 'before'
       && $this->account->hasPermission('administer site configuration');
   }
@@ -265,15 +265,12 @@ class SurveyForm extends FormBase {
     $form['#cache']['max-age'] = 0;
 
     $message = NULL;
-    if ($form_state->get('previewed')) {
-      $message = 'Förhandsvisning: inget sparades.';
-    }
-    elseif ($form_state->get('submitted')) {
+    if ($form_state->get('submitted')) {
       $message = 'Tack för dina svar! Enkäten är nu inskickad.';
     }
     else {
       $period = $this->getPeriod();
-      if ($period === 'before' && !$this->isPreview()) {
+      if ($period === 'before' && !$this->isTrial()) {
         $message = 'Enkäten öppnar den 17 december.';
       }
       elseif ($period === 'closed') {
@@ -312,9 +309,9 @@ class SurveyForm extends FormBase {
       ],
     ];
 
-    if ($this->isPreview()) {
+    if ($this->isTrial()) {
       $form['intro']['preview'] = [
-        '#markup' => '<p class="gob-enkat-notice">Förhandsvisning för administratör. Enkäten har inte öppnat, så inget sparas.</p>',
+        '#markup' => '<p class="gob-enkat-notice">Provläge för administratör. Enkäten har inte öppnat, men ditt svar sparas på riktigt.</p>',
         '#weight' => -10,
       ];
     }
@@ -528,7 +525,7 @@ class SurveyForm extends FormBase {
   public function validateForm(array &$form, FormStateInterface $form_state): void {
     // Kontrolleras igen här: tiden kan ha gått ut eller ett svar kan ha
     // skickats från en annan flik sedan formuläret öppnades.
-    if ($this->getPeriod() !== 'open' && !$this->isPreview()) {
+    if ($this->getPeriod() !== 'open' && !$this->isTrial()) {
       $form_state->setErrorByName('', 'Enkäten är inte öppen just nu.');
       return;
     }
@@ -542,11 +539,6 @@ class SurveyForm extends FormBase {
   }
 
   public function submitForm(array &$form, FormStateInterface $form_state): void {
-    if ($this->isPreview()) {
-      $form_state->set('previewed', TRUE);
-      $form_state->setRebuild(TRUE);
-      return;
-    }
     // Ett lås per användare: utan det kan ett dubbelklick hinna spara två
     // svar innan flaggan är satt. Det andra anropet väntar på det första.
     $lock = self::MODULE . ':' . $this->account->id();
