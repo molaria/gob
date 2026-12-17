@@ -10,3 +10,6 @@ services:
     arguments: ['@current_user', '@url_generator']
     tags:
       - { name: event_subscriber }
+  gob_enkat.banner:
+    class: Drupal\gob_enkat\SurveyBanner
+    arguments: ['@user.data', '@current_user']

@@ -1,0 +1,22 @@
+<?php
+
+/**
+ * @file
+ * Hooks för gob_enkat.
+ */
+
+/**
+ * Implements hook_preprocess_page().
+ */
+function gob_enkat_preprocess_page(array &$variables): void {
+  // Visas inte för anonyma, och inte på själva enkätsidan.
+  if (\Drupal::currentUser()->isAnonymous()
+    || \Drupal::routeMatch()->getRouteName() === 'gob_enkat.form') {
+    return;
+  }
+  // Platshållare: resten av sidan kan cachas som vanligt.
+  $variables['survey_banner'] = [
+    '#lazy_builder' => ['gob_enkat.banner:build', []],
+    '#create_placeholder' => TRUE,
+  ];
+}

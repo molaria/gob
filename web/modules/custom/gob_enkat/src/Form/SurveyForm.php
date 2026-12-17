@@ -231,7 +231,7 @@ class SurveyForm extends FormBase {
   /**
    * Läget just nu: before, open eller closed.
    */
-  protected function getPeriod(): string {
+  public static function getPeriod(): string {
     // Lokal testväxel: $settings['gob_enkat_test_open'] = TRUE; i settings.php.
     if (Settings::get('gob_enkat_test_open', FALSE)) {
       return 'open';
@@ -252,7 +252,7 @@ class SurveyForm extends FormBase {
    * riktigt, så provraden och flaggan tas bort innan länken går ut.
    */
   protected function isTrial(): bool {
-    return $this->getPeriod() === 'before'
+    return static::getPeriod() === 'before'
       && $this->account->hasPermission('administer site configuration');
   }
 
@@ -269,7 +269,7 @@ class SurveyForm extends FormBase {
       $message = 'Tack för dina svar! Enkäten är nu inskickad.';
     }
     else {
-      $period = $this->getPeriod();
+      $period = static::getPeriod();
       if ($period === 'before' && !$this->isTrial()) {
         $message = 'Enkäten öppnar den 17 december.';
       }
@@ -525,7 +525,7 @@ class SurveyForm extends FormBase {
   public function validateForm(array &$form, FormStateInterface $form_state): void {
     // Kontrolleras igen här: tiden kan ha gått ut eller ett svar kan ha
     // skickats från en annan flik sedan formuläret öppnades.
-    if ($this->getPeriod() !== 'open' && !$this->isTrial()) {
+    if (static::getPeriod() !== 'open' && !$this->isTrial()) {
       $form_state->setErrorByName('', 'Enkäten är inte öppen just nu.');
       return;
     }
