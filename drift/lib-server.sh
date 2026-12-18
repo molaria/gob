@@ -6,6 +6,11 @@
 # Environment overrides exist only so drift/test/run-tests.sh can stub the
 # tools; production uses the defaults.
 
+# Optional per-server settings (SITE_URL, BACKUP_ROOT, UPDATE_COMMAND). The
+# file is untracked, so it survives deploys; see drift/miljo.example.sh.
+# shellcheck disable=SC1091
+[[ -f drift/miljo.local.sh ]] && source drift/miljo.local.sh
+
 DRUSH="${DRUSH:-vendor/bin/drush}"
 PHP_BIN="${PHP_BIN:-php}"
 

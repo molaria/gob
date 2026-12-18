@@ -45,3 +45,4 @@ Thumbs.db
 
 # Local private files directory (Drupal file_private_path)
 /private/
+/drift/miljo.local.sh

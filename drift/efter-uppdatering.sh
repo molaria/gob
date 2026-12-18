@@ -98,7 +98,7 @@ trap 'rm -f "$message"' EXIT
 {
   echo "$subject [skip ci]"
   echo
-  echo "Gjord på servern med ~/bin/drupal-uppdatera.sh och committad"
+  echo "Gjord på servern med ${UPDATE_COMMAND:-~/bin/drupal-uppdatera.sh} och committad"
   echo "automatiskt av drift/efter-uppdatering.sh."
   if [[ -n "$package_changes" ]]; then
     echo

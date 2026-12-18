@@ -9,6 +9,11 @@
 
 set -uo pipefail
 
+# Optional per-server settings (SITE_URL, BACKUP_ROOT, UPDATE_COMMAND). The
+# file is untracked, so it survives deploys; see drift/miljo.example.sh.
+# shellcheck disable=SC1091
+[[ -f drift/miljo.local.sh ]] && source drift/miljo.local.sh
+
 DRUSH="${DRUSH:-vendor/bin/drush}"
 CURL_BIN="${CURL_BIN:-curl}"
 SITE_URL="${SITE_URL:-https://gob.betelkyrkan.se}"

@@ -20,6 +20,11 @@
 
 set -euo pipefail
 
+# Optional per-server settings (SITE_URL, BACKUP_ROOT, UPDATE_COMMAND). The
+# file is untracked, so it survives deploys; see drift/miljo.example.sh.
+# shellcheck disable=SC1091
+[[ -f drift/miljo.local.sh ]] && source drift/miljo.local.sh
+
 DRUSH="${DRUSH:-vendor/bin/drush}"
 COMPOSER_BIN="${COMPOSER_BIN:-composer}"
 BACKUP_ROOT="${BACKUP_ROOT:-$HOME/deploy-backup}"
@@ -83,7 +88,7 @@ if ! git merge-base --is-ancestor HEAD origin/main; then
   echo
   echo "Commits på servern som inte finns på GitHub:"
   git log --oneline origin/main..HEAD | sed 's/^/  /'
-  stop "Servern har egna commits som inte nått GitHub. Kör ~/bin/drupal-uppdatera.sh på servern, så erbjuds en push av dem."
+  stop "Servern har egna commits som inte nått GitHub. Kör ${UPDATE_COMMAND:-~/bin/drupal-uppdatera.sh} på servern, så erbjuds en push av dem."
 fi
 
 if [[ "$head" == "$target" ]] || git merge-base --is-ancestor "$target" HEAD; then
@@ -190,7 +195,7 @@ if [[ "$mode" == "normal" ]]; then
     echo
     echo "Config på servern som skiljer sig från config/sync:"
     sed '/^[[:space:]]*$/d; s/^/  /' <<< "$config_diff"
-    stop "Config har ändrats på servern (troligen i admin) utan att exporteras. Kör ~/bin/drupal-uppdatera.sh på servern, så erbjuds en export och commit."
+    stop "Config har ändrats på servern (troligen i admin) utan att exporteras. Kör ${UPDATE_COMMAND:-~/bin/drupal-uppdatera.sh} på servern, så erbjuds en export och commit."
   fi
 
   echo

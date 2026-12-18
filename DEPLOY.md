@@ -4,6 +4,26 @@ Referens för hur kod, config och Drupal-uppdateringar tar sig mellan din Mac, G
 
 <!-- Pipeline first verified end-to-end: 2026-07-19. Safety gate and server self-commit: 2026-11-18 -->
 
+## Miljöuppgifter (byts vid serverflytt)
+
+Allt serverspecifikt står här och i GitHub-secrets. Resten av dokumentet använder namnen i vänsterkolumnen.
+
+| Namn | Nuvarande värde | Var det används |
+|---|---|---|
+| `$SERVER_USER` | `mol` | SSH-inloggning, filägare (`chown $SERVER_USER:www-data`), secret `DEPLOY_USER` |
+| `$SERVER_HOST` | `e-pro.se` | SSH, secret `DEPLOY_HOST` |
+| `$SERVER_PORT` | `1369` | SSH, secret `DEPLOY_PORT` |
+| `$SERVER_PATH` | `/var/www/gob.betelkyrkan.se` | Projektroten på servern, secret `DEPLOY_PATH` |
+| `$PRIVATE_PATH` | `/var/www/private` | Privata filer, ställs in i serverns `settings.php` |
+| `$SITE_URL` | `https://gob.betelkyrkan.se` | Hälsokontrollen efter deploy (`drift/post-deploy.sh`) |
+| `$UPDATE_COMMAND` | `~/bin/drupal-uppdatera.sh` | Serverns uppdateringsskript (ligger utanför git), nämns i felmeddelanden |
+
+Secrets som ska sättas om på GitHub vid flytt: `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_PATH`.
+
+`$SITE_URL`, `$UPDATE_COMMAND` och `BACKUP_ROOT` (standard `$HOME/deploy-backup`) kan sättas i den ogitade filen `drift/miljo.local.sh` på servern. Kopiera `drift/miljo.example.sh` och ändra det som skiljer. Utan filen gäller standardvärdena ovan.
+
+Utanför git och måste göras om på en ny server: `settings.php` (databas, `hash_salt`, privat sökväg), deploy-nyckeln i serverns `.git/config` (`core.sshCommand`), git-identiteten (`user.name`, `user.email`), nginx-snippeten för Drupal (se `CLAUDE.md`), cronjobbet för `drush cron` och `$UPDATE_COMMAND` själv.
+
 ## Grundprinciperna
 
 1. **En deploy skriver aldrig tyst över något som bara finns på servern.** Vid minsta tvekan stoppas den innan något ändras, och meddelandet säger vad som är fel och vad du gör (se avsnitt h).
@@ -43,7 +63,7 @@ Varje push till `main` startar `.github/workflows/deploy.yml`. Den loggar in på
 **Torrkörning** direkt på servern, ändrar ingenting (fungerar även för en commit på en testgren):
 
 ```sh
-cd /var/www/gob.betelkyrkan.se
+cd $SERVER_PATH
 git fetch origin
 git show <commit>:drift/deploy.sh | bash -s <commit> --dry-run
 ```
@@ -63,7 +83,7 @@ drush cache:warm
 **Vad deployen ALDRIG rör:**
 
 - **Produktionsdatabasens innehåll** (noder, användare, anmälningar). `config:import` ändrar bara *struktur*. `updatedb`/`deploy:hook` skriver bara om ett hook uttryckligen gör det (avsnitt g).
-- **`web/sites/default/files/`**, **`web/sites/default/settings.php`** och **`/var/www/private/`**: inte git-spårade.
+- **`web/sites/default/files/`**, **`web/sites/default/settings.php`** och **`$PRIVATE_PATH`**: inte git-spårade.
 
 ## c) Uppdatera Drupal på servern
 
@@ -111,9 +131,9 @@ Hookarna aktiveras av `core.hooksPath=drift/hooks`, som `lokal-synk.sh` sätter 
 vendor/bin/drush sql:dump --gzip --result-file=$HOME/gob-prod.sql
 
 # på Mac
-scp -P 1369 mol@e-pro.se:~/gob-prod.sql.gz ~/Web/gob/
+scp -P $SERVER_PORT $SERVER_USER@$SERVER_HOST:~/gob-prod.sql.gz ~/Web/gob/
 cd ~/Web/gob && ddev import-db --file=gob-prod.sql.gz
-rsync -avz -e "ssh -p 1369" mol@e-pro.se:/var/www/gob.betelkyrkan.se/web/sites/default/files/ ~/Web/gob/web/sites/default/files/
+rsync -avz -e "ssh -p $SERVER_PORT" $SERVER_USER@$SERVER_HOST:$SERVER_PATH/web/sites/default/files/ ~/Web/gob/web/sites/default/files/
 ddev drush cache:rebuild
 ```
 
@@ -210,7 +230,7 @@ Händer bara om du pushar från Macen just under de minuter en serveruppdatering
 
 ```sh
 # 1. På servern: skicka serverns commit till en egen gren (ändrar inget på servern)
-cd /var/www/gob.betelkyrkan.se
+cd $SERVER_PATH
 git push origin HEAD:refs/heads/serveruppdatering
 
 # 2. På Macen: slå ihop den och pusha (miljön synkas automatiskt av hookarna)
@@ -225,9 +245,9 @@ Deployen går igenom eftersom serverns commit nu finns i historiken för det som
 
 ## j) Felsökning
 
-- **Filrättigheter efter deploy**: deployen körs som `mol` och filer ägs av `mol`. Om något ändå hamnar fel: `chown mol:www-data`, kataloger `755`, filer `644`, `settings.php` alltid `440`.
+- **Filrättigheter efter deploy**: deployen körs som `$SERVER_USER` och filer ägs av `$SERVER_USER`. Om något ändå hamnar fel: `chown $SERVER_USER:www-data`, kataloger `755`, filer `644`, `settings.php` alltid `440`.
 - **`settings.php` får ALDRIG committas.** Den är gitignorerad (`web/sites/*/settings.php`).
-- **Privata filer** (noter, feeds-import) ligger i `/var/www/private/`, utanför webroot och repot. Lokalt motsvaras det av `../private/`.
+- **Privata filer** (noter, feeds-import) ligger i `$PRIVATE_PATH`, utanför webroot och repot. Lokalt motsvaras det av `../private/`.
 - **`php vendor/bin/drush ...` fungerar INTE**: `vendor/bin/drush` är ett skalskript (från Drush 13). Kör det direkt.
 - **Uppladdning gör ingenting på produktionen men fungerar lokalt**: se nginx-fallgropen i `CLAUDE.md`.
 - **Grenen `master` på GitHub** är en rest från den första flytten till servern i juli 2026. Servern spårar `main`.
@@ -243,7 +263,7 @@ drift/test/kor-alla.sh
 Mac-delen körs med macOS egen bash 3.2 (som hookarna får), serverdelen i DDEV-containern (Linux, bash 5, flock, php som servern). För att även testa hela flödet med uppdateringsskriptet:
 
 ```sh
-scp -P 1369 mol@e-pro.se:bin/drupal-uppdatera.sh /tmp/drupal-uppdatera.sh
+scp -P $SERVER_PORT $SERVER_USER@$SERVER_HOST:bin/drupal-uppdatera.sh /tmp/drupal-uppdatera.sh
 UPDATE_SCRIPT=/tmp/drupal-uppdatera.sh drift/test/kor-alla.sh
 ```
 
