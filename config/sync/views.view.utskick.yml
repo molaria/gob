@@ -3,7 +3,6 @@ langcode: sv
 status: true
 dependencies:
   config:
-    - field.storage.node.body
     - system.menu.main
     - taxonomy.vocabulary.tags
     - user.role.authenticated
@@ -12,7 +11,6 @@ dependencies:
   module:
     - node
     - taxonomy
-    - text
     - user
 id: utskick
 label: Utskick
@@ -250,8 +248,7 @@ display:
         - url.query_args
         - 'user.node_grants:view'
         - user.roles
-      tags:
-        - 'config:field.storage.node.body'
+      tags: {  }
   page_1:
     id: page_1
     display_title: Page
@@ -278,5 +275,4 @@ display:
         - url.query_args
         - 'user.node_grants:view'
         - user.roles
-      tags:
-        - 'config:field.storage.node.body'
+      tags: {  }

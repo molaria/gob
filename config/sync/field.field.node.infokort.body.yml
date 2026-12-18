@@ -6,7 +6,7 @@ dependencies:
     - field.storage.node.body
     - node.type.infokort
   module:
-    - text
+    - text_with_summary
 id: node.infokort.body
 field_name: body
 entity_type: node

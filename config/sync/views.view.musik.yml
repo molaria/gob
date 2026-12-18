@@ -3,25 +3,13 @@ langcode: sv
 status: true
 dependencies:
   config:
-    - field.storage.node.body
-    - field.storage.node.field_arrangor
-    - field.storage.node.field_artister
-    - field.storage.node.field_fardigstalld
-    - field.storage.node.field_filer
-    - field.storage.node.field_hepp
-    - field.storage.node.field_kompositor
-    - field.storage.node.field_sattning
-    - field.storage.node.field_textforfattare
     - node.type.musik
     - system.menu.main
     - user.role.administrator
     - user.role.aktiv_kormedlem
     - user.role.authenticated
   module:
-    - datetime
-    - file
     - node
-    - text
     - user
 id: musik
 label: Musik
@@ -249,16 +237,7 @@ display:
         - 'languages:language_interface'
         - 'user.node_grants:view'
         - user.roles
-      tags:
-        - 'config:field.storage.node.body'
-        - 'config:field.storage.node.field_arrangor'
-        - 'config:field.storage.node.field_artister'
-        - 'config:field.storage.node.field_fardigstalld'
-        - 'config:field.storage.node.field_filer'
-        - 'config:field.storage.node.field_hepp'
-        - 'config:field.storage.node.field_kompositor'
-        - 'config:field.storage.node.field_sattning'
-        - 'config:field.storage.node.field_textforfattare'
+      tags: {  }
   block_1:
     id: block_1
     display_title: Block
@@ -303,16 +282,7 @@ display:
         - 'languages:language_interface'
         - 'user.node_grants:view'
         - user.roles
-      tags:
-        - 'config:field.storage.node.body'
-        - 'config:field.storage.node.field_arrangor'
-        - 'config:field.storage.node.field_artister'
-        - 'config:field.storage.node.field_fardigstalld'
-        - 'config:field.storage.node.field_filer'
-        - 'config:field.storage.node.field_hepp'
-        - 'config:field.storage.node.field_kompositor'
-        - 'config:field.storage.node.field_sattning'
-        - 'config:field.storage.node.field_textforfattare'
+      tags: {  }
   block_3:
     id: block_3
     display_title: Musik2
@@ -363,16 +333,7 @@ display:
         - 'languages:language_interface'
         - 'user.node_grants:view'
         - user.roles
-      tags:
-        - 'config:field.storage.node.body'
-        - 'config:field.storage.node.field_arrangor'
-        - 'config:field.storage.node.field_artister'
-        - 'config:field.storage.node.field_fardigstalld'
-        - 'config:field.storage.node.field_filer'
-        - 'config:field.storage.node.field_hepp'
-        - 'config:field.storage.node.field_kompositor'
-        - 'config:field.storage.node.field_sattning'
-        - 'config:field.storage.node.field_textforfattare'
+      tags: {  }
   page_1:
     id: page_1
     display_title: Page
@@ -400,16 +361,7 @@ display:
         - 'languages:language_interface'
         - 'user.node_grants:view'
         - user.roles
-      tags:
-        - 'config:field.storage.node.body'
-        - 'config:field.storage.node.field_arrangor'
-        - 'config:field.storage.node.field_artister'
-        - 'config:field.storage.node.field_fardigstalld'
-        - 'config:field.storage.node.field_filer'
-        - 'config:field.storage.node.field_hepp'
-        - 'config:field.storage.node.field_kompositor'
-        - 'config:field.storage.node.field_sattning'
-        - 'config:field.storage.node.field_textforfattare'
+      tags: {  }
   page_2:
     id: page_2
     display_title: Musik2
@@ -471,13 +423,4 @@ display:
         - 'languages:language_interface'
         - 'user.node_grants:view'
         - user.roles
-      tags:
-        - 'config:field.storage.node.body'
-        - 'config:field.storage.node.field_arrangor'
-        - 'config:field.storage.node.field_artister'
-        - 'config:field.storage.node.field_fardigstalld'
-        - 'config:field.storage.node.field_filer'
-        - 'config:field.storage.node.field_hepp'
-        - 'config:field.storage.node.field_kompositor'
-        - 'config:field.storage.node.field_sattning'
-        - 'config:field.storage.node.field_textforfattare'
+      tags: {  }

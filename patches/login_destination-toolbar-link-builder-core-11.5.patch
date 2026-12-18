@@ -1,0 +1,49 @@
+diff -ru a/login_destination.services.yml b/login_destination.services.yml
+--- a/login_destination.services.yml
++++ b/login_destination.services.yml
+@@ -4,6 +4,6 @@
+     arguments: ['@entity_type.manager', '@path_alias.manager', '@path.matcher', '@path.current', '@config.factory', '@request_stack', '@language_manager', '@token']
+   login_destination.toolbar_link_builder:
+     class: Drupal\login_destination\LoginDestinationToolbarLinkBuilder
+-    decorates: user.toolbar_link_builder
++    decorates: toolbar.user_link_builder
+     decoration_priority: 5
+     arguments: ['@login_destination.toolbar_link_builder.inner', '@path.current', '@current_user']
+diff -ru a/src/LoginDestinationToolbarLinkBuilder.php b/src/LoginDestinationToolbarLinkBuilder.php
+--- a/src/LoginDestinationToolbarLinkBuilder.php
++++ b/src/LoginDestinationToolbarLinkBuilder.php
+@@ -5,7 +5,7 @@
+ use Drupal\Core\Path\CurrentPathStack;
+ use Drupal\Core\Security\TrustedCallbackInterface;
+ use Drupal\Core\Session\AccountProxyInterface;
+-use Drupal\user\ToolbarLinkBuilder;
++use Drupal\toolbar\UserToolbarLinkBuilder;
+ 
+ /**
+  * ToolbarLinkBuilder fills out the placeholders generated in user_toolbar().
+@@ -15,7 +15,7 @@
+   /**
+    * The decorated service.
+    *
+-   * @var \Drupal\user\ToolbarLinkBuilder
++   * @var \Drupal\toolbar\UserToolbarLinkBuilder
+    */
+   protected $innerService;
+ 
+@@ -36,14 +36,14 @@
+   /**
+    * ToolbarHandler constructor.
+    *
+-   * @param \Drupal\user\ToolbarLinkBuilder $inner_service
++   * @param \Drupal\toolbar\UserToolbarLinkBuilder $inner_service
+    *   The decorated service.
+    * @param \Drupal\Core\Path\CurrentPathStack $current_path
+    *   The current path.
+    * @param \Drupal\Core\Session\AccountProxyInterface $account
+    *   The current user.
+    */
+-  public function __construct(ToolbarLinkBuilder $inner_service, CurrentPathStack $current_path, AccountProxyInterface $account) {
++  public function __construct(UserToolbarLinkBuilder $inner_service, CurrentPathStack $current_path, AccountProxyInterface $account) {
+     $this->innerService = $inner_service;
+     $this->currentPath = $current_path;
+     $this->account = $account;

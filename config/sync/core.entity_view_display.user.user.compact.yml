@@ -17,6 +17,7 @@ bundle: user
 mode: compact
 content: {  }
 hidden:
+  created: true
   field_adress: true
   field_stamma: true
   field_telefonnummer: true

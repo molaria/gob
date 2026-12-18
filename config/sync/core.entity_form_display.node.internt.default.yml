@@ -13,7 +13,7 @@ dependencies:
     - file
     - media_library
     - path
-    - text
+    - text_with_summary
 id: node.internt.default
 targetEntityType: node
 bundle: internt
@@ -123,6 +123,12 @@ content:
     third_party_settings: {  }
   url_redirects:
     weight: 50
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  vapn:
+    type: options_buttons
+    weight: 100
     region: content
     settings: {  }
     third_party_settings: {  }

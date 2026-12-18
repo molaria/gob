@@ -10,7 +10,7 @@ dependencies:
     - node.type.infokort
   module:
     - path
-    - text
+    - text_with_summary
 id: node.infokort.default
 targetEntityType: node
 bundle: infokort

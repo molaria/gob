@@ -16,7 +16,7 @@ dependencies:
     - field.field.node.musik.layout_builder__layout
     - node.type.musik
   module:
-    - text
+    - text_with_summary
     - user
 id: node.musik.teaser
 targetEntityType: node
@@ -47,3 +47,4 @@ hidden:
   field_textforfattare: true
   langcode: true
   layout_builder__layout: true
+  vapn: true

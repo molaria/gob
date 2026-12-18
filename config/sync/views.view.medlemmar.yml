@@ -9,6 +9,7 @@ dependencies:
     - user.role.administrator
     - user.role.aktiv_kormedlem
     - user.role.authenticated
+    - user.role.kalendarium_admin
   module:
     - telephone
     - user

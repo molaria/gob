@@ -66,6 +66,7 @@ module:
   search: 0
   search_help: 0
   search_node: 0
+  search_user: 0
   shortcut: 0
   smtp: 0
   standard: 0
@@ -73,6 +74,7 @@ module:
   taxonomy: 0
   telephone: 0
   text: 0
+  text_with_summary: 0
   time_field: 0
   token: 0
   toolbar: 0

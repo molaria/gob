@@ -11,7 +11,7 @@ dependencies:
     - field.field.node.internt.field_tags
     - node.type.internt
   module:
-    - text
+    - text_with_summary
     - user
 id: node.internt.teaser
 targetEntityType: node
@@ -44,3 +44,4 @@ hidden:
   field_konsert: true
   field_media: true
   langcode: true
+  vapn: true
