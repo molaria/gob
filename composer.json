@@ -17,7 +17,6 @@
     "require": {
         "composer/installers": "^2.3",
         "consolidation/log": "^3.0",
-        "cweagans/composer-patches": "^2",
         "drupal/address": "^2.0",
         "drupal/admin_toolbar": "^3.6.3",
         "drupal/config_ignore": "^3.0",
@@ -31,7 +30,6 @@
         "drupal/flag": "^5.1",
         "drupal/honeypot": "^2.2",
         "drupal/imce": "^3.1",
-        "drupal/login_destination": "^2.0@beta",
         "drupal/mail_login": "^4.0",
         "drupal/matomo": "^2.0@alpha",
         "drupal/paragraphs": "^1.20",
@@ -58,8 +56,7 @@
             "drupal/core-project-message": true,
             "drupal/core-vendor-hardening": true,
             "dealerdirect/phpcodesniffer-composer-installer": true,
-            "symfony/runtime": true,
-            "cweagans/composer-patches": true
+            "symfony/runtime": true
         },
         "sort-packages": true
     },
@@ -118,11 +115,6 @@
                 "  * Remove the plugin that prints this message:",
                 "      composer remove drupal/core-project-message"
             ]
-        },
-        "patches": {
-            "drupal/login_destination": {
-                "Core 11.5: decorate toolbar.user_link_builder (user.toolbar_link_builder was removed)": "patches/login_destination-toolbar-link-builder-core-11.5.patch"
-            }
         }
     }
 }
