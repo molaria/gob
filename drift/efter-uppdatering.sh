@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# efter-uppdatering.sh - run by ~/bin/drupal-uppdatera.sh on the server
+# efter-uppdatering.sh - run by drift/drupal-uppdatera.sh on the server
 # AFTER a successful composer update + drush updb + drush cr.
 #
 # Exports any config the update changed, checks that only files an update
@@ -98,7 +98,7 @@ trap 'rm -f "$message"' EXIT
 {
   echo "$subject [skip ci]"
   echo
-  echo "Gjord på servern med ${UPDATE_COMMAND:-~/bin/drupal-uppdatera.sh} och committad"
+  echo "Gjord på servern med ${UPDATE_COMMAND:-drift/drupal-uppdatera.sh} och committad"
   echo "automatiskt av drift/efter-uppdatering.sh."
   if [[ -n "$package_changes" ]]; then
     echo

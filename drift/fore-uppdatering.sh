@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# fore-uppdatering.sh - run by ~/bin/drupal-uppdatera.sh on the server
+# fore-uppdatering.sh - run by drift/drupal-uppdatera.sh on the server
 # BEFORE this site is updated.
 #
 # Makes sure the server is in step with GitHub, so that what the update

@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 #
 # test-server.sh - scenarios for the server side: deploy.sh, post-deploy.sh,
-# fore-uppdatering.sh, efter-uppdatering.sh and the patched
-# drupal-uppdatera.sh flow.
+# fore-uppdatering.sh, efter-uppdatering.sh and drupal-uppdatera.sh.
 #
 # Needs a Linux environment like the server (flock, php, bash 5). Run it in
 # the DDEV container:   ddev exec bash drift/test/test-server.sh
@@ -505,22 +504,22 @@ check "commiten finns kvar på servern" sh -c "git -C '$T/server' log -1 --forma
 check "meddelande om pushen" output_has "pushen till GitHub misslyckades"
 cleanup_fixture
 
-# --------------------------------------- the patched drupal-uppdatera.sh flow
+# ------------------------------------------------ the drupal-uppdatera.sh flow
 
-UPDATE_SCRIPT="${UPDATE_SCRIPT:-}"
-if [ -n "$UPDATE_SCRIPT" ] && [ -f "$UPDATE_SCRIPT" ]; then
-  # The real script hardcodes WEBROT=/var/www; point it at the fixture.
-  run_update_script() {
-    mkdir -p "$T/www"
-    ln -sfn "$T/server" "$T/www/gob"
-    sed "s|^WEBROT=.*|WEBROT=\"$T/www\"|; s|^DUMPKATALOG=.*|DUMPKATALOG=\"$T/dumps\"|" \
-      "$UPDATE_SCRIPT" > "$T/update.sh"
-    # BASH_ENV is unset because DDEV's container uses it to put the real
-    # composer ahead of the stub in PATH.
-    (printf '%s' "$1" | env -u BASH_ENV PATH="$STUBS:$PATH" bash "$T/update.sh") > "$T/out" 2>&1
-    rc=$?
-  }
+# The script is copied into the fixture's drift/ by make_fixture, so the
+# scenarios run the same file the server would. WEBROT and DUMPKATALOG are
+# set from the environment, as drift/miljo.local.sh would on a real server.
+run_update_script() {
+  mkdir -p "$T/www"
+  ln -sfn "$T/server" "$T/www/gob"
+  # BASH_ENV is unset because DDEV's container uses it to put the real
+  # composer ahead of the stub in PATH.
+  (printf '%s' "$1" | env -u BASH_ENV WEBROT="$T/www" DUMPKATALOG="$T/dumps" \
+    PATH="$STUBS:$PATH" bash "$T/server/drift/drupal-uppdatera.sh") > "$T/out" 2>&1
+  rc=$?
+}
 
+{
   scenario "U1 Hela flödet: uppdatering på servern, Mac pushar, deploy grön"
   make_fixture
   echo "  - Upgrading drupal/core (11.4.12 => 11.4.13)" > "$STUB_STATE/update_dry"
@@ -575,9 +574,23 @@ EOF
   check "säger inte uppdaterad" sh -c "! grep -qE 'är uppdaterad|Alla sajter är uppdaterade' '$T/out'"
   check "inget uppdaterat" sh -c "! grep -q '^composer update --with-all-dependencies --no-interaction$' '$STUB_STATE/calls.log'"
   cleanup_fixture
-else
-  echo
-  echo "(U-scenarierna hoppades över: sätt UPDATE_SCRIPT till det patchade drupal-uppdatera.sh)"
-fi
+
+  scenario "U5 WEBROT och DUMPKATALOG kommer ur drift/miljo.local.sh"
+  make_fixture
+  echo "  - Upgrading drupal/core (11.4.12 => 11.4.13)" > "$STUB_STATE/update_dry"
+  mkdir -p "$T/www"
+  ln -sfn "$T/server" "$T/www/gob"
+  # In the real repo the file is gitignored; the fixture excludes it locally.
+  echo "/drift/miljo.local.sh" >> "$T/server/.git/info/exclude"
+  printf 'WEBROT="%s"\nDUMPKATALOG="%s"\n' "$T/www" "$T/mina-dumpar" > "$T/server/drift/miljo.local.sh"
+  (printf 'j\n' | env -u BASH_ENV -u WEBROT -u DUMPKATALOG PATH="$STUBS:$PATH" \
+    bash "$T/server/drift/drupal-uppdatera.sh") > "$T/out" 2>&1
+  rc=$?
+  check "exit 0" test "$rc" -eq 0
+  check "sajten i WEBROT hittades" output_has "gob"
+  check "dumpen skrevs till DUMPKATALOG" test -d "$T/mina-dumpar"
+  check "trädet rent på servern" test -z "$(git -C "$T/server" status --porcelain)"
+  cleanup_fixture
+}
 
 finish

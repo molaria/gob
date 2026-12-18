@@ -16,13 +16,15 @@ Allt serverspecifikt står här och i GitHub-secrets. Resten av dokumentet anvä
 | `$SERVER_PATH` | `/var/www/gob.betelkyrkan.se` | Projektroten på servern, secret `DEPLOY_PATH` |
 | `$PRIVATE_PATH` | `/var/www/private` | Privata filer, ställs in i serverns `settings.php` |
 | `$SITE_URL` | `https://gob.betelkyrkan.se` | Hälsokontrollen efter deploy (`drift/post-deploy.sh`) |
-| `$UPDATE_COMMAND` | `~/bin/drupal-uppdatera.sh` | Serverns uppdateringsskript (ligger utanför git), nämns i felmeddelanden |
+| `$UPDATE_COMMAND` | `~/bin/drupal-uppdatera.sh` | Hur uppdateringsskriptet startas på servern (en symbolisk länk till `drift/drupal-uppdatera.sh`), nämns i felmeddelanden |
+| `$WEBROT` | `/var/www` | Katalogen med sajtkatalogerna som `drupal-uppdatera.sh` söker igenom. Standard: föräldern till projektroten |
+| `$DUMPKATALOG` | `~/drupal-dumpar` | Databasdumpar från `drupal-uppdatera.sh` |
 
 Secrets som ska sättas om på GitHub vid flytt: `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_PATH`.
 
-`$SITE_URL`, `$UPDATE_COMMAND` och `BACKUP_ROOT` (standard `$HOME/deploy-backup`) kan sättas i den ogitade filen `drift/miljo.local.sh` på servern. Kopiera `drift/miljo.example.sh` och ändra det som skiljer. Utan filen gäller standardvärdena ovan.
+`$SITE_URL`, `$UPDATE_COMMAND`, `$WEBROT`, `$DUMPKATALOG` och `BACKUP_ROOT` (standard `$HOME/deploy-backup`) kan sättas i den ogitade filen `drift/miljo.local.sh` på servern. Kopiera `drift/miljo.example.sh` och ändra det som skiljer. Utan filen gäller standardvärdena ovan.
 
-Utanför git och måste göras om på en ny server: `settings.php` (databas, `hash_salt`, privat sökväg), deploy-nyckeln i serverns `.git/config` (`core.sshCommand`), git-identiteten (`user.name`, `user.email`), nginx-snippeten för Drupal (se `CLAUDE.md`), cronjobbet för `drush cron` och `$UPDATE_COMMAND` själv.
+Utanför git och måste göras om på en ny server: `settings.php` (databas, `hash_salt`, privat sökväg), deploy-nyckeln i serverns `.git/config` (`core.sshCommand`), git-identiteten (`user.name`, `user.email`), nginx-snippeten för Drupal (se `CLAUDE.md`), cronjobbet för `drush cron` och den symboliska länken `~/bin/drupal-uppdatera.sh`.
 
 ## Grundprinciperna
 
@@ -93,7 +95,7 @@ Kör som vanligt, från vilken dator som helst:
 ~/bin/drupal-uppdatera.sh
 ```
 
-Skriptet gäller alla Drupal-sajter i `/var/www`. För sajter som har en `drift/`-katalog i sitt förråd (gob) gör det dessutom detta:
+Skriptet ligger i git som `drift/drupal-uppdatera.sh`; `~/bin/drupal-uppdatera.sh` är en symbolisk länk dit (se nedan). Det gäller alla Drupal-sajter i `$WEBROT` (standard: katalogen ovanför projektroten, `/var/www`). För sajter som har en `drift/`-katalog i sitt förråd (gob) gör det dessutom detta:
 
 - **Vid skanningen** listas sajten även när den saknar nya paket men har ändringar som inte nått GitHub (en tidigare push som misslyckats, config ändrad i admin).
 - **Före uppdateringen** tas låset och `drift/fore-uppdatering.sh` körs. Den kontrollerar att servern är i fas med GitHub. Den kan fråga:
@@ -105,7 +107,18 @@ Skriptet gäller alla Drupal-sajter i `/var/www`. För sajter som har en `drift/
 
 Om composer inte kan kontrollera en sajt (nätfel, låsproblem, fel PHP-version) visas den som *"✗ ... composer kunde inte kontrollera uppdateringar"* med composers felmeddelande, aldrig som uppdaterad, och skriptet avslutas med felkod.
 
-Uppdateringsskriptet ligger utanför git. Versionen före drift-stödet är sparad som `~/bin/drupal-uppdatera.sh.bak-20261118`, versionen före rättelsen av torrkörningen som `~/bin/drupal-uppdatera.sh.bak-20261118b`.
+Uppdateringsskriptet ligger i git (`drift/drupal-uppdatera.sh`) och läser `drift/miljo.local.sh` för `$WEBROT` och `$DUMPKATALOG`. Det är samma skript som tidigare låg fristående i `~/bin/`; äldre versioner finns kvar som `~/bin/drupal-uppdatera.sh.bak-20261118` och `.bak-20261118b`.
+
+**Engångssteg på servern efter att denna ändring deployats** (ersätter den fristående kopian med en länk, så att skriptet följer med git):
+
+```sh
+cd $SERVER_PATH
+cp ~/bin/drupal-uppdatera.sh ~/bin/drupal-uppdatera.sh.bak-fore-git
+ln -sfn $SERVER_PATH/drift/drupal-uppdatera.sh ~/bin/drupal-uppdatera.sh
+~/bin/drupal-uppdatera.sh   # svara N: bara en kontroll att länken fungerar
+```
+
+Ändra aldrig skriptet direkt på servern; ändra det i git och deploya. Skriptet läses av bash medan det körs, så det ska inte bytas ut under en pågående uppdatering. Deployen tar samma lås som uppdateringen och väntar därför in den.
 
 **Behörigheter på servern:** förrådet pushar med deploy-nyckeln `~/.ssh/id_gob_betelkyrkan` ("Server gob" i GitHub, skrivrätt), vald via `core.sshCommand` i förrådets `.git/config`. Commits görs som *Servern (gob)*.
 
@@ -196,8 +209,8 @@ De engångsskript som redan finns i `_import/` (körs manuellt via `ddev drush p
 
 | Meddelandet säger | Gör så här |
 |---|---|
-| *Servern har egna commits som inte nått GitHub* | Kör `~/bin/drupal-uppdatera.sh` på servern och svara ja på pushen. Kör sedan om deployen. Har GitHub också fått nya commits: se avsnitt i. |
-| *Config har ändrats på servern ... utan att exporteras* | Kör `~/bin/drupal-uppdatera.sh`, svara ja på exporten. Kör om deployen. |
+| *Servern har egna commits som inte nått GitHub* | Kör `$UPDATE_COMMAND` på servern och svara ja på pushen. Kör sedan om deployen. Har GitHub också fått nya commits: se avsnitt i. |
+| *Config har ändrats på servern ... utan att exporteras* | Kör `$UPDATE_COMMAND`, svara ja på exporten. Kör om deployen. |
 | *Servern har ändringar som en deploy skulle skriva över* | Någon har ändrat filer direkt på servern. Läs `git status` och `git diff` på servern. Aldrig `git checkout .` eller `git reset --hard` utan att först ha förstått diffen. |
 | *En serveruppdatering pågår fortfarande* | Vänta tills uppdateringen är klar, kör om deployen. |
 | *composer validate underkände* / *passar inte serverns PHP-miljö* | Rätta låsfilen lokalt (`ddev composer update --lock` eller motsvarande), committa, pusha. |
@@ -260,11 +273,6 @@ Allt i `drift/` har en testsvit som bygger egna tillfälliga git-världar i temp
 drift/test/kor-alla.sh
 ```
 
-Mac-delen körs med macOS egen bash 3.2 (som hookarna får), serverdelen i DDEV-containern (Linux, bash 5, flock, php som servern). För att även testa hela flödet med uppdateringsskriptet:
-
-```sh
-scp -P $SERVER_PORT $SERVER_USER@$SERVER_HOST:bin/drupal-uppdatera.sh /tmp/drupal-uppdatera.sh
-UPDATE_SCRIPT=/tmp/drupal-uppdatera.sh drift/test/kor-alla.sh
-```
+Mac-delen körs med macOS egen bash 3.2 (som hookarna får), serverdelen i DDEV-containern (Linux, bash 5, flock, php som servern). Testerna omfattar även `drift/drupal-uppdatera.sh` (scenarierna U1-U5), inklusive att `drift/miljo.local.sh` styr `$WEBROT` och `$DUMPKATALOG`.
 
 Kör testerna efter varje ändring i `drift/` eller i uppdateringsskriptet.

@@ -7,10 +7,7 @@
 #
 # The Mac side runs with macOS' own bash 3.2 (what the git hooks get), the
 # server side inside the DDEV container (Linux, bash 5, flock, php, like the
-# server). To include the full-flow scenarios for ~/bin/drupal-uppdatera.sh,
-# point UPDATE_SCRIPT at a local copy of it:
-#
-#   UPDATE_SCRIPT=~/drupal-uppdatera.sh drift/test/kor-alla.sh
+# server). The scenarios for drift/drupal-uppdatera.sh are included.
 
 cd "$(dirname "$0")/../.." || exit 1
 
@@ -20,12 +17,7 @@ lokal=$?
 
 echo
 echo "===== Serversidan (deploy.sh, före-/efter-uppdatering.sh)"
-if [ -n "${UPDATE_SCRIPT:-}" ]; then
-  ddev exec 'cat > /tmp/drupal-uppdatera.sh' < "$UPDATE_SCRIPT" || exit 1
-  ddev exec 'UPDATE_SCRIPT=/tmp/drupal-uppdatera.sh bash drift/test/test-server.sh'
-else
-  ddev exec 'bash drift/test/test-server.sh'
-fi
+ddev exec 'bash drift/test/test-server.sh'
 server=$?
 
 echo
