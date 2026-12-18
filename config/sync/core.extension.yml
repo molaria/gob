@@ -45,13 +45,11 @@ module:
   locale: 0
   login_destination: 0
   mail_login: 0
-  mailsystem: 0
   matomo: 0
   media: 0
   media_library: 0
   menu_link_content: 0
   menu_ui: 0
-  mimemail: 0
   mysql: 0
   node: 0
   options: 0
@@ -68,7 +66,6 @@ module:
   search_node: 0
   search_user: 0
   shortcut: 0
-  smtp: 0
   standard: 0
   system: 0
   taxonomy: 0
