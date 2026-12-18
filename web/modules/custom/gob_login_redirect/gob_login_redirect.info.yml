@@ -1,0 +1,7 @@
+name: 'GoB Login Redirect'
+type: module
+description: 'Sends members to the calendar (/kalendarium) after a normal login.'
+core_version_requirement: ^11.5
+package: GoB
+dependencies:
+  - drupal:user

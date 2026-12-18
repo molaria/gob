@@ -32,6 +32,7 @@ module:
   gob_fika: 0
   gob_form: 0
   gob_infokort: 0
+  gob_login_redirect: 0
   gob_vapn_default: 0
   help: 0
   honeypot: 0
