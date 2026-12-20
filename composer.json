@@ -42,7 +42,8 @@
         "drupal/vapn": "^3.0@alpha",
         "drush/drush": "^13.8",
         "phpmailer/phpmailer": "^7.4",
-        "psr/log": "^3.0"
+        "psr/log": "^3.0",
+        "setasign/fpdf": "^1.9"
     },
     "conflict": {
         "drupal/drupal": "*"
