@@ -10,9 +10,10 @@ Allt serverspecifikt står här och i GitHub-secrets. Resten av dokumentet anvä
 
 | Namn | Nuvarande värde | Var det används |
 |---|---|---|
-| `$SERVER_USER` | `mol` | SSH-inloggning, filägare (`chown $SERVER_USER:www-data`), secret `DEPLOY_USER` |
+| `$SERVER_USER` | `deploy` | SSH-inloggning för allt som driftsätter och rör koden (git, composer, `deploy.sh`), filägare (`chown $SERVER_USER:www-data`), secret `DEPLOY_USER` |
+| `$SERVER_ADMIN_USER` | `mol` | Bara för det som kräver sudo: nginx, PHP-FPM, systemd. Drush för hand körs som `sudo -u php-gob HOME=/var/lib/php-pools/gob vendor/bin/drush` |
 | `$SERVER_HOST` | `e-pro.se` | SSH, secret `DEPLOY_HOST` |
-| `$SERVER_PORT` | `1369` | SSH, secret `DEPLOY_PORT` |
+| `$SERVER_PORT` | `22` | SSH, secret `DEPLOY_PORT` |
 | `$SERVER_PATH` | `/var/www/gob.betelkyrkan.se` | Projektroten på servern, secret `DEPLOY_PATH` |
 | `$PRIVATE_PATH` | `/var/www/private` | Privata filer, ställs in i serverns `settings.php` |
 | `$SITE_URL` | `https://gob.betelkyrkan.se` | Hälsokontrollen efter deploy (`drift/post-deploy.sh`) |
@@ -141,7 +142,7 @@ Hookarna aktiveras av `core.hooksPath=drift/hooks`, som `lokal-synk.sh` sätter 
 
 ```sh
 # på servern
-vendor/bin/drush sql:dump --gzip --result-file=$HOME/gob-prod.sql
+sudo -u php-gob HOME=/var/lib/php-pools/gob vendor/bin/drush sql:dump --gzip --result-file=$HOME/gob-prod.sql
 
 # på Mac
 scp -P $SERVER_PORT $SERVER_USER@$SERVER_HOST:~/gob-prod.sql.gz ~/Web/gob/
