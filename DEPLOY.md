@@ -143,9 +143,9 @@ Hookarna aktiveras av `core.hooksPath=drift/hooks`, som `lokal-synk.sh` sätter 
 ```sh
 # Dumpen kräver sudo, så den görs som $SERVER_ADMIN_USER (mol), inte deploy.
 # drush lägger själv till .gz med --gzip.
-ssh -t webb 'cd /var/www/gob.betelkyrkan.se && sudo -u php-gob HOME=/var/lib/php-pools/gob vendor/bin/drush sql:dump --gzip --result-file=/tmp/gob-prod.sql && sudo install -m 600 -o mol /tmp/gob-prod.sql.gz ~/gob-prod.sql.gz && sudo rm /tmp/gob-prod.sql.gz'
-scp webb:gob-prod.sql.gz ~/Web/gob/
-ssh webb 'rm ~/gob-prod.sql.gz'
+ssh -t -p $SERVER_PORT $SERVER_ADMIN_USER@$SERVER_HOST 'cd /var/www/gob.betelkyrkan.se && sudo -u php-gob HOME=/var/lib/php-pools/gob vendor/bin/drush sql:dump --gzip --result-file=/tmp/gob-prod.sql && sudo install -m 600 -o mol /tmp/gob-prod.sql.gz ~/gob-prod.sql.gz && sudo rm /tmp/gob-prod.sql.gz'
+scp -P $SERVER_PORT $SERVER_ADMIN_USER@$SERVER_HOST:gob-prod.sql.gz ~/Web/gob/
+ssh -p $SERVER_PORT $SERVER_ADMIN_USER@$SERVER_HOST 'rm ~/gob-prod.sql.gz'
 
 # på Mac
 cd ~/Web/gob && ddev import-db --file=gob-prod.sql.gz
@@ -153,7 +153,7 @@ rsync -avz -e "ssh -p $SERVER_PORT" $SERVER_USER@$SERVER_HOST:$SERVER_PATH/web/s
 ddev drush cache:rebuild
 ```
 
-Räcker en dump från i natt finns nattliga dumpar i `/var/backups/db` på webb (ägs av root, sparas 14 dagar).
+Räcker en dump från i natt finns nattliga dumpar i `/var/backups/db` på servern (ägs av root, sparas 14 dagar).
 
 **Under utveckling**, exportera config efter varje strukturändring (nya fält, vyer, block):
 
@@ -263,7 +263,7 @@ Deployen går igenom eftersom serverns commit nu finns i historiken för det som
 
 ## j) Felsökning
 
-- **Filrättigheter och ägarskap på webb**: deployen körs som `$SERVER_USER` (deploy). Om något hamnar fel, rätta så här (kräver sudo, alltså som `$SERVER_ADMIN_USER`):
+- **Filrättigheter och ägarskap på servern**: deployen körs som `$SERVER_USER` (deploy). Om något hamnar fel, rätta så här (kräver sudo, alltså som `$SERVER_ADMIN_USER`):
   - Koden (hela `$SERVER_PATH`): `deploy:deploy`.
   - `web/sites/default/settings.php`: `deploy:php-gob`, `640`.
   - `web/sites/default/files`: `php-gob:www-data`, kataloger `2775` (setgid).
