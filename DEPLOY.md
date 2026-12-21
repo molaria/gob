@@ -10,12 +10,12 @@ Allt serverspecifikt står här och i GitHub-secrets. Resten av dokumentet anvä
 
 | Namn | Nuvarande värde | Var det används |
 |---|---|---|
-| `$SERVER_USER` | `deploy` | SSH-inloggning för allt som driftsätter och rör koden (git, composer, `deploy.sh`), filägare (`chown $SERVER_USER:www-data`), secret `DEPLOY_USER` |
+| `$SERVER_USER` | `deploy` | SSH-inloggning för allt som driftsätter och rör koden (git, composer, `deploy.sh`), ägare av koden, secret `DEPLOY_USER` |
 | `$SERVER_ADMIN_USER` | `mol` | Bara för det som kräver sudo: nginx, PHP-FPM, systemd. Drush för hand körs som `sudo -u php-gob HOME=/var/lib/php-pools/gob vendor/bin/drush` |
 | `$SERVER_HOST` | `e-pro.se` | SSH, secret `DEPLOY_HOST` |
 | `$SERVER_PORT` | `22` | SSH, secret `DEPLOY_PORT` |
 | `$SERVER_PATH` | `/var/www/gob.betelkyrkan.se` | Projektroten på servern, secret `DEPLOY_PATH` |
-| `$PRIVATE_PATH` | `/var/www/private` | Privata filer, ställs in i serverns `settings.php` |
+| `$PRIVATE_PATH` | `/var/lib/drupal/gob` | Privata filer, ställs in i serverns `settings.php` |
 | `$SITE_URL` | `https://gob.betelkyrkan.se` | Hälsokontrollen efter deploy (`drift/post-deploy.sh`) |
 | `$UPDATE_COMMAND` | `~/bin/drupal-uppdatera.sh` | Hur uppdateringsskriptet startas på servern (en symbolisk länk till `drift/drupal-uppdatera.sh`), nämns i felmeddelanden |
 | `$WEBROT` | `/var/www` | Katalogen med sajtkatalogerna som `drupal-uppdatera.sh` söker igenom. Standard: föräldern till projektroten |
@@ -141,15 +141,19 @@ Hookarna aktiveras av `core.hooksPath=drift/hooks`, som `lokal-synk.sh` sätter 
 **Innan ett utvecklingspass**, om du vill ha produktionens innehåll lokalt (databas + uppladdade filer, aldrig kod åt det hållet):
 
 ```sh
-# på servern
-sudo -u php-gob HOME=/var/lib/php-pools/gob vendor/bin/drush sql:dump --gzip --result-file=$HOME/gob-prod.sql
+# Dumpen kräver sudo, så den görs som $SERVER_ADMIN_USER (mol), inte deploy.
+# drush lägger själv till .gz med --gzip.
+ssh -t webb 'cd /var/www/gob.betelkyrkan.se && sudo -u php-gob HOME=/var/lib/php-pools/gob vendor/bin/drush sql:dump --gzip --result-file=/tmp/gob-prod.sql && sudo install -m 600 -o mol /tmp/gob-prod.sql.gz ~/gob-prod.sql.gz && sudo rm /tmp/gob-prod.sql.gz'
+scp webb:gob-prod.sql.gz ~/Web/gob/
+ssh webb 'rm ~/gob-prod.sql.gz'
 
 # på Mac
-scp -P $SERVER_PORT $SERVER_USER@$SERVER_HOST:~/gob-prod.sql.gz ~/Web/gob/
 cd ~/Web/gob && ddev import-db --file=gob-prod.sql.gz
 rsync -avz -e "ssh -p $SERVER_PORT" $SERVER_USER@$SERVER_HOST:$SERVER_PATH/web/sites/default/files/ ~/Web/gob/web/sites/default/files/
 ddev drush cache:rebuild
 ```
+
+Räcker en dump från i natt finns nattliga dumpar i `/var/backups/db` på webb (ägs av root, sparas 14 dagar).
 
 **Under utveckling**, exportera config efter varje strukturändring (nya fält, vyer, block):
 
@@ -259,7 +263,12 @@ Deployen går igenom eftersom serverns commit nu finns i historiken för det som
 
 ## j) Felsökning
 
-- **Filrättigheter efter deploy**: deployen körs som `$SERVER_USER` och filer ägs av `$SERVER_USER`. Om något ändå hamnar fel: `chown $SERVER_USER:www-data`, kataloger `755`, filer `644`, `settings.php` alltid `440`.
+- **Filrättigheter och ägarskap på webb**: deployen körs som `$SERVER_USER` (deploy). Om något hamnar fel, rätta så här (kräver sudo, alltså som `$SERVER_ADMIN_USER`):
+  - Koden (hela `$SERVER_PATH`): `deploy:deploy`.
+  - `web/sites/default/settings.php`: `deploy:php-gob`, `640`.
+  - `web/sites/default/files`: `php-gob:www-data`, kataloger `2775` (setgid).
+  - Privata filer (`$PRIVATE_PATH`): `php-gob`, `750`.
+  - `www-data` används bara av nginx för att läsa statiska filer. Ingen PHP körs som `www-data`.
 - **`settings.php` får ALDRIG committas.** Den är gitignorerad (`web/sites/*/settings.php`).
 - **Privata filer** (noter, feeds-import) ligger i `$PRIVATE_PATH`, utanför webroot och repot. Lokalt motsvaras det av `../private/`.
 - **`php vendor/bin/drush ...` fungerar INTE**: `vendor/bin/drush` är ett skalskript (från Drush 13). Kör det direkt.
