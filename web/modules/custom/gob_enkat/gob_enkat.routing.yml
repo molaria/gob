@@ -1,7 +1,0 @@
-gob_enkat.form:
-  path: '/enkat'
-  defaults:
-    _form: '\Drupal\gob_enkat\Form\SurveyForm'
-    _title: 'Utvärdering hösten 2026'
-  requirements:
-    _user_is_logged_in: 'TRUE'

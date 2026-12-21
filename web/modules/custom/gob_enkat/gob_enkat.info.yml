@@ -1,7 +1,0 @@
-name: 'GoB Enkät'
-type: module
-description: 'Anonym utvärderingsenkät för inloggade körmedlemmar. Svaren sparas i en CSV-fil utan koppling till användaren.'
-core_version_requirement: ^11
-package: GoB
-dependencies:
-  - drupal:user
