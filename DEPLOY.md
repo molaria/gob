@@ -25,7 +25,7 @@ Secrets som ska sättas om på GitHub vid flytt: `DEPLOY_HOST`, `DEPLOY_PORT`, `
 
 `$SITE_URL`, `$UPDATE_COMMAND`, `$WEBROT`, `$DUMPKATALOG` och `BACKUP_ROOT` (standard `$HOME/deploy-backup`) kan sättas i den ogitade filen `drift/miljo.local.sh` på servern. Kopiera `drift/miljo.example.sh` och ändra det som skiljer. Utan filen gäller standardvärdena ovan.
 
-Utanför git och måste göras om på en ny server: `settings.php` (databas, `hash_salt`, privat sökväg), deploy-nyckeln i serverns `.git/config` (`core.sshCommand`), git-identiteten (`user.name`, `user.email`), nginx-snippeten för Drupal (se `CLAUDE.md`), cronjobbet för `drush cron` och den symboliska länken `~/bin/drupal-uppdatera.sh`.
+Utanför git och måste göras om på en ny server: `settings.php` (databas, `hash_salt`, privat sökväg), deploy-nyckeln i serverns `.git/config` (`core.sshCommand`), git-identiteten (`user.name`, `user.email`), nginx-snippeten för Drupal (se avsnitt j), cronjobbet för `drush cron` och den symboliska länken `~/bin/drupal-uppdatera.sh`.
 
 ## Grundprinciperna
 
@@ -269,10 +269,16 @@ Deployen går igenom eftersom serverns commit nu finns i historiken för det som
   - `web/sites/default/files`: `php-gob:www-data`, kataloger `2775` (setgid).
   - Privata filer (`$PRIVATE_PATH`): `php-gob`, `750`.
   - `www-data` används bara av nginx för att läsa statiska filer. Ingen PHP körs som `www-data`.
+- **PHP får skrivfel i `files/`**: leta först efter filer ägda av `deploy` (`find web/sites/default/files -user deploy`). Användaren `deploy` är medlem i `www-data`, en rest från gamla servern, och kan därför skriva där.
+- **Git på servern som `mol`** ger "tveksamt ägarskap", vilket är väntat. Kör `sudo -u deploy git -C /var/www/gob.betelkyrkan.se ...`.
+- **Serverns värdnyckel** (ed25519, verifierad 2026-12-21): `SHA256:U+k+Lu0RsMQAVwbwxVACsX5/OhK0QVctlxISISR0EjQ`.
 - **`settings.php` får ALDRIG committas.** Den är gitignorerad (`web/sites/*/settings.php`).
 - **Privata filer** (noter, feeds-import) ligger i `$PRIVATE_PATH`, utanför webroot och repot. Lokalt motsvaras det av `../private/`.
 - **`php vendor/bin/drush ...` fungerar INTE**: `vendor/bin/drush` är ett skalskript (från Drush 13). Kör det direkt.
-- **Uppladdning gör ingenting på produktionen men fungerar lokalt**: se nginx-fallgropen i `CLAUDE.md`.
+- **Uppladdning gör ingenting på produktionen men fungerar lokalt** (filen väljs men laddas aldrig upp, och Spara kastar den utan felmeddelande): nginx-regeln i `/etc/nginx/snippets/block-drupalgeddon.conf` slår troligen till. Den är rotägd, ligger utanför projektet och delas av alla Drupal-sajter på servern.
+  - Filfält skickar `?element_parents=field_filer/widget/0&ajax_form=1`. Fram till 2026-11-01 kastade regeln alla anrop med `element_parents=` (`return 444`, tyst avbruten anslutning).
+  - Den ska bara slå till när värdet innehåller `#` eller `%23` (attackens `#post_render`/`#value`): `if ($args ~* "element_parents=[^&]*(%23|#)")`.
+  - Testa: `curl -sk -o /dev/null -w "%{http_code}" "https://gob.betelkyrkan.se/node/7/edit?element_parents=field_filer/widget/0&ajax_form=1"`. Svaret `000` betyder att regeln slår till.
 - **Grenen `master` på GitHub** är en rest från den första flytten till servern i juli 2026. Servern spårar `main`.
 
 ## k) Tester
