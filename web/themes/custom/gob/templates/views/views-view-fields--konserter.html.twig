@@ -10,9 +10,15 @@
 {% set node = row._entity %}
 <article class="concert-card">
   {% if node.field_publik_bild.0.entity %}
-    <img class="concert-card__img"
-         src="{{ file_url(node.field_publik_bild.0.entity.uri.value) }}"
-         alt="{{ node.field_publik_bild.0.alt }}" loading="lazy">
+    {{ {
+      '#theme': 'image_style',
+      '#style_name': 'gob_konsertkort',
+      '#uri': node.field_publik_bild.0.entity.uri.value,
+      '#width': node.field_publik_bild.0.width,
+      '#height': node.field_publik_bild.0.height,
+      '#alt': node.field_publik_bild.0.alt,
+      '#attributes': {'class': ['concert-card__img'], 'loading': 'lazy'}
+    } }}
   {% endif %}
   <div class="concert-card__body">
   <h3 class="concert-card__title">{{ node.label }}</h3>

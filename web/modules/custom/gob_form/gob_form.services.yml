@@ -1,0 +1,5 @@
+services:
+  gob_form.private_file_revalidation:
+    class: Drupal\gob_form\EventSubscriber\PrivateFileRevalidationSubscriber
+    tags:
+      - { name: event_subscriber }

@@ -38,6 +38,8 @@
   let baseBpm = null; // the recorded tempo, when the timing file states it
   let shownScore = null; // url of the score whose timing is wanted
   let timing = null; // where each moment of the shown score is, or null
+  let download = null; // AbortController for the sound files on their way
+  let shownTime = ''; // the clock as last written, to leave the page alone
   let current = null; // { tracks, buffers, gains, sources, startedAt, offset, playing, raf, duration, solo }
 
   function formatTime(seconds) {
@@ -85,6 +87,11 @@
 
     dialog.querySelector('.gob-player__close').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => {
+      // The event arrives a moment after closing. If another song has been
+      // opened by then, it must be left alone.
+      if (dialog.open) {
+        return;
+      }
       clearScore();
       stopAll();
     });
@@ -132,6 +139,10 @@
   }
 
   function stopAll() {
+    if (download) {
+      download.abort();
+      download = null;
+    }
     stopSources();
     if (current) {
       cancelAnimationFrame(current.raf);
@@ -591,7 +602,12 @@
   function updateProgress(pos) {
     moveCursor(pos);
     dialog.querySelector('.gob-player__progress').value = current.duration ? Math.round((pos / current.duration) * 1000) : 0;
-    dialog.querySelector('.gob-player__time').textContent = formatTime(pos) + ' / ' + formatTime(current.duration);
+    // Runs on every frame, but the clock only changes once a second.
+    const time = formatTime(pos) + ' / ' + formatTime(current.duration);
+    if (time !== shownTime) {
+      shownTime = time;
+      dialog.querySelector('.gob-player__time').textContent = time;
+    }
   }
 
   function setPlayIcon(playing) {
@@ -879,6 +895,46 @@
     });
   }
 
+  // Decoded sound is large: twelve stereo parts of three and a half minutes
+  // take almost 1 GB, and iPhones close a page that uses that much.
+  const MEMORY_LIMIT = 400 * 1024 * 1024;
+
+  function bytes(buffer) {
+    return buffer.length * buffer.numberOfChannels * 4;
+  }
+
+  function toMono(buffer) {
+    if (buffer.numberOfChannels < 2) {
+      return buffer;
+    }
+    const mono = ctx.createBuffer(1, buffer.length, buffer.sampleRate);
+    const left = buffer.getChannelData(0);
+    const right = buffer.getChannelData(1);
+    const mixed = mono.getChannelData(0);
+    for (let i = 0; i < mixed.length; i++) {
+      mixed[i] = (left[i] + right[i]) / 2;
+    }
+    return mono;
+  }
+
+  // Decodes two parts at a time on phones and tablets, so that no more than
+  // two are ever held in full before a large song is mixed down to mono.
+  function decoder(count) {
+    if (!window.matchMedia('(pointer: coarse)').matches) {
+      return (data) => ctx.decodeAudioData(data);
+    }
+    const queues = [Promise.resolve(), Promise.resolve()];
+    let turn = 0;
+    return (data) => {
+      const lane = turn++ % queues.length;
+      const result = queues[lane].then(() => ctx.decodeAudioData(data))
+        .then((buffer) => (bytes(buffer) * count > MEMORY_LIMIT ? toMono(buffer) : buffer));
+      // One part that fails must not stop the queue; the caller reports it.
+      queues[lane] = result.catch(() => {});
+      return result;
+    };
+  }
+
   async function open(title, tracks, scores, maps) {
     // A timing file belongs to the score with the same file name.
     scores.forEach((score) => {
@@ -937,11 +993,14 @@
       duration: 0,
     };
     current = state;
+    download = new AbortController();
+    const { signal } = download;
+    const decode = decoder(tracks.length);
 
     try {
       let loaded = 0;
       const buffers = await Promise.all(tracks.map(async (track) => {
-        const response = await fetch(track.url, { credentials: 'same-origin' });
+        const response = await fetch(track.url, { credentials: 'same-origin', signal: signal });
         if (!response.ok) {
           throw new Error(track.label);
         }
@@ -950,7 +1009,7 @@
         if (current === state) {
           status.textContent = 'Hämtar ljudfiler ... ' + loaded + ' av ' + tracks.length;
         }
-        return ctx.decodeAudioData(data);
+        return decode(data);
       }));
 
       // The dialog may have been closed or reopened while loading.

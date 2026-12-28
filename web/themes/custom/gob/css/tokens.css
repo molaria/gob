@@ -47,6 +47,7 @@
   --text-sm:  0.8125rem;   /* 13px */
   --text-base: 0.875rem;   /* 14px — dense default */
   --text-md:  0.9375rem;   /* 15px — body */
+  --text-field: var(--text-base); /* form fields, see base.css */
   --text-lg:  1.0625rem;   /* 17px */
   --text-xl:  1.25rem;     /* 20px */
   --text-2xl: 1.5rem;      /* 24px */
@@ -60,7 +61,7 @@
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
-  --weight-display: 800;   /* Nunito headings */
+  --weight-display: 800;   /* headings */
 
   --tracking-tight: -0.015em;
   --tracking-wide: 0.06em;

@@ -13,42 +13,46 @@
   Drupal.behaviors.gobInfoDrag = {
     attach(context) {
       once('gob-info-drag', '.view-id-info .view-content', context).forEach((grid) => {
-        let dragging = null;
+        let dragging = null; // the row being moved, card included
 
         once('gob-info-drag-handle', '.info-tile__drag', grid).forEach((handle) => {
           handle.addEventListener('pointerdown', (event) => {
             event.preventDefault();
-            dragging = handle.closest('.info-tile');
-            dragging.classList.add('info-tile--dragging');
-            dragging.setPointerCapture(event.pointerId);
+            dragging = handle.closest('.views-row');
+            dragging.classList.add('is-dragging');
+            // Listening on the document, since moving the row in the page
+            // would end a pointer capture on anything inside it. Touch is
+            // the exception: it always reports to where it began.
+            if (handle.hasPointerCapture(event.pointerId)) {
+              handle.releasePointerCapture(event.pointerId);
+            }
+            document.addEventListener('pointermove', move);
+            document.addEventListener('pointerup', stop);
+            document.addEventListener('pointercancel', stop);
           });
-
-          handle.addEventListener('pointermove', (event) => {
-            if (!dragging) {
-              return;
-            }
-            const target = document
-              .elementsFromPoint(event.clientX, event.clientY)
-              .find((el) => el.classList.contains('info-tile') && el !== dragging);
-            if (!target) {
-              return;
-            }
-            const rect = target.getBoundingClientRect();
-            const before = event.clientY < rect.top + rect.height / 2;
-            target.parentNode.insertBefore(dragging, before ? target : target.nextSibling);
-          });
-
-          const stop = () => {
-            if (!dragging) {
-              return;
-            }
-            dragging.classList.remove('info-tile--dragging');
-            dragging = null;
-            saveOrder(grid);
-          };
-          handle.addEventListener('pointerup', stop);
-          handle.addEventListener('pointercancel', stop);
         });
+
+        function move(event) {
+          const over = document
+            .elementsFromPoint(event.clientX, event.clientY)
+            .map((el) => el.closest('.views-row'))
+            .find((row) => row && row !== dragging && row.parentNode === grid);
+          if (!over) {
+            return;
+          }
+          // Past the card when moving forwards, before it when moving back.
+          const forwards = dragging.compareDocumentPosition(over) & Node.DOCUMENT_POSITION_FOLLOWING;
+          grid.insertBefore(dragging, forwards ? over.nextSibling : over);
+        }
+
+        function stop() {
+          document.removeEventListener('pointermove', move);
+          document.removeEventListener('pointerup', stop);
+          document.removeEventListener('pointercancel', stop);
+          dragging.classList.remove('is-dragging');
+          dragging = null;
+          saveOrder(grid);
+        }
       });
     },
   };
@@ -63,6 +67,12 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ order }),
+    }).then((response) => {
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+    }).catch(() => {
+      window.alert('Den nya ordningen kunde inte sparas. Ladda om sidan och försök igen.');
     });
   }
 })(Drupal, drupalSettings, once);

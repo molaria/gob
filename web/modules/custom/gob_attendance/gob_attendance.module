@@ -6,6 +6,7 @@
  */
 
 use Drupal\Core\Url;
+use Drupal\gob_attendance\AttendanceManager;
 
 /**
  * Implements hook_preprocess_views_view_fields().
@@ -23,7 +24,16 @@ function gob_attendance_preprocess_views_view_fields(array &$variables): void {
   /** @var \Drupal\gob_attendance\AttendanceManager $manager */
   $manager = \Drupal::service('gob_attendance.manager');
 
-  $variables['attendance_status'] = $manager->getStatus((int) $account->id(), (int) $node->id());
+  // Every row needs the answers, so they are read once for the whole page.
+  $members = _gob_attendance_member_uids();
+  $answers = &drupal_static(__FUNCTION__, []);
+  $page = spl_object_id($variables['view']);
+  $answers[$page] ??= $manager->getStatusMap(
+    array_unique([...$members, (int) $account->id()]),
+    array_map(static fn ($row): int => (int) $row->_entity->id(), $variables['view']->result),
+  );
+  $nid = (int) $node->id();
+  $variables['attendance_status'] = $answers[$page][$account->id()][$nid] ?? NULL;
 
   $destination = \Drupal::destination()->getAsArray();
   foreach (['ja' => 'attend_url', 'nej' => 'decline_url'] as $answer => $key) {
@@ -33,7 +43,14 @@ function gob_attendance_preprocess_views_view_fields(array &$variables): void {
     ], ['query' => $destination])->toString();
   }
 
-  $variables['attendance_counts'] = $manager->getCounts((int) $node->id(), _gob_attendance_member_uids());
+  $counts = array_count_values(array_filter(array_map(static fn (int $uid): ?string => $answers[$page][$uid][$nid] ?? NULL, $members)));
+  $attending = $counts[AttendanceManager::ATTENDING] ?? 0;
+  $declined = $counts[AttendanceManager::DECLINED] ?? 0;
+  $variables['attendance_counts'] = [
+    'attending' => $attending,
+    'declined' => $declined,
+    'no_response' => count($members) - $attending - $declined,
+  ];
 
   // "Anmälda" länkar till samma post på närvarosidan, men bara för den
   // som faktiskt får se den sidan (behörigheten "access gob attending").

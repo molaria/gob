@@ -10,6 +10,9 @@
   'use strict';
 
   const VERSION = '6.5.438';
+  // iPhones give all canvases of a page a shared limit, and leave the rest
+  // blank beyond it. 50 million pixels are about 200 MB.
+  const PIXEL_LIMIT = 50e6;
   let library = null; // Promise of the PDF.js module
   let run = 0; // bumped to abandon a rendering that is no longer wanted
   let task = null; // current loading task, destroyed on clear
@@ -42,6 +45,12 @@
       task.destroy();
       task = null;
     }
+    // Safari keeps the memory of a removed canvas for a while, unless it is
+    // emptied first.
+    container.querySelectorAll('canvas').forEach((canvas) => {
+      canvas.width = 0;
+      canvas.height = 0;
+    });
     container.textContent = '';
     sheets = [];
     line = null;
@@ -123,7 +132,7 @@
       });
       const pdf = await task.promise;
       // Sharp on retina screens, but capped: canvases are memory hungry.
-      const density = Math.min(window.devicePixelRatio || 1, 2);
+      let density = Math.min(window.devicePixelRatio || 1, 2);
       const pages = [];
       const areas = [];
       for (let number = 1; number <= pdf.numPages; number++) {
@@ -142,6 +151,10 @@
       // Drawn for the widest the page can get (the phone turned sideways),
       // so it stays sharp after rotating. 900 is the CSS max-width.
       const shown = Math.min(900, Math.max(window.innerWidth, window.innerHeight));
+      const pixels = areas.reduce((sum, a) => sum + shown * shown * (a.bottom - a.top) / (right - left), 0) * density * density;
+      if (pixels > PIXEL_LIMIT) {
+        density = Math.max(1, density * Math.sqrt(PIXEL_LIMIT / pixels));
+      }
       for (let index = 0; index < pages.length; index++) {
         const area = areas[index];
         const scale = (shown / (right - left)) * density;

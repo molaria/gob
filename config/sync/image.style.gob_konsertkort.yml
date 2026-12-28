@@ -1,0 +1,21 @@
+uuid: 3fb97707-5a00-453b-b8e7-1b66de98db9a
+langcode: sv
+status: true
+dependencies: {  }
+name: gob_konsertkort
+label: 'Konsertkort på startsidan (900 bred, WebP)'
+effects:
+  fef8cc03-2c53-4a42-821c-f836e8d9cd90:
+    uuid: fef8cc03-2c53-4a42-821c-f836e8d9cd90
+    id: image_scale
+    weight: 0
+    data:
+      width: 900
+      height: null
+      upscale: false
+  969ba503-71cd-4dfc-8bde-0f0a44669b3e:
+    uuid: 969ba503-71cd-4dfc-8bde-0f0a44669b3e
+    id: image_convert
+    weight: 1
+    data:
+      extension: webp

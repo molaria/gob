@@ -16,6 +16,7 @@
      scrolls inside instead, so Stäng and every track stay reachable */
   max-height: calc(100dvh - 2 * var(--space-7));
   overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--color-surface-raised);
   color: var(--color-ink);
   box-shadow: 0 32px 80px -24px rgba(34, 41, 59, 0.45);
@@ -239,7 +240,7 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   background: var(--color-canvas);
 }
 

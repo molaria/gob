@@ -53,7 +53,7 @@ details.cal-acc:not(.view-id-kalendarium .cal-acc) {
 
 .cal-acc__summary:focus-visible {
   outline: none;
-  box-shadow: inset var(--focus-ring);
+  box-shadow: inset 0 0 0 3px var(--color-accent);
   border-radius: var(--radius-lg);
 }
 

@@ -72,8 +72,15 @@
     <section class="leader">
       {% if node.field_ledare_bild.entity %}
         <figure class="leader__photo">
-          <img src="{{ file_url(node.field_ledare_bild.entity.uri.value) }}"
-               alt="{{ node.field_ledare_bild.alt }}">
+          {{ {
+            '#theme': 'image_style',
+            '#style_name': 'gob_portratt',
+            '#uri': node.field_ledare_bild.entity.uri.value,
+            '#width': node.field_ledare_bild.width,
+            '#height': node.field_ledare_bild.height,
+            '#alt': node.field_ledare_bild.alt,
+            '#attributes': {'loading': 'lazy'}
+          } }}
         </figure>
       {% endif %}
       <div class="leader__text">

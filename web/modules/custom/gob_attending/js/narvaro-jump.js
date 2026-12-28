@@ -14,7 +14,7 @@
           return;
         }
 
-        const target = document.querySelector(hash);
+        const target = document.getElementById(hash.slice(1));
         if (target && target.tagName === 'DETAILS') {
           target.open = true;
 

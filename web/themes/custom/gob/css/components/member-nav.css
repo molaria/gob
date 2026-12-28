@@ -13,10 +13,17 @@
   display: flex;
   justify-content: center;
   padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
-  background: color-mix(in srgb, var(--color-surface) 85%, transparent);
+  background: var(--color-surface);
   border-top: var(--border-hairline);
   -webkit-backdrop-filter: blur(20px) saturate(1.8);
   backdrop-filter: blur(20px) saturate(1.8);
+}
+
+/* iPhones before iOS 16.2 lack color-mix() and keep the solid colour */
+@supports (color: color-mix(in srgb, red, blue)) {
+  .tabbar {
+    background: color-mix(in srgb, var(--color-surface) 85%, transparent);
+  }
 }
 
 .tabbar > * {
@@ -80,6 +87,7 @@ body.has-tabbar header[role="banner"] :is(.nav-toggle, .menu--main, .menu--accou
   width: 100%;
   max-width: 480px;
   max-height: 88dvh;
+  overscroll-behavior: contain;
   margin: auto auto 0;
   padding: var(--space-5) var(--space-5) calc(var(--space-7) + env(safe-area-inset-bottom));
   overflow-y: auto;
