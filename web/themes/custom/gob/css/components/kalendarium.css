@@ -5,7 +5,6 @@
    next event starts open. Shares .cal-acc with the attendance overview.
    ========================================================================== */
 
-body:has(.view-id-kalendarium) h1.page-title,
 .view-id-kalendarium,
 body:has(.cal-acc) .cal-nav {
   max-width: var(--page-width);
@@ -13,10 +12,17 @@ body:has(.cal-acc) .cal-nav {
   margin-right: auto;
 }
 
-body:has(.view-id-kalendarium) h1.page-title,
+/* The tabs say where you are; the title stays for screen readers only */
+body:has(.view-id-kalendarium) h1.page-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(1px, 1px, 1px, 1px);
+}
+
 .view-id-kalendarium {
-  padding-left: var(--space-5);
-  padding-right: var(--space-5);
+  padding: var(--space-5) var(--space-5) 0;
 }
 
 .view-id-kalendarium {
