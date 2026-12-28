@@ -109,20 +109,40 @@ details.cal-acc:not(.view-id-kalendarium .cal-acc) {
   color: var(--color-ink-secondary);
 }
 
-/* "Mer" says in words that the card can be opened */
+/* Disclosure chevron in a quiet circle: down when closed, up when open.
+   The whole card head is the click target. */
 .cal-acc__toggle {
   flex: none;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--color-accent-strong);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--color-ink-secondary);
+  transition: transform var(--duration-base) var(--ease-out);
 }
 
-.cal-acc__toggle::after {
-  content: "Visa mer";
+.cal-acc__toggle svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.cal-acc[open] .cal-acc__toggle::after {
-  content: "Visa mindre";
+.cal-acc[open] .cal-acc__toggle {
+  transform: rotate(180deg);
+}
+
+.cal-acc__summary:hover .cal-acc__toggle {
+  color: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cal-acc__toggle { transition: none; }
 }
 
 /* --- Own answer --- */
