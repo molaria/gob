@@ -31,6 +31,7 @@
   let tempo = 100; // percent of the recorded tempo
   let loop = null; // { start, end } in seconds while a part is repeated
   let bars = null; // when each bar starts, if the timing file states it
+  let boxes = null; // where each of those bars sits, for scores read from PDF
   let draggedEdge = null; // 'start' or 'end' while a loop handle is held
   let baseBpm = null; // the recorded tempo, when the timing file states it
   let shownScore = null; // url of the score whose timing is wanted
@@ -718,6 +719,7 @@
         timing = data.steps;
         baseBpm = data.bpm;
         bars = data.bars || null;
+        boxes = data.boxes || null;
         // A loop chosen while the file was on its way moves to whole bars.
         if (loop && bars) {
           loop = wholeBars(loop.start, loop.end);
@@ -768,6 +770,15 @@
     Drupal.gobScoreView.cursor(dialog.querySelector('.gob-score'), pointAt(pos), !draggedEdge);
   }
 
+  // Bars with known places are highlighted one by one. With repeats a bar is
+  // played twice but is drawn once, so it is only listed once.
+  function highlightBars(container, edge) {
+    const chosen = boxes.filter((box, i) => bars[i] >= loop.start - 0.01 && bars[i] < loop.end - 0.01);
+    const once = new Map(chosen.map((box) => [box.page + ':' + box.top + ':' + box.left, box]));
+    const at = edge === 'start' ? chosen[0] : edge === 'end' ? chosen[chosen.length - 1] : null;
+    Drupal.gobScoreView.highlight(container, [...once.values()], at || null);
+  }
+
   const NOTE_ROOM = 7; // PDF points, about half a note head and its air
 
   // Shows the repeated part in the score, one highlight per system it covers.
@@ -778,6 +789,10 @@
     const container = dialog.querySelector('.gob-score');
     if (!loop) {
       Drupal.gobScoreView.highlight(container, [], null);
+      return;
+    }
+    if (boxes) {
+      highlightBars(container, edge);
       return;
     }
     const first = pointAt(loop.start);
@@ -810,6 +825,7 @@
     timing = null;
     baseBpm = null;
     bars = null;
+    boxes = null;
     shownScore = null;
     dialog.classList.remove('gob-player--score', 'gob-player--parts');
     dialog.querySelector('.gob-player__parts').setAttribute('aria-expanded', 'false');
