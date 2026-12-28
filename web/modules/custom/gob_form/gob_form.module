@@ -307,3 +307,46 @@ function gob_form_deploy_spring_2027_rehearsals(): string {
 
   return $created . ' poster skapade i vårens kalendarium.';
 }
+
+/**
+ * Implements hook_deploy_NAME().
+ *
+ * One-off: the spring concert and the choir trip, both with sign-up but
+ * without fika. The trip has no hours yet, so it is stored at midnight,
+ * which the calendar shows as "Heldag". Existing titles are left alone.
+ */
+function gob_form_deploy_spring_2027_events(): string {
+  $stockholm = new \DateTimeZone('Europe/Stockholm');
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $concert = \Drupal::entityTypeManager()->getStorage('taxonomy_term')
+    ->loadByProperties(['vid' => 'datum_framforande', 'name' => '2027-04-10 Musikalkonsert']);
+
+  $events = [
+    ['title' => 'Konsert - musikaltema', 'when' => '2027-04-10 18:00', 'field_konsert' => $concert ? reset($concert)->id() : NULL],
+    [
+      'title' => 'Körresa till Åland 22–23 maj',
+      'when' => '2027-05-22 00:00',
+      'field_information' => ['value' => '<p>Lördag 22 och söndag 23 maj. Klockslag kommer senare.</p>', 'format' => 'full_html'],
+    ],
+  ];
+
+  $created = 0;
+  foreach ($events as $event) {
+    $when = (new \DateTime($event['when'], $stockholm))->setTimezone(new \DateTimeZone('UTC'));
+    unset($event['when']);
+    if ($storage->loadByProperties(['type' => 'kalendarium', 'title' => $event['title']])) {
+      continue;
+    }
+    $storage->create($event + [
+      'type' => 'kalendarium',
+      'uid' => 1,
+      'status' => 1,
+      'field_datum' => $when->format('Y-m-d\TH:i:s'),
+      'field_anmalan_mojlig' => 1,
+      'field_fika_mojlig' => 0,
+    ])->save();
+    $created++;
+  }
+
+  return $created . ' händelser skapade: konsert och körresa.';
+}

@@ -32,6 +32,8 @@
 {% set end_time = end_seconds is not null
   ? '%d.%02d'|format(end_seconds // 3600, (end_seconds % 3600) // 60)
   : '' %}
+{# Midnight without an end time means that no hours are set yet #}
+{% set whole_day = start_time == '00.00' and not end_time %}
 
 {% if month_heading %}
   <h2 class="ui-section">{{ month_heading }}</h2>
@@ -59,7 +61,7 @@
         {{ date_block }}
         <span class="cal-acc__title">
           <span class="cal-acc__title-name">{{ node.label }}</span>
-          <span class="cal-acc__time">{{ start_time }}{% if end_time %}&ndash;{{ end_time }}{% endif %}</span>
+          <span class="cal-acc__time">{% if whole_day %}Heldag{% else %}{{ start_time }}{% if end_time %}&ndash;{{ end_time }}{% endif %}{% endif %}</span>
         </span>
         <span class="cal-acc__toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></span>
       </span>

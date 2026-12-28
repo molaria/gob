@@ -117,6 +117,8 @@ class AttendingService {
     $storage = $this->entityTypeManager->getStorage('node');
 
     $date = new DrupalDateTime('today');
+    // Stored dates are UTC; without this an event at midnight counts as past.
+    $date->setTimezone(new \DateTimeZone('UTC'));
 
     $ids = $storage->getQuery()
       ->condition('type', 'kalendarium')
