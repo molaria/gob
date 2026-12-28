@@ -328,7 +328,10 @@
 
 /* --- Tempo: a slider below the metronome, 100 % marked on the scale --- */
 .gob-player__tempo {
-  padding-top: var(--space-3);
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3) 2px;
+  border-radius: 10px;
+  background: var(--color-accent-tint);
 }
 
 .gob-player__tempo[hidden] {
@@ -337,6 +340,7 @@
 
 .gob-player__tempo-value {
   display: block;
+  white-space: pre-line;
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
 }
@@ -344,19 +348,50 @@
 .gob-player__tempo-scale {
   display: block;
   position: relative;
-  padding-bottom: 20px;
+  padding-bottom: 16px;
 }
 
 .gob-player .gob-player__tempo-slider {
   display: block;
-  height: 44px;
+  height: 32px;
 }
 
-/* 100 % is 40 of the 70 steps from 60 to 130; the thumb is 22px wide */
+/* Unlike the volume sliders: a graduated scale and an upright dark handle.
+   One mark per 5 % step, inset by half the handle width. */
+.gob-player input.gob-player__tempo-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 0;
+  background: repeating-linear-gradient(to right, var(--color-ink-secondary) 0 1px, transparent 1px calc((100% - 1px) / 14)) center / calc(100% - 9px) 100% no-repeat,
+    linear-gradient(var(--color-ink-secondary), var(--color-ink-secondary)) center / 100% 1px no-repeat;
+}
+
+.gob-player input.gob-player__tempo-slider::-moz-range-track {
+  height: 2px;
+  background: var(--color-ink-secondary);
+}
+
+.gob-player input.gob-player__tempo-slider::-webkit-slider-thumb {
+  width: 10px;
+  height: 24px;
+  margin-top: -9px;
+  border-width: 2px;
+  border-radius: 4px;
+  background: var(--color-ink);
+}
+
+.gob-player input.gob-player__tempo-slider::-moz-range-thumb {
+  width: 6px;
+  height: 20px;
+  border-width: 2px;
+  border-radius: 4px;
+  background: var(--color-ink);
+}
+
+/* 100 % is 40 of the 70 steps from 60 to 130; the handle is 10px wide */
 .gob-player__tempo-normal {
   position: absolute;
   bottom: 0;
-  left: calc(11px + (100% - 22px) * 4 / 7);
+  left: calc(5px + (100% - 10px) * 4 / 7);
   transform: translateX(-50%);
   white-space: nowrap;
   font-size: var(--text-sm);
@@ -370,7 +405,7 @@
   left: 50%;
   bottom: 100%;
   width: 2px;
-  height: 14px;
+  height: 8px;
   margin-left: -1px;
   background: var(--color-ink-secondary);
 }
@@ -386,6 +421,40 @@
 }
 
 /* --- Voice part rows --- */
+/* Metronome volume and tempo are one tinted block, the two lines in the
+   same columns so the scale is exactly as long as the volume slider */
+.gob-player__track--metronome {
+  margin-top: var(--space-2);
+  padding-inline: var(--space-2);
+  row-gap: 0;
+  border-radius: 10px;
+  background: var(--color-accent-tint);
+}
+
+.gob-player__track + .gob-player__track--metronome {
+  border-top: 0;
+}
+
+.gob-player .gob-player__track .gob-player__tempo:not([hidden]) {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+.gob-player__track .gob-player__tempo-value {
+  grid-column: 1;
+  font-weight: var(--weight-medium);
+  padding-top: 2px;
+}
+
+.gob-player__track .gob-player__tempo-scale {
+  grid-column: 2;
+}
+
 .gob-player__track {
   display: grid;
   /* name | volume (flexes, can shrink) | Tyst/Solo, always right */

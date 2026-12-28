@@ -29,6 +29,7 @@
   let stretch = null; // Promise of the pitch shifter, loaded on first tempo change
   let shifter = null; // the loaded pitch shifter node
   let tempo = 100; // percent of the recorded tempo
+  let baseBpm = null; // the recorded tempo, when the timing file states it
   let shownScore = null; // url of the score whose timing is wanted
   let timing = null; // where each moment of the shown score is, or null
   let current = null; // { tracks, buffers, gains, sources, startedAt, offset, playing, raf, duration, solo }
@@ -91,7 +92,7 @@
     const slider = dialog.querySelector('.gob-player__tempo-slider');
     // The value follows the finger; the sound changes when it is let go.
     slider.addEventListener('input', () => {
-      dialog.querySelector('.gob-player__tempo-value').textContent = 'Tempo ' + slider.value + ' %';
+      dialog.querySelector('.gob-player__tempo-value').textContent = tempoText(Number(slider.value));
     });
     slider.addEventListener('change', () => setTempo(Number(slider.value)));
     dialog.querySelector('.gob-player__play').addEventListener('click', togglePlay);
@@ -327,8 +328,14 @@
     }
   }
 
+  // BPM can only be told for songs whose tempo is known from the score.
+  function tempoText(percent) {
+    const first = baseBpm ? Math.round(baseBpm * percent / 100) + ' BPM' : 'Tempo';
+    return first + '\n' + percent + ' %';
+  }
+
   function showTempo() {
-    dialog.querySelector('.gob-player__tempo-value').textContent = 'Tempo ' + tempo + ' %';
+    dialog.querySelector('.gob-player__tempo-value').textContent = tempoText(tempo);
     dialog.querySelector('.gob-player__tempo-slider').value = tempo;
   }
 
@@ -501,6 +508,9 @@
         '  <button type="button" class="gob-player__solo">Solo</button>' +
         '</span>';
       row.querySelector('.gob-player__name').textContent = track.label;
+      if (track.label === 'Metronom') {
+        row.classList.add('gob-player__track--metronome');
+      }
       row.querySelector('.gob-player__volume').setAttribute('aria-label', 'Volym för ' + track.label);
       row.querySelector('.gob-player__volume').addEventListener('input', (e) => {
         current.tracks[i].volume = e.target.value / 100;
@@ -542,9 +552,11 @@
     shownScore = wanted;
     try {
       const response = await fetch(score.map, { credentials: 'same-origin' });
-      const steps = response.ok ? await response.json() : null;
-      if (shownScore === wanted) {
-        timing = steps;
+      const data = response.ok ? await response.json() : null;
+      if (shownScore === wanted && data) {
+        timing = data.steps;
+        baseBpm = data.bpm;
+        showTempo();
       }
     }
     catch (error) {
@@ -579,6 +591,7 @@
 
   function clearScore() {
     timing = null;
+    baseBpm = null;
     shownScore = null;
     dialog.classList.remove('gob-player--score', 'gob-player--parts');
     dialog.querySelector('.gob-player__parts').setAttribute('aria-expanded', 'false');
@@ -628,7 +641,10 @@
     const master = dialog.querySelector('.gob-player__master');
     status.hidden = !tracks.length;
     master.hidden = true;
-    dialog.querySelector('.gob-player__tempo').hidden = true;
+    const tempoBox = dialog.querySelector('.gob-player__tempo');
+    tempoBox.hidden = true;
+    // Back to its own place before the track rows are thrown away.
+    dialog.querySelector('.gob-player__tracks').after(tempoBox);
     status.textContent = 'Hämtar ljudfiler ...';
     dialog.querySelector('.gob-player__tracks').innerHTML = '';
     clearScore();
@@ -684,6 +700,11 @@
         return gain;
       });
       state.rows = buildTrackRows(state.tracks);
+      // The tempo slider belongs to the metronome, when there is one.
+      const metronome = dialog.querySelector('.gob-player__track--metronome');
+      if (metronome) {
+        metronome.appendChild(dialog.querySelector('.gob-player__tempo'));
+      }
       applyGains();
 
       if ('mediaSession' in navigator && window.MediaMetadata) {
