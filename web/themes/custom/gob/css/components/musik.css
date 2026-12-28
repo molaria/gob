@@ -1,7 +1,7 @@
 /* ==========================================================================
    Gott och Blandat — Note register
    Catalogue rows: title, credits, latest performance and the files.
-   Several of these classes are shared with the concert programme.
+   The song rows are shared with the concert pages (.prog-page).
    ========================================================================== */
 
 .note-row {
@@ -184,7 +184,7 @@ body:has(.view-id-musik) {
   border-radius: 14px;
 }
 
-.view-id-musik .note-row {
+:is(.view-id-musik, .prog-page) .note-row {
   display: flex;
   flex-direction: column;
   padding: 14px 16px 16px;
@@ -199,23 +199,23 @@ body:has(.view-id-musik) {
   background: none;
 }
 
-.view-id-musik .note-row__head {
+:is(.view-id-musik, .prog-page) .note-row__head {
   column-gap: 8px;
   row-gap: 0;
 }
 
-.view-id-musik .note-row__title {
+:is(.view-id-musik, .prog-page) .note-row__title {
   font-size: var(--text-lg);
   line-height: 1.3;
 }
 
-.view-id-musik .note-row__title a {
+:is(.view-id-musik, .prog-page) .note-row__title a {
   color: var(--color-ink);
   text-decoration: none;
 }
 
 /* Voicing is quiet text, not a badge */
-.view-id-musik .note-row__head .chip {
+:is(.view-id-musik, .prog-page) .note-row__head .chip {
   background: none;
   border: 0;
   border-radius: 0;
@@ -225,19 +225,19 @@ body:has(.view-id-musik) {
   color: var(--color-accent-strong);
 }
 
-.view-id-musik .note-row__history a {
+:is(.view-id-musik, .prog-page) .note-row__history a {
   pointer-events: auto;
   font-weight: var(--weight-medium);
   text-decoration: none;
 }
 
-.view-id-musik .note-row__credits {
+:is(.view-id-musik, .prog-page) .note-row__credits {
   font-size: var(--text-md);
   line-height: 1.35;
   margin-top: 2px;
 }
 
-.view-id-musik .note-row__history {
+:is(.view-id-musik, .prog-page) .note-row__history {
   display: block;
   margin-top: 6px;
   font-size: var(--text-sm);
@@ -245,12 +245,12 @@ body:has(.view-id-musik) {
   color: var(--color-ink-secondary);
 }
 
-.view-id-musik .note-row__latest {
+:is(.view-id-musik, .prog-page) .note-row__latest {
   margin: 0;
 }
 
 /* A plain disclosure line, not the boxed form element */
-.view-id-musik .note-row__all {
+:is(.view-id-musik, .prog-page) .note-row__all {
   border: 0;
   background: none;
   margin: 0;
@@ -258,7 +258,7 @@ body:has(.view-id-musik) {
 }
 
 /* Only the leading words act as the link; the rest is plain text */
-.view-id-musik .note-row__all summary {
+:is(.view-id-musik, .prog-page) .note-row__all summary {
   display: block;
   padding: 0;
   cursor: default;
@@ -268,7 +268,7 @@ body:has(.view-id-musik) {
 /* The chevron marks the link, so it does not rely on colour alone.
    Vertical padding on an inline element enlarges the touch target
    without moving the text. */
-.view-id-musik .note-row__toggle {
+:is(.view-id-musik, .prog-page) .note-row__toggle {
   pointer-events: auto;
   cursor: pointer;
   padding: 12px 0;
@@ -278,7 +278,7 @@ body:has(.view-id-musik) {
 
 /* Disclosure chevron in front, as on Apple platforms: right when
    closed, down when open. */
-.view-id-musik .note-row__toggle::before {
+:is(.view-id-musik, .prog-page) .note-row__toggle::before {
   content: "";
   display: inline-block;
   width: 0.4em;
@@ -290,23 +290,23 @@ body:has(.view-id-musik) {
   transform: rotate(45deg);
 }
 
-.view-id-musik .note-row__all[open] .note-row__toggle::before {
+:is(.view-id-musik, .prog-page) .note-row__all[open] .note-row__toggle::before {
   transform: rotate(135deg);
 }
 
-.view-id-musik .note-row__all .note-row__performances {
+:is(.view-id-musik, .prog-page) .note-row__all .note-row__performances {
   margin: 6px 0 0;
 }
 
 /* Small, quiet capsules: clear without filling the page. The
    invisible ::after keeps the touch target at 44px. */
-.view-id-musik .note-row__files {
+:is(.view-id-musik, .prog-page) .note-row__files {
   order: 1;
   gap: 8px;
   margin-top: 10px;
 }
 
-.view-id-musik .note-row__files .note-row__listen {
+:is(.view-id-musik, .prog-page) .note-row__files .note-row__listen {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -321,7 +321,7 @@ body:has(.view-id-musik) {
   font-weight: var(--weight-semibold);
 }
 
-.view-id-musik .note-row__files .note-row__listen::after {
+:is(.view-id-musik, .prog-page) .note-row__files .note-row__listen::after {
   content: "";
   position: absolute;
   inset: -5px 0;

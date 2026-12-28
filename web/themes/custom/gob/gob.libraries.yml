@@ -197,9 +197,10 @@ program:
   version: VERSION
   css:
     component:
-      css/components/program.css: {}
       css/components/chips.css: {}
       css/components/musik.css: {}
+      css/components/news.css: {}
+      css/components/program.css: {}
       css/components/player.css: {}
   js:
     js/score-view.js: {}

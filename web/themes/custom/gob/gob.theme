@@ -5,6 +5,8 @@
  * Functions to support theming.
  */
 
+use Drupal\taxonomy\TermInterface;
+
 /**
  * Implements hook_preprocess_html().
  *
@@ -114,6 +116,7 @@ function gob_preprocess_views_view_fields(array &$variables): void {
 function gob_preprocess_taxonomy_term(array &$variables): void {
   if ($variables['term']->bundle() === 'datum_framforande') {
     $variables['#attached']['library'][] = 'gob/program';
+    $variables['concert_date'] = _gob_concert_name_parts($variables['term']->label())['date'];
 
     // The template reads the songs (and their files) straight from the
     // field, which does not bubble the songs' cache tags. Without them the
@@ -179,6 +182,24 @@ function _gob_news_date_parts(array &$variables): void {
 }
 
 /**
+ * Splits a concert name such as "2025-11-16 11:00 Gudstjänst".
+ *
+ * @return array{name: string, date: string}
+ *   The name on its own and the date in words, empty if there is none.
+ */
+function _gob_concert_name_parts(string $label): array {
+  if (!preg_match('/^(\d{4}-\d{2}-\d{2})(?:\s+(\d{1,2})[:.](\d{2}))?\s+(\S.*)$/u', $label, $match)) {
+    return ['name' => $label, 'date' => ''];
+  }
+  $stamp = strtotime($match[1] . ' 12:00 UTC');
+  $date = \Drupal::service('date.formatter')->format($stamp, 'custom', 'l j F Y', 'UTC');
+  if ($match[2] !== '') {
+    $date .= ' kl. ' . $match[2] . '.' . $match[3];
+  }
+  return ['name' => $match[4], 'date' => mb_ucfirst($date)];
+}
+
+/**
  * Groups the main and account menu links for the "Mer" sheet.
  *
  * Tabs and the front page are left out, since they are reached elsewhere.
@@ -240,6 +261,13 @@ function gob_preprocess_page_title(array &$variables): void {
   $variables['#cache']['contexts'][] = 'route';
   $route_match = \Drupal::routeMatch();
   $parameters = $route_match->getParameters();
+  // Concert names start with the date to sort well; the page shows it as
+  // a line of its own instead.
+  $term = $parameters->get('taxonomy_term');
+  if ($route_match->getRouteName() === 'entity.taxonomy_term.canonical' && $term instanceof TermInterface && $term->bundle() === 'datum_framforande') {
+    $variables['title'] = _gob_concert_name_parts($term->label())['name'];
+    return;
+  }
   foreach (['node', 'taxonomy_term', 'user'] as $name) {
     if ($parameters->has($name)) {
       return;
