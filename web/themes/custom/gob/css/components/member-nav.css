@@ -89,6 +89,11 @@ body.has-tabbar header[role="banner"] :is(.nav-toggle, .menu--main, .menu--accou
   color: var(--color-ink);
 }
 
+.sheet:focus,
+.sheet:focus-visible {
+  outline: none;
+}
+
 .sheet[open] {
   animation: sheet-in 300ms var(--ease-out);
 }

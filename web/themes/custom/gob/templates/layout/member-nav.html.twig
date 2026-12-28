@@ -23,7 +23,7 @@
   <button type="button" class="tabbar__more" aria-haspopup="dialog" aria-expanded="false" aria-controls="member-sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3.2" d="M5 12h.01M12 12h.01M19 12h.01"/></svg>Mer</button>
 </nav>
 
-<dialog class="sheet" id="member-sheet" aria-label="Mer">
+<dialog class="sheet" id="member-sheet" aria-label="Mer" tabindex="-1">
   <div class="sheet__head">
     <a class="gob-wordmark" href="{{ path('<front>') }}">
       {% include '@gob/layout/wordmark.html.twig' %}

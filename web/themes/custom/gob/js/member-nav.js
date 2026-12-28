@@ -22,6 +22,9 @@
 
     more.addEventListener('click', () => {
       sheet.showModal();
+      // The browser focuses the first link, which draws a ring around the
+      // logotype. Focus the sheet itself; Tab still leads to the links.
+      sheet.focus();
       more.setAttribute('aria-expanded', 'true');
     });
     sheet.addEventListener('close', () => more.setAttribute('aria-expanded', 'false'));
