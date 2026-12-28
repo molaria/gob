@@ -1,0 +1,46 @@
+{#
+/**
+ * @file
+ * The letter as printed on A4. Rendered by dompdf, which knows CSS 2.1 but
+ * neither flexbox, grid nor custom properties, hence the table at the top.
+ */
+#}
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+  @font-face { font-family: "Letter"; font-weight: normal; font-style: normal; src: url("{{ font_dir }}/LiberationSans-Regular.ttf"); }
+  @font-face { font-family: "Letter"; font-weight: bold; font-style: normal; src: url("{{ font_dir }}/LiberationSans-Bold.ttf"); }
+  @font-face { font-family: "Letter"; font-weight: normal; font-style: italic; src: url("{{ font_dir }}/LiberationSans-Italic.ttf"); }
+  @font-face { font-family: "Letter"; font-weight: bold; font-style: italic; src: url("{{ font_dir }}/LiberationSans-BoldItalic.ttf"); }
+
+  /* dompdf adds the typeface's own leading, so these line heights are
+     lower than they would be in a browser */
+  @page { size: A4; margin: 20mm 25mm 26mm; }
+  body { margin: 0; font-family: "Letter", sans-serif; font-size: 11pt; line-height: 1.25; color: #1C1C1E; }
+  .head { width: 100%; border-collapse: collapse; }
+  .head td { padding: 0; vertical-align: bottom; }
+  .head img { width: 62mm; }
+  .head .date { text-align: right; font-size: 10pt; color: #63636A; }
+  h1 { margin: 12mm 0 5mm; font-size: 20pt; line-height: 1; color: #1E3352; }
+  h2, h3, h4, h5, h6 { margin: 6mm 0 1.5mm; font-size: 12.5pt; line-height: 1.1; color: #1E3352; page-break-after: avoid; }
+  p { margin: 0 0 3.5mm; page-break-inside: avoid; }
+  ul, ol { margin: 0 0 3.5mm; padding-left: 6mm; }
+  li { margin-bottom: 1.5mm; page-break-inside: avoid; }
+  a { color: #5C2F6E; word-wrap: break-word; }
+  blockquote { margin: 0 0 3.5mm; padding-left: 5mm; border-left: 1mm solid #F2AC43; }
+  table.letter { width: 100%; margin-bottom: 3.5mm; border-collapse: collapse; }
+  table.letter td, table.letter th { padding: 1.5mm 2mm; border-bottom: 0.2mm solid #C7C7CC; text-align: left; vertical-align: top; }
+</style>
+</head>
+<body>
+  <table class="head"><tr>
+    <td><img src="{{ logo }}" alt="Kören Gott och Blandat"></td>
+    <td class="date">{{ date }}</td>
+  </tr></table>
+  <h1>{{ title }}</h1>
+  {{ body }}
+</body>
+</html>

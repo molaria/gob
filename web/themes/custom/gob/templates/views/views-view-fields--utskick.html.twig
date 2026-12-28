@@ -30,6 +30,12 @@
         <span class="cal-acc__toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></span>
       </span>
     </summary>
+    <div class="ui-rows news-tools">
+      <a class="ui-row" href="{{ path('gob_utskick.pdf', {'node': node.id}) }}" download>
+        <svg class="ui-row__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg>
+        <span class="ui-row__main">Ladda hem som PDF<span class="visually-hidden">: {{ node.label }}</span></span>
+      </a>
+    </div>
     <div class="news-body">{{ node.body.processed }}</div>
   </details>
 {% else %}

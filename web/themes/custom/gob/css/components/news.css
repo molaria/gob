@@ -20,6 +20,10 @@
   cursor: default;
 }
 
+.news-tools {
+  border-top: var(--border-hairline);
+}
+
 .news-body {
   padding: var(--space-5);
   border-top: var(--border-hairline);
@@ -59,6 +63,10 @@
   margin: 0 0 var(--space-4) !important;
   padding-left: var(--space-6) !important;
 }
+
+.news-body ul { list-style: disc !important; }
+.news-body ol { list-style: decimal !important; }
+.news-body li { list-style: inherit !important; }
 
 .news-body li {
   margin-bottom: var(--space-3);

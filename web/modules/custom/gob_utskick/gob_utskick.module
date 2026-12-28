@@ -1,0 +1,23 @@
+<?php
+
+/**
+ * @file
+ * Utskick letters as PDF.
+ */
+
+/**
+ * Implements hook_theme().
+ */
+function gob_utskick_theme(): array {
+  return [
+    'gob_utskick_pdf' => [
+      'variables' => [
+        'title' => '',
+        'date' => '',
+        'body' => '',
+        'logo' => '',
+        'font_dir' => '',
+      ],
+    ],
+  ];
+}

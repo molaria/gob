@@ -1,0 +1,12 @@
+gob_utskick.pdf:
+  path: '/utskick/{node}/pdf'
+  defaults:
+    _controller: '\Drupal\gob_utskick\Controller\UtskickPdfController::download'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _entity_access: 'node.view'
+    node: '\d+'
+  options:
+    parameters:
+      node:
+        type: entity:node
