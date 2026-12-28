@@ -42,17 +42,18 @@
 .gob-player__close {
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
-  color: var(--color-ink);
-  background: var(--color-surface);
-  border: var(--border-strong);
+  color: var(--color-accent-strong);
+  background: none;
+  border: 0;
   border-radius: var(--radius-pill);
-  padding: 0.5em 1.2em;
+  min-height: 44px;
+  padding: 0 var(--space-2);
   cursor: pointer;
   flex-shrink: 0;
 }
 
 .gob-player__close:hover {
-  border-color: var(--color-ink-tertiary);
+  text-decoration: underline;
 }
 
 .gob-player__status {
@@ -70,8 +71,8 @@
 }
 
 .gob-player__play {
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   border: 0;
   background: var(--color-accent);
@@ -88,8 +89,8 @@
 }
 
 .gob-player__play svg {
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
 }
 
 .gob-player__time {
@@ -110,26 +111,25 @@
 }
 
 .gob-player input[type="range"]::-webkit-slider-runnable-track {
-  height: 6px;
+  height: 3px;
   border-radius: 3px;
   background: var(--color-line);
 }
 
 .gob-player input[type="range"]::-moz-range-track {
-  height: 6px;
+  height: 3px;
   border-radius: 3px;
   background: var(--color-line);
 }
 
 .gob-player input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 22px;
-  height: 22px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: var(--color-accent);
-  border: 3px solid var(--color-surface-raised);
-  box-shadow: 0 1px 4px rgba(34, 41, 59, 0.3);
-  margin-top: -8px;
+  border: 0;
+  margin-top: -6.5px;
 }
 
 .gob-player input[type="range"]::-moz-range-thumb {
@@ -137,8 +137,7 @@
   height: 16px;
   border-radius: 50%;
   background: var(--color-accent);
-  border: 3px solid var(--color-surface-raised);
-  box-shadow: 0 1px 4px rgba(34, 41, 59, 0.3);
+  border: 0;
 }
 
 /* --- Choice between several scores of one song --- */
@@ -156,9 +155,10 @@
 .gob-player__score {
   min-height: 44px;
   padding: 0 var(--space-5);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
   color: var(--color-ink);
   font: inherit;
   font-size: var(--text-sm);
@@ -167,9 +167,8 @@
 }
 
 .gob-player__score[aria-pressed="true"] {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  border-bottom-color: var(--color-accent);
+  color: var(--color-accent-strong);
 }
 
 /* --- Score view: the pages fill the screen, transport at the bottom --- */
@@ -206,9 +205,8 @@
   align-items: center;
   flex-shrink: 0;
   min-height: 44px;
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-2);
   border-radius: var(--radius-pill);
-  background: var(--color-accent-tint);
   color: var(--color-accent-strong);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
@@ -249,6 +247,14 @@
   pointer-events: none;
 }
 
+/* The repeated part, while one is chosen */
+.gob-score__mark {
+  position: absolute;
+  background: var(--color-accent);
+  opacity: 0.16;
+  pointer-events: none;
+}
+
 .gob-score__message {
   padding: var(--space-6);
   text-align: center;
@@ -283,10 +289,10 @@
   display: block;
   flex-shrink: 0;
   min-height: 44px;
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-2);
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--color-accent-tint);
+  background: none;
   color: var(--color-accent-strong);
   font: inherit;
   font-size: var(--text-sm);
@@ -329,9 +335,7 @@
 /* --- Tempo: a slider below the metronome, 100 % marked on the scale --- */
 .gob-player__tempo {
   margin-top: var(--space-2);
-  padding: var(--space-2) var(--space-3) 2px;
-  border-radius: 10px;
-  background: var(--color-accent-tint);
+  padding: 0;
 }
 
 .gob-player__tempo[hidden] {
@@ -359,42 +363,40 @@
 /* Unlike the volume sliders: a graduated scale and an upright dark handle.
    One mark per 5 % step, inset by half the handle width. */
 .gob-player input.gob-player__tempo-slider::-webkit-slider-runnable-track {
-  height: 6px;
+  height: 5px;
   border-radius: 0;
-  background: repeating-linear-gradient(to right, var(--color-ink-secondary) 0 1px, transparent 1px calc((100% - 1px) / 14)) center / calc(100% - 9px) 100% no-repeat,
-    linear-gradient(var(--color-ink-secondary), var(--color-ink-secondary)) center / 100% 1px no-repeat;
+  background: repeating-linear-gradient(to right, var(--color-ink-tertiary) 0 1px, transparent 1px calc((100% - 1px) / 14)) center / calc(100% - 9px) 100% no-repeat,
+    linear-gradient(var(--color-ink-tertiary), var(--color-ink-tertiary)) center / 100% 1px no-repeat;
 }
 
 .gob-player input.gob-player__tempo-slider::-moz-range-track {
-  height: 2px;
-  background: var(--color-ink-secondary);
+  height: 1px;
+  background: var(--color-ink-tertiary);
 }
 
 .gob-player input.gob-player__tempo-slider::-webkit-slider-thumb {
-  width: 10px;
-  height: 24px;
-  margin-top: -9px;
-  border-width: 2px;
-  border-radius: 4px;
+  width: 4px;
+  height: 18px;
+  margin-top: -6.5px;
+  border-radius: 2px;
   background: var(--color-ink);
 }
 
 .gob-player input.gob-player__tempo-slider::-moz-range-thumb {
-  width: 6px;
-  height: 20px;
-  border-width: 2px;
-  border-radius: 4px;
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
   background: var(--color-ink);
 }
 
-/* 100 % is 40 of the 70 steps from 60 to 130; the handle is 10px wide */
+/* 100 % is 40 of the 70 steps from 60 to 130; the handle is 4px wide */
 .gob-player__tempo-normal {
   position: absolute;
   bottom: 0;
-  left: calc(5px + (100% - 10px) * 4 / 7);
+  left: calc(2px + (100% - 4px) * 4 / 7);
   transform: translateX(-50%);
   white-space: nowrap;
-  font-size: var(--text-sm);
+  font-size: var(--text-2xs);
   color: var(--color-ink-secondary);
   pointer-events: none;
 }
@@ -404,9 +406,9 @@
   position: absolute;
   left: 50%;
   bottom: 100%;
-  width: 2px;
+  width: 1px;
   height: 8px;
-  margin-left: -1px;
+  margin-left: -0.5px;
   background: var(--color-ink-secondary);
 }
 
@@ -420,15 +422,134 @@
   display: block;
 }
 
+/* --- Timeline on a line of its own, long enough to set a loop on --- */
+.gob-player__master {
+  flex-wrap: wrap;
+}
+
+.gob-player__timeline {
+  position: relative;
+  order: -1;
+  flex: 1 0 100%;
+  height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+/* The clock under the timeline, so the buttons fit on one row */
+.gob-player .gob-player__time {
+  order: -1;
+  flex: 1 0 100%;
+  margin-top: calc(-1 * var(--space-4));
+  text-align: center;
+}
+
+.gob-player__loop {
+  margin-right: auto;
+}
+
+/* The repeated part, and the handles at its ends. 8px is half the thumb. */
+.gob-player__range {
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: calc(8px + (100% - 16px) * var(--loop-start, 0));
+  width: calc((100% - 16px) * (var(--loop-end, 1) - var(--loop-start, 0)));
+  border-radius: 2px;
+  background: var(--color-accent-tint);
+}
+
+.gob-player .gob-player__progress {
+  position: relative;
+}
+
+.gob-player__handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.gob-player__handle::before {
+  content: "";
+  position: absolute;
+  top: 11px;
+  bottom: 11px;
+  width: 5px;
+  border: 2px solid var(--color-accent-strong);
+}
+
+/* Brackets outside the range, so both can be caught even when it is short */
+.gob-player__handle--start {
+  left: calc(8px + (100% - 16px) * var(--loop-start, 0) - 32px);
+}
+
+.gob-player__handle--start::before {
+  right: 0;
+  border-right: 0;
+}
+
+.gob-player__handle--end {
+  left: calc(8px + (100% - 16px) * var(--loop-end, 1));
+}
+
+.gob-player__handle--end::before {
+  left: 0;
+  border-left: 0;
+}
+
+.gob-player__range[hidden],
+.gob-player__handle[hidden] {
+  display: none;
+}
+
+.gob-player__loop {
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--color-accent-strong);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.gob-player__loop[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 2px;
+}
+
+/* Held sideways, the timeline goes back in line to save height */
+@media (orientation: landscape) and (max-height: 500px) {
+  .gob-player--score .gob-player__timeline,
+  .gob-player--score .gob-player__time {
+    order: 0;
+    flex: 1 1 0;
+    margin-top: 0;
+  }
+
+  .gob-player--score .gob-player__time {
+    flex: 0 0 auto;
+  }
+}
+
 /* --- Voice part rows --- */
-/* Metronome volume and tempo are one tinted block, the two lines in the
+/* Metronome volume and tempo are one framed block, the two lines in the
    same columns so the scale is exactly as long as the volume slider */
 .gob-player__track--metronome {
   margin-top: var(--space-2);
   padding-inline: var(--space-2);
   row-gap: 0;
-  border-radius: 10px;
-  background: var(--color-accent-tint);
+  border: var(--border-hairline);
+  border-radius: 8px;
 }
 
 .gob-player__track + .gob-player__track--metronome {
@@ -486,24 +607,23 @@
 .gob-player__solo {
   font-size: var(--text-2xs);
   font-weight: var(--weight-semibold);
-  padding: 0.45em 0.8em;
-  border-radius: var(--radius-pill);
-  border: var(--border-strong);
-  background: var(--color-surface);
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: none;
   color: var(--color-ink-secondary);
   cursor: pointer;
 }
 
 .gob-player__mute.is-on {
-  background: var(--color-critical);
   border-color: var(--color-critical);
-  color: var(--color-on-accent);
+  color: var(--color-critical);
 }
 
 .gob-player__solo.is-on {
-  background: var(--color-accent);
   border-color: var(--color-accent);
-  color: var(--color-on-accent);
+  color: var(--color-accent-strong);
 }
 
 /* --- The Lyssna button in the register rows --- */
@@ -565,6 +685,6 @@
 
   .gob-player__mute,
   .gob-player__solo {
-    padding: 0.45em 0.7em;
+    padding: 0 var(--space-1);
   }
 }

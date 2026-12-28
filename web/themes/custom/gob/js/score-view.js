@@ -16,6 +16,8 @@
   let sheets = []; // per page: element and the area of the page it shows
   let line = null; // playback cursor
   let system = ''; // the system the cursor is on, to scroll once per system
+  let marks = []; // highlighted stretches of the score
+  let edge = ''; // the system last scrolled to for a highlight
 
   function libraryUrl(file) {
     const base = (window.drupalSettings && window.drupalSettings.path && window.drupalSettings.path.baseUrl) || '/';
@@ -44,6 +46,8 @@
     sheets = [];
     line = null;
     system = '';
+    marks = [];
+    edge = '';
   }
 
   function message(container, text, url) {
@@ -175,7 +179,7 @@
 
   // Draws the cursor at a position given in PDF points from the top left of a
   // page, and scrolls when the music moves to a new system.
-  function cursor(container, at) {
+  function cursor(container, at, follow) {
     const sheet = at && sheets[at.page];
     if (!sheet) {
       if (line) {
@@ -194,12 +198,49 @@
       sheet.element.appendChild(line);
     }
     const here = at.page + ':' + at.top;
-    if (here !== system) {
+    if (follow && here !== system) {
       system = here;
       const offset = line.getBoundingClientRect().top - container.getBoundingClientRect().top;
       container.scrollTo({ top: container.scrollTop + offset - 16, behavior: 'smooth' });
     }
   }
 
-  Drupal.gobScoreView = { show: show, clear: clear, cursor: cursor };
+  // Highlights parts of systems, given like the cursor position but with a
+  // left and right x (a right of null reaches the edge of the page). With a
+  // focus the score also scrolls, so that system is in sight.
+  function highlight(container, parts, focus) {
+    marks.forEach((mark) => mark.remove());
+    marks = [];
+    let focused = null;
+    parts.forEach((part) => {
+      const sheet = sheets[part.page];
+      if (!sheet) {
+        return;
+      }
+      const right = part.right === null ? sheet.left + sheet.width : part.right;
+      const mark = document.createElement('div');
+      mark.className = 'gob-score__mark';
+      mark.style.left = ((part.left - sheet.left) / sheet.width) * 100 + '%';
+      mark.style.width = (Math.max(0, right - part.left) / sheet.width) * 100 + '%';
+      mark.style.top = ((part.top - sheet.top) / sheet.height) * 100 + '%';
+      mark.style.height = ((part.bottom - part.top) / sheet.height) * 100 + '%';
+      sheet.element.appendChild(mark);
+      marks.push(mark);
+      if (focus && part.page === focus.page && part.top === focus.top) {
+        focused = mark;
+      }
+    });
+    if (!focus) {
+      edge = '';
+      return;
+    }
+    const here = focus.page + ':' + focus.top;
+    if (focused && here !== edge) {
+      edge = here;
+      const offset = focused.getBoundingClientRect().top - container.getBoundingClientRect().top;
+      container.scrollTo({ top: container.scrollTop + offset - 16, behavior: 'smooth' });
+    }
+  }
+
+  Drupal.gobScoreView = { show: show, clear: clear, cursor: cursor, highlight: highlight };
 })(Drupal);

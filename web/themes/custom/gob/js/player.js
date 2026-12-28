@@ -29,6 +29,9 @@
   let stretch = null; // Promise of the pitch shifter, loaded on first tempo change
   let shifter = null; // the loaded pitch shifter node
   let tempo = 100; // percent of the recorded tempo
+  let loop = null; // { start, end } in seconds while a part is repeated
+  let bars = null; // when each bar starts, if the timing file states it
+  let draggedEdge = null; // 'start' or 'end' while a loop handle is held
   let baseBpm = null; // the recorded tempo, when the timing file states it
   let shownScore = null; // url of the score whose timing is wanted
   let timing = null; // where each moment of the shown score is, or null
@@ -55,8 +58,14 @@
       '    <svg class="gob-player__icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' +
       '    <svg class="gob-player__icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>' +
       '  </button>' +
-      '  <input class="gob-player__progress" type="range" min="0" max="1000" value="0" aria-label="Position i låten">' +
+      '  <div class="gob-player__timeline">' +
+      '    <div class="gob-player__range" hidden></div>' +
+      '    <input class="gob-player__progress" type="range" min="0" max="1000" value="0" aria-label="Position i låten">' +
+      '    <button type="button" class="gob-player__handle gob-player__handle--start" aria-label="Början av det som upprepas" hidden></button>' +
+      '    <button type="button" class="gob-player__handle gob-player__handle--end" aria-label="Slutet av det som upprepas" hidden></button>' +
+      '  </div>' +
       '  <span class="gob-player__time">0.00 / 0.00</span>' +
+      '  <button type="button" class="gob-player__loop" aria-pressed="false">Upprepa del</button>' +
       '  <button type="button" class="gob-player__parts" aria-expanded="false">Stämmor</button>' +
       '</div>' +
       '<div class="gob-player__tracks"></div>' +
@@ -95,6 +104,9 @@
       dialog.querySelector('.gob-player__tempo-value').textContent = tempoText(Number(slider.value));
     });
     slider.addEventListener('change', () => setTempo(Number(slider.value)));
+    dialog.querySelector('.gob-player__loop').addEventListener('click', toggleLoop);
+    bindHandle(dialog.querySelector('.gob-player__handle--start'), 'start');
+    bindHandle(dialog.querySelector('.gob-player__handle--end'), 'end');
     dialog.querySelector('.gob-player__play').addEventListener('click', togglePlay);
     dialog.querySelector('.gob-player__progress').addEventListener('input', (e) => {
       if (!current || !current.duration) {
@@ -365,12 +377,151 @@
     seek(pos);
   }
 
+  const LOOP_MIN = 2; // seconds
+  const LOOP_FIRST = 15; // length of a new loop, to be adjusted
+
+  // The parts may differ by a little; a loop must fit inside all of them.
+  function loopLimit() {
+    return Math.min(...current.buffers.map((b) => b.duration));
+  }
+
+  // The places a loop may begin and end: every bar line, and the end.
+  function barLines() {
+    const limit = loopLimit();
+    return bars.filter((t) => t < limit).concat(limit);
+  }
+
+  function nearest(lines, seconds) {
+    return lines.reduce((best, t, i) => (Math.abs(t - seconds) < Math.abs(lines[best] - seconds) ? i : best), 0);
+  }
+
+  // The whole bars that cover a stretch of time, at least one.
+  function wholeBars(start, end) {
+    const lines = barLines();
+    const first = Math.min(lines.length - 2, Math.max(0, lines.filter((t) => t <= start + 0.01).length - 1));
+    let last = lines.findIndex((t) => t >= end - 0.01);
+    last = Math.max(first + 1, last < 0 ? lines.length - 1 : last);
+    return { start: lines[first], end: lines[last] };
+  }
+
+  function intoLoop(pos) {
+    return loop && (pos < loop.start || pos >= loop.end) ? loop.start : pos;
+  }
+
+  function showLoop() {
+    const on = !!loop;
+    dialog.querySelectorAll('.gob-player__range, .gob-player__handle').forEach((el) => { el.hidden = !on; });
+    const button = dialog.querySelector('.gob-player__loop');
+    button.textContent = on ? 'Sluta upprepa' : 'Upprepa del';
+    button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    markLoop(draggedEdge);
+    if (!on) {
+      return;
+    }
+    const timeline = dialog.querySelector('.gob-player__timeline');
+    timeline.style.setProperty('--loop-start', loop.start / current.duration);
+    timeline.style.setProperty('--loop-end', loop.end / current.duration);
+    ['start', 'end'].forEach((edge) => {
+      dialog.querySelector('.gob-player__handle--' + edge).setAttribute('title', formatTime(loop[edge]));
+    });
+  }
+
+  function toggleLoop() {
+    if (!current || !current.buffers) {
+      return;
+    }
+    const pos = position();
+    if (loop) {
+      loop = null;
+    }
+    else {
+      const limit = loopLimit();
+      const start = Math.min(pos, Math.max(0, limit - LOOP_FIRST));
+      const end = Math.min(limit, start + LOOP_FIRST);
+      loop = bars ? wholeBars(pos, pos + LOOP_FIRST) : { start: start, end: end };
+    }
+    showLoop();
+    seek(pos);
+  }
+
+  function moveEdge(edge, seconds) {
+    if (bars) {
+      // Snap to the nearest bar line, leaving at least one bar between.
+      const lines = barLines();
+      const index = nearest(lines, seconds);
+      if (edge === 'start') {
+        loop.start = lines[Math.min(index, nearest(lines, loop.end) - 1)];
+      }
+      else {
+        loop.end = lines[Math.max(index, nearest(lines, loop.start) + 1)];
+      }
+    }
+    else if (edge === 'start') {
+      loop.start = Math.min(Math.max(0, seconds), loop.end - LOOP_MIN);
+    }
+    else {
+      loop.end = Math.max(Math.min(loopLimit(), seconds), loop.start + LOOP_MIN);
+    }
+    showLoop();
+  }
+
+  // Moving the start jumps there, so the new start is heard at once.
+  function applyEdge(edge) {
+    seek(edge === 'start' ? loop.start : intoLoop(position()));
+  }
+
+  function bindHandle(handle, edge) {
+    handle.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      handle.setPointerCapture(e.pointerId);
+      draggedEdge = edge;
+      markLoop(edge);
+    });
+    // Fires however the drag ends, also when the phone takes over the touch.
+    handle.addEventListener('lostpointercapture', () => {
+      draggedEdge = null;
+    });
+    handle.addEventListener('pointermove', (e) => {
+      if (!loop || !handle.hasPointerCapture(e.pointerId)) {
+        return;
+      }
+      // Same geometry as the slider: its 16px thumb never leaves the track.
+      const box = dialog.querySelector('.gob-player__progress').getBoundingClientRect();
+      moveEdge(edge, ((e.clientX - box.left - 8) / (box.width - 16)) * current.duration);
+    });
+    handle.addEventListener('pointerup', () => {
+      draggedEdge = null;
+      if (loop) {
+        applyEdge(edge);
+      }
+    });
+    handle.addEventListener('keydown', (e) => {
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (loop && step) {
+        e.preventDefault();
+        let target = loop[edge] + step;
+        if (bars) {
+          const lines = barLines();
+          target = lines[Math.min(lines.length - 1, Math.max(0, nearest(lines, loop[edge]) + step))];
+        }
+        moveEdge(edge, target);
+        markLoop(edge);
+        applyEdge(edge);
+      }
+    });
+  }
+
   function startSources(offset) {
     stopSources();
     current.sources = current.buffers.map((buffer, i) => {
       const src = ctx.createBufferSource();
       src.buffer = buffer;
       src.playbackRate.value = tempo / 100;
+      if (loop) {
+        src.loop = true;
+        src.loopStart = loop.start;
+        src.loopEnd = loop.end;
+      }
       src.connect(current.gains[i]);
       return src;
     });
@@ -411,7 +562,14 @@
     if (!current) {
       return 0;
     }
-    return current.playing ? Math.min(Math.max(0, (ctx.currentTime - current.startedAt) * (tempo / 100)), current.duration) : current.offset;
+    if (!current.playing) {
+      return current.offset;
+    }
+    const pos = Math.max(0, (ctx.currentTime - current.startedAt) * (tempo / 100));
+    if (loop && pos >= loop.end) {
+      return loop.start + ((pos - loop.start) % (loop.end - loop.start));
+    }
+    return Math.min(pos, current.duration);
   }
 
   function tick() {
@@ -447,6 +605,7 @@
     if (current.offset >= current.duration) {
       current.offset = 0;
     }
+    current.offset = intoLoop(current.offset);
     startSources(current.offset);
     current.playing = true;
     tick();
@@ -484,6 +643,7 @@
   }
 
   function seek(pos) {
+    pos = intoLoop(pos);
     if (current.playing) {
       startSources(pos);
     }
@@ -556,7 +716,15 @@
       if (shownScore === wanted && data) {
         timing = data.steps;
         baseBpm = data.bpm;
+        bars = data.bars || null;
+        // A loop chosen while the file was on its way moves to whole bars.
+        if (loop && bars) {
+          loop = wholeBars(loop.start, loop.end);
+          showLoop();
+          seek(position());
+        }
         showTempo();
+        markLoop(null);
       }
     }
     catch (error) {
@@ -565,10 +733,8 @@
   }
 
   // The last step that has started, glided towards the next one on the line.
-  function moveCursor(pos) {
-    if (!timing || !timing.length) {
-      return;
-    }
+  // Where in the score a moment is: the step it belongs to and the x there.
+  function pointAt(pos) {
     let low = 0;
     let high = timing.length - 1;
     while (low < high) {
@@ -583,15 +749,66 @@
     const step = timing[low];
     const next = timing[low + 1];
     let x = step.x;
-    if (next && next.page === step.page && next.top === step.top && next.t > step.t) {
+    if (next && sameSystem(step, next) && next.t > step.t) {
       x += (next.x - step.x) * Math.min(1, Math.max(0, (pos - step.t) / (next.t - step.t)));
     }
-    Drupal.gobScoreView.cursor(dialog.querySelector('.gob-score'), { page: step.page, x: x, top: step.top, bottom: step.bottom });
+    return { index: low, page: step.page, x: x, top: step.top, bottom: step.bottom };
+  }
+
+  function sameSystem(a, b) {
+    return a.page === b.page && a.top === b.top;
+  }
+
+  function moveCursor(pos) {
+    if (!timing || !timing.length) {
+      return;
+    }
+    // While a handle is held, the score shows what is being chosen.
+    Drupal.gobScoreView.cursor(dialog.querySelector('.gob-score'), pointAt(pos), !draggedEdge);
+  }
+
+  const NOTE_ROOM = 7; // PDF points, about half a note head and its air
+
+  // Shows the repeated part in the score, one highlight per system it covers.
+  function markLoop(edge) {
+    if (!timing || !timing.length) {
+      return;
+    }
+    const container = dialog.querySelector('.gob-score');
+    if (!loop) {
+      Drupal.gobScoreView.highlight(container, [], null);
+      return;
+    }
+    const first = pointAt(loop.start);
+    // Just before the end, so a loop ending on a new system leaves it alone.
+    const last = pointAt(loop.end - 0.01);
+    const parts = [];
+    for (let i = first.index; i <= last.index; i++) {
+      const step = timing[i];
+      if (parts.length && sameSystem(parts[parts.length - 1], step)) {
+        continue;
+      }
+      parts.push({
+        page: step.page,
+        top: step.top,
+        bottom: step.bottom,
+        // From the first note of the system, unless the loop starts inside it.
+        left: (parts.length ? timing.find((t) => sameSystem(t, step)).x : first.x) - NOTE_ROOM,
+        right: null,
+      });
+    }
+    const after = timing[last.index + 1];
+    if (after && sameSystem(last, after)) {
+      parts[parts.length - 1].right = (pointAt(loop.end).index === last.index ? pointAt(loop.end).x : after.x) - NOTE_ROOM;
+    }
+    const focus = edge === 'start' ? first : edge === 'end' ? last : null;
+    Drupal.gobScoreView.highlight(container, parts, focus);
   }
 
   function clearScore() {
     timing = null;
     baseBpm = null;
+    bars = null;
     shownScore = null;
     dialog.classList.remove('gob-player--score', 'gob-player--parts');
     dialog.querySelector('.gob-player__parts').setAttribute('aria-expanded', 'false');
@@ -633,6 +850,8 @@
 
     stopAll();
     tempo = 100;
+    loop = null;
+    draggedEdge = null;
     if (masterGain) {
       routeSound();
     }
@@ -715,6 +934,7 @@
       master.hidden = false;
       dialog.querySelector('.gob-player__tempo').hidden = false;
       showTempo();
+      showLoop();
       updateProgress(0);
       setPlayIcon(false);
     }
