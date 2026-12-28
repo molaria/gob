@@ -82,6 +82,33 @@
     </div>
   {% endif %}
 
+  {# Small screens: only the latest performance, the others on request.
+     Labels start with the date, so sorting them sorts by time. #}
+  {% set performances = [] %}
+  {% for item in node.field_hepp %}
+    {% if item.entity %}{% set performances = performances|merge([item.entity.label]) %}{% endif %}
+  {% endfor %}
+  {% if performances|length %}
+    {% set today = 'now'|date('Y-m-d') %}
+    {% set newest_first = performances|sort|reverse %}
+    {% set past = newest_first|filter(label => label|slice(0, 10) <= today) %}
+    {% set shown = past|length ? past|first : newest_first|last %}
+    {% set lead = past|length ? 'Senast framförd' : 'Planerad' %}
+    <div class="note-row__history">
+      {# With several performances the leading words open the rest #}
+      {% if performances|length > 1 %}
+        <details class="note-row__all">
+          <summary><span class="note-row__toggle">{{ lead }}</span>: {{ shown }}</summary>
+          <ul class="note-row__performances">
+            {% for label in newest_first|filter(label => label != shown) %}<li>{{ label }}</li>{% endfor %}
+          </ul>
+        </details>
+      {% else %}
+        <p class="note-row__latest">{{ lead }}: {{ shown }}</p>
+      {% endif %}
+    </div>
+  {% endif %}
+
   {% if node.field_hepp|length %}
     <div class="note-row__meta">
       <b class="note-row__meta-label">Framförd:</b>
