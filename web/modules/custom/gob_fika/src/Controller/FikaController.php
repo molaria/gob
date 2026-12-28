@@ -4,6 +4,7 @@ namespace Drupal\gob_fika\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Routing\RedirectDestinationInterface;
+use Drupal\gob_attendance\AttendanceManager;
 use Drupal\node\NodeInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -19,11 +20,13 @@ class FikaController extends ControllerBase {
 
   public function __construct(
     protected RedirectDestinationInterface $destination,
+    protected AttendanceManager $attendance,
   ) {}
 
   public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('redirect.destination'),
+      $container->get('gob_attendance.manager'),
     );
   }
 
@@ -42,11 +45,19 @@ class FikaController extends ControllerBase {
     $field = $node->get('field_fikafixare');
     $uids = array_map(static fn (array $item): int => (int) $item['target_id'], $field->getValue());
 
-    if ($answer === 'ja') {
+    if ($answer === 'ja' && $this->attendance->getStatus($uid, (int) $node->id()) === AttendanceManager::DECLINED) {
+      $this->messenger()->addWarning('Du är avanmäld och kan därför inte ta fikat.');
+    }
+    elseif ($answer === 'ja') {
       if (!in_array($uid, $uids, TRUE)) {
         $field->appendItem($uid);
         $node->save();
         $this->messenger()->addStatus('Tack, du står nu för fikat.');
+        // Bringing the fika implies coming, if nothing was answered yet.
+        if ($this->attendance->getStatus($uid, (int) $node->id()) === NULL) {
+          $this->attendance->setStatus($uid, (int) $node->id(), AttendanceManager::ATTENDING);
+          $this->messenger()->addStatus('Du är också anmäld till kvällen.');
+        }
       }
       else {
         $this->messenger()->addStatus('Du står redan för fikat.');

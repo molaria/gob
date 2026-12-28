@@ -49,7 +49,29 @@ class AttendanceController extends ControllerBase {
       $this->messenger()->addStatus("Ditt besked står kvar: $state_text.");
     }
 
+    if ($status === AttendanceManager::DECLINED) {
+      $this->removeFromFika($node);
+    }
+
     return new RedirectResponse($this->destination->get() ?: '/kalendarium');
+  }
+
+  /**
+   * Someone who is not coming cannot be responsible for the fika.
+   */
+  protected function removeFromFika(NodeInterface $node): void {
+    $uid = (int) $this->currentUser()->id();
+    $field = $node->get('field_fikafixare');
+    $remaining = array_values(array_filter(
+      $field->getValue(),
+      static fn (array $item): bool => (int) $item['target_id'] !== $uid,
+    ));
+
+    if (count($remaining) < count($field->getValue())) {
+      $field->setValue($remaining);
+      $node->save();
+      $this->messenger()->addStatus('Du är också borttagen från fikat.');
+    }
   }
 
 }

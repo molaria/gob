@@ -6,3 +6,4 @@ package: GoB
 dependencies:
   - drupal:node
   - drupal:user
+  - gob:gob_attendance
