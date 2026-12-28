@@ -2,8 +2,8 @@
  * @file
  * Voice-part mixer popup for the note register.
  *
- * Every Lyssna button carries its playlist as JSON (label + url per
- * audio file, in node field order). The mixer plays all parts in sync
+ * Every song button carries its sheet music and its playlist as JSON
+ * (label + url per audio file, in node field order). The mixer plays all parts in sync
  * through Web Audio so a member can raise her own voice part and
  * lower the others. One shared <dialog> is built on first use.
  *
@@ -39,9 +39,10 @@
     dialog.innerHTML =
       '<div class="gob-player__head">' +
       '  <h2 class="gob-player__title"></h2>' +
-      '  <button type="button" class="gob-player__back">Tillbaka</button>' +
+      '  <a class="gob-player__download">Ladda ner</a>' +
       '  <button type="button" class="gob-player__close">Stäng</button>' +
       '</div>' +
+      '<div class="gob-player__scores"></div>' +
       '<div class="gob-player__status" hidden></div>' +
       '<div class="gob-player__master" hidden>' +
       '  <button type="button" class="gob-player__play" aria-label="Spela">' +
@@ -52,27 +53,18 @@
       '  <span class="gob-player__time">0.00 / 0.00</span>' +
       '  <button type="button" class="gob-player__parts" aria-expanded="false">Stämmor</button>' +
       '</div>' +
-      '<div class="gob-player__scores"></div>' +
       '<div class="gob-player__tracks"></div>' +
       '<div class="gob-score"></div>';
     document.body.appendChild(dialog);
 
     dialog.querySelector('.gob-player__close').addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => {
-      hideScore();
+      clearScore();
       stopAll();
     });
-    dialog.querySelector('.gob-player__back').addEventListener('click', hideScore);
     dialog.querySelector('.gob-player__parts').addEventListener('click', (e) => {
       const shown = dialog.classList.toggle('gob-player--parts');
       e.currentTarget.setAttribute('aria-expanded', shown ? 'true' : 'false');
-    });
-    // Escape leaves the score first, and only then the mixer.
-    dialog.addEventListener('cancel', (e) => {
-      if (dialog.classList.contains('gob-player--score')) {
-        e.preventDefault();
-        hideScore();
-      }
     });
     // Click on the backdrop closes too - the dialog itself covers the
     // inner surface, so a click landing on the dialog element is a
@@ -440,26 +432,37 @@
 
   // The score fills the screen while the transport stays at the bottom, so
   // the music is never interrupted.
-  function showScore(url) {
-    dialog.classList.add('gob-player--score');
-    Drupal.gobScoreView.show(dialog.querySelector('.gob-score'), url);
+  function showScore(score) {
+    const link = dialog.querySelector('.gob-player__download');
+    link.href = score.url;
+    link.download = decodeURIComponent(score.url.split('/').pop().split('?')[0]);
+    dialog.querySelectorAll('.gob-player__score').forEach((button) => {
+      button.setAttribute('aria-pressed', button.dataset.url === score.url ? 'true' : 'false');
+    });
+    Drupal.gobScoreView.show(dialog.querySelector('.gob-score'), score.url);
   }
 
-  function hideScore() {
+  function clearScore() {
     dialog.classList.remove('gob-player--score', 'gob-player--parts');
     dialog.querySelector('.gob-player__parts').setAttribute('aria-expanded', 'false');
+    dialog.querySelector('.gob-player__scores').innerHTML = '';
     Drupal.gobScoreView.clear(dialog.querySelector('.gob-score'));
   }
 
+  // Choices are only needed when a song has several scores.
   function buildScoreButtons(scores) {
+    if (scores.length < 2) {
+      return;
+    }
     const wrap = dialog.querySelector('.gob-player__scores');
-    wrap.innerHTML = '';
     scores.forEach((score) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'gob-player__score';
-      button.textContent = scores.length > 1 && score.voice ? 'Visa noter ' + score.voice : 'Visa noter';
-      button.addEventListener('click', () => showScore(score.url));
+      button.dataset.url = score.url;
+      // Drupal appends _0, _1 to re-uploaded files; members need not see it.
+      button.textContent = (score.voice || '').replace(/_\d+$/, '') || 'Noter';
+      button.addEventListener('click', () => showScore(score));
       wrap.appendChild(button);
     });
   }
@@ -468,19 +471,30 @@
     if (!dialog) {
       buildDialog();
     }
-    ensureContext();
+    // A song with only sheet music needs no audio setup.
+    if (tracks.length) {
+      ensureContext();
+    }
 
     stopAll();
     dialog.querySelector('.gob-player__title').textContent = title;
     const status = dialog.querySelector('.gob-player__status');
     const master = dialog.querySelector('.gob-player__master');
-    status.hidden = false;
+    status.hidden = !tracks.length;
     master.hidden = true;
     status.textContent = 'Hämtar ljudfiler ...';
     dialog.querySelector('.gob-player__tracks').innerHTML = '';
-    hideScore();
+    clearScore();
     buildScoreButtons(scores);
+    dialog.classList.toggle('gob-player--score', scores.length > 0);
     dialog.showModal();
+    // After showModal: the pages are drawn to the width of the open dialog.
+    if (scores.length) {
+      showScore(scores[0]);
+    }
+    if (!tracks.length) {
+      return;
+    }
 
     const state = {
       tracks: tracks.map((t) => ({ label: t.label, muted: false, volume: 0.8 })),

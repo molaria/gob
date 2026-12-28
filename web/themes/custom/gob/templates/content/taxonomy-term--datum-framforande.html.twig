@@ -2,7 +2,7 @@
 /**
  * @file
  * Concert term page: free info from the description, then the programme
- * as a note-style accordion. Each song shows title + Noter/Lyssna
+ * as a note-style accordion. Each song shows title + one button
  * collapsed; expand for the full details as in the note register.
  * The songs come from field_program in the order set on the term.
  */
@@ -34,7 +34,7 @@
           {% if names|length %}{% set credits = credits|merge([prefix ~ names|join(', ')]) %}{% endif %}
         {% endfor %}
 
-        {# Split files into pdf chips and audio tracks (node field order) #}
+        {# Split files into sheet music and audio tracks (node field order) #}
         {% set pdfs = [] %}
         {% set tracks = [] %}
         {% for f in node.field_filer %}
@@ -57,15 +57,12 @@
               {% if node.field_sattning.0.entity %}<span class="chip chip--plain">{{ node.field_sattning.0.entity.label }}</span>{% endif %}
             </span>
             <span class="prog-acc__actions">
-              {# One PDF: just "Noter". Several: name each so the voice shows #}
-              {% for pdf in pdfs %}
-                <a class="chip chip--file chip--file-pdf" href="{{ pdf.url }}" target="_blank" rel="noopener">{{ pdfs|length > 1 and pdf.voice ? 'Noter ' ~ pdf.voice : 'Noter' }}</a>
-              {% endfor %}
-              {% if tracks|length %}
-                <button class="note-row__listen" type="button"
+              {% if pdfs|length or tracks|length %}
+                {# One button per song: it opens the music, the sound, or both #}
+                <button class="note-row__listen{{ pdfs|length ? ' note-row__listen--score' }}" type="button"
                         data-player-title="{{ title }}"
                         data-player-tracks="{{ tracks|json_encode }}"
-                        data-player-scores="{{ pdfs|json_encode }}">Lyssna</button>
+                        data-player-scores="{{ pdfs|json_encode }}">{{ pdfs|length ? (tracks|length ? 'Noter och ljud' : 'Noter') : 'Lyssna' }}</button>
               {% endif %}
             </span>
           </summary>

@@ -2,10 +2,9 @@
 /**
  * @file
  * Note register row: everything visible at once, no accordion.
- * Sheet music renders as chips; the audio files are hidden behind a
- * single Lyssna button that opens the mixer popup. The button carries
- * the playlist as JSON: label and URL per audio file, in the exact
- * order the files sit on the node. Editors reach the edit form by
+ * A single button opens the sheet music and the mixer. It carries both
+ * lists as JSON, the audio files in the exact order they sit on the
+ * node. Editors reach the edit form by
  * clicking the title (the edit link is access checked by Drupal).
  */
 #}
@@ -29,7 +28,7 @@
   {% if names|length %}{% set credits = credits|merge([{'prefix': prefix, 'names': names}]) %}{% endif %}
 {% endfor %}
 
-{# Split the files: pdf chips stay visible, audio goes to the mixer #}
+{# Split the files into sheet music and audio #}
 {% set pdfs = [] %}
 {% set tracks = [] %}
 {% for item in node.field_filer %}
@@ -70,16 +69,11 @@
 
   {% if pdfs|length or tracks|length %}
     <div class="note-row__files">
-      {# One PDF: just "Noter". Several: name each so the voice shows #}
-      {% for pdf in pdfs %}
-        <a class="chip chip--file chip--file-pdf" href="{{ pdf.url }}" target="_blank" rel="noopener">{{ pdfs|length > 1 and pdf.voice ? 'Noter ' ~ pdf.voice : 'Noter' }}</a>
-      {% endfor %}
-      {% if tracks|length %}
-        <button class="note-row__listen" type="button"
-                data-player-title="{{ title }}"
-                data-player-tracks="{{ tracks|json_encode }}"
-                data-player-scores="{{ pdfs|json_encode }}">Lyssna</button>
-      {% endif %}
+      {# One button per song: it opens the music, the sound, or both #}
+      <button class="note-row__listen{{ pdfs|length ? ' note-row__listen--score' }}" type="button"
+              data-player-title="{{ title }}"
+              data-player-tracks="{{ tracks|json_encode }}"
+              data-player-scores="{{ pdfs|json_encode }}">{{ pdfs|length ? (tracks|length ? 'Noter och ljud' : 'Noter') : 'Lyssna' }}</button>
     </div>
   {% endif %}
 

@@ -141,12 +141,12 @@
   box-shadow: 0 1px 4px rgba(34, 41, 59, 0.3);
 }
 
-/* --- Sheet music, within reach while listening --- */
+/* --- Choice between several scores of one song --- */
 .gob-player__scores {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-3);
 }
 
 .gob-player__scores:empty {
@@ -154,22 +154,26 @@
 }
 
 .gob-player__score {
-  display: inline-flex;
-  align-items: center;
   min-height: 44px;
-  padding: 0 var(--space-6);
+  padding: 0 var(--space-5);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-pill);
-  background: var(--color-accent-tint);
-  color: var(--color-accent-strong);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
-  border: 0;
   cursor: pointer;
-  font-family: inherit;
-  font-size: var(--text-md);
+}
+
+.gob-player__score[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 /* --- Score view: the pages fill the screen, transport at the bottom --- */
-.gob-player__back,
+.gob-player__download,
 .gob-player__parts,
 .gob-score {
   display: none;
@@ -195,27 +199,20 @@
 
 .gob-player--score .gob-player__title {
   font-size: var(--text-lg);
-  order: 1;
 }
 
-.gob-player--score .gob-player__back {
-  display: block;
+.gob-player--score .gob-player__download {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
   min-height: 44px;
   padding: 0 var(--space-4);
-  border: 0;
-  background: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-tint);
   color: var(--color-accent-strong);
-  font: inherit;
+  font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
-  cursor: pointer;
-}
-
-.gob-player--score .gob-player__close {
-  order: 2;
-}
-
-.gob-player--score .gob-player__scores {
-  display: none;
+  text-decoration: none;
 }
 
 .gob-player--score .gob-score {
@@ -390,6 +387,16 @@
   border-left: 8px solid currentColor;
   border-top: 5px solid transparent;
   border-bottom: 5px solid transparent;
+}
+
+/* With sheet music the button gets a document instead of the triangle */
+.note-row__listen.note-row__listen--score::before {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6 M10 17h6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6 M10 17h6'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .note-row__listen:hover {
