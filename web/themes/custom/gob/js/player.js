@@ -29,6 +29,8 @@
   let stretch = null; // Promise of the pitch shifter, loaded on first tempo change
   let shifter = null; // the loaded pitch shifter node
   let tempo = 100; // percent of the recorded tempo
+  let volume = 1; // the member's volume for all parts, kept between songs
+  let headroom = 1; // how much the parts are lowered to fit together
   let loop = null; // { start, end } in seconds while a part is repeated
   let bars = null; // when each bar starts, if the timing file states it
   let boxes = null; // where each of those bars sits, for scores read from PDF
@@ -302,6 +304,10 @@
       row.querySelector('.gob-player__mute').classList.toggle('is-on', t.muted);
       row.querySelector('.gob-player__solo').classList.toggle('is-on', current.solo[i]);
     });
+  }
+
+  function applyVolume() {
+    masterGain.gain.value = headroom * volume;
   }
 
   // Tempo is changed by playing the parts faster or slower, which also moves
@@ -659,6 +665,7 @@
   function buildTrackRows(tracks) {
     const wrap = dialog.querySelector('.gob-player__tracks');
     wrap.innerHTML = '';
+    wrap.appendChild(buildVolumeRow());
     return tracks.map((track, i) => {
       const row = document.createElement('div');
       row.className = 'gob-player__track';
@@ -689,6 +696,27 @@
       wrap.appendChild(row);
       return row;
     });
+  }
+
+  // The volume for everything at once, above the parts.
+  function buildVolumeRow() {
+    const row = document.createElement('div');
+    row.className = 'gob-player__track gob-player__track--all';
+    row.innerHTML =
+      '<span class="gob-player__name">Alla</span>' +
+      '<input class="gob-player__volume" type="range" min="0" max="120" aria-label="Volym för allt">' +
+      // Never shown: holds the width, so the slider is as long as the others.
+      '<span class="gob-player__buttons" aria-hidden="true">' +
+      '  <button type="button" class="gob-player__mute" disabled>Tyst</button>' +
+      '  <button type="button" class="gob-player__solo" disabled>Solo</button>' +
+      '</span>';
+    const slider = row.querySelector('.gob-player__volume');
+    slider.value = Math.round(volume * 100);
+    slider.addEventListener('input', () => {
+      volume = slider.value / 100;
+      applyVolume();
+    });
+    return row;
   }
 
   // The score fills the screen while the transport stays at the bottom, so
@@ -933,7 +961,8 @@
       state.buffers = buffers;
       state.duration = Math.max(...buffers.map((b) => b.duration));
       // Uncorrelated parts add roughly by power, so scale by 1/sqrt(n).
-      masterGain.gain.value = Math.min(1, 1 / Math.sqrt(buffers.length));
+      headroom = Math.min(1, 1 / Math.sqrt(buffers.length));
+      applyVolume();
       state.gains = buffers.map(() => {
         const gain = ctx.createGain();
         gain.connect(masterGain);
