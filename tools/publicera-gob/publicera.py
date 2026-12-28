@@ -28,7 +28,12 @@ VOICES = {
     'alto1': ('Alt 1', 71), 'alto2': ('Alt 2', 70),
     'soprano': ('Sopran', 73), 'alto': ('Alt', 71),
     'tenor': ('Tenor', 71), 'bass': ('Bas', 70),
+    'melody': ('Solist', 69),
 }
+# Every voice is brought to the same measured loudness.
+LOUDNESS = -20.0
+# Silence before a repeated note, as a share of a quarter note.
+REPEAT_GAP = 0.16
 
 
 def stop(message):
@@ -105,6 +110,53 @@ def read_midi(path):
     return division, tracks
 
 
+def write_varlen(value):
+    out = [value & 127]
+    while value := value >> 7:
+        out.append((value & 127) | 128)
+    return bytes(reversed(out))
+
+
+def separate_repeats(chunk, gap):
+    """End a note a little early when the same note follows directly.
+
+    The English horn sample has a soft attack and a long release, so repeated
+    notes otherwise melt together and sound like one.
+    """
+    events, sounding, ended = [], {}, {}
+    i, tick, status = 8, 0, 0
+    while i < len(chunk):
+        delta, i = varlen(chunk, i)
+        tick += delta
+        if chunk[i] & 128:
+            status = chunk[i]
+            i += 1
+        start = i
+        if status in (0xFF, 0xF0, 0xF7):
+            size, i = varlen(chunk, i + 1 if status == 0xFF else i)
+            i += size
+        else:
+            i += 1 if status >> 4 in (12, 13) else 2
+        events.append([tick, bytes([status]) + bytes(chunk[start:i])])
+        key = (status & 15, chunk[start])
+        if status >> 4 == 9 and chunk[start + 1]:
+            if key in ended:
+                began, off = ended.pop(key)
+                if tick - off[0] < gap:
+                    # Short notes keep at least two thirds of their length.
+                    off[0] = max(tick - gap, began + (tick - began) * 2 // 3)
+            sounding[key] = tick
+        elif status >> 4 in (8, 9) and key in sounding:
+            ended[key] = (sounding.pop(key), events[-1])
+    last = events.pop()
+    events.sort(key=lambda event: event[0])
+    out, previous = b'', 0
+    for tick, body in events + [last]:
+        out += write_varlen(tick - previous) + body
+        previous = tick
+    return b'MTrk' + struct.pack('>I', len(out)) + out
+
+
 def seconds(quarter, tempos):
     time = 0
     for index, (start, bpm) in enumerate(tempos):
@@ -158,6 +210,11 @@ def render(midi, wav):
 def mean_volume(*arguments):
     log = run('ffmpeg', '-hide_banner', *arguments, '-f', 'null', '-')
     return float(re.findall(r'mean_volume: (-?[\d.]+)', log)[-1])
+
+
+def loudness(path):
+    log = run('ffmpeg', '-hide_banner', '-i', str(path), '-af', 'ebur128', '-f', 'null', '-')
+    return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', log)[-1])
 
 
 def main():
@@ -247,6 +304,8 @@ def main():
             chunk = bytearray(parts[key]['chunk'])
             for position in parts[key]['programs']:
                 chunk[position] = program
+            if key == 'melody':
+                chunk = separate_repeats(chunk, round(division * REPEAT_GAP))
             solo = root / f'{key}.mid'
             header = b'MThd' + struct.pack('>IHHH', 6, 1, 2, division)
             solo.write_bytes(header + bytes(tracks[0]['chunk']) + bytes(chunk))
@@ -257,12 +316,17 @@ def main():
                 wet = mean_volume('-i', str(wav), '-i', str(hall), '-filter_complex',
                                   f'[0:a]{dry}[send];[send][1:a]afir=dry=1:wet=1:irnorm=2,volume=-40dB,volumedetect') + 40
                 gain = round(-28.0 - wet, 1)
-            mp3 = out / f'{title} {name}.mp3'
+            mixed = root / f'{key}-mixed.wav'
             run('ffmpeg', '-loglevel', 'error', '-y', '-i', str(wav), '-i', str(hall), '-filter_complex',
                 f'[0:a]{dry},asplit[dry][send];[send][1:a]afir=dry=1:wet=1:irnorm=2,volume={gain}dB[wet];'
-                '[dry][wet]amix=inputs=2:weights=1 1:normalize=0,alimiter=limit=0.95:level=false',
-                '-t', f'{length:.3f}', '-ac', '1', '-b:a', '128k', str(mp3))
-            files.append(mp3.name)
+                '[dry][wet]amix=inputs=2:weights=1 1:normalize=0',
+                '-t', f'{length:.3f}', '-ac', '1', '-c:a', 'pcm_f32le', str(mixed))
+            mp3 = out / f'{title} {name}.mp3'
+            run('ffmpeg', '-loglevel', 'error', '-y', '-i', str(mixed), '-af',
+                f'volume={LOUDNESS - loudness(mixed):.2f}dB,alimiter=limit=0.95:level=false',
+                '-ac', '1', '-b:a', '128k', str(mp3))
+            # The site lists the audio in file order; the soloist goes first.
+            files.insert(2 if key == 'melody' else len(files), mp3.name)
 
         last_score = max(int(line.split('\t')[1]) for line in logs[0].read_text().splitlines())
         bar_quarters = sorted({float(f[3]) * 4 for f in (l.split('\t') for l in logs[0].read_text().splitlines())
