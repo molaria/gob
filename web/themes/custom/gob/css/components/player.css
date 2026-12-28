@@ -21,6 +21,11 @@
   box-shadow: 0 32px 80px -24px rgba(34, 41, 59, 0.45);
 }
 
+.gob-player:focus {
+  outline: none;
+  box-shadow: 0 32px 80px -24px rgba(34, 41, 59, 0.45);
+}
+
 .gob-player::backdrop {
   background: rgba(34, 41, 59, 0.45);
   -webkit-backdrop-filter: blur(4px);
@@ -28,16 +33,21 @@
 }
 
 .gob-player__head {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-5);
+  /* Stäng to the left, the title in the middle, Ladda ner to the right:
+     equal side columns keep the title centred */
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) 5.5rem;
+  align-items: center;
+  gap: var(--space-3);
   margin-bottom: var(--space-6);
 }
 
 .gob-player__title {
+  grid-column: 2;
   font-size: var(--text-2xl);
   margin: 0;
-  flex: 1;
+  text-align: center;
+  overflow-wrap: break-word;
 }
 
 .gob-player__close {
@@ -48,9 +58,9 @@
   border: 0;
   border-radius: var(--radius-pill);
   min-height: 44px;
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-2) 0 0;
   cursor: pointer;
-  flex-shrink: 0;
+  justify-self: start;
 }
 
 .gob-player__close:hover {
@@ -72,8 +82,8 @@
 }
 
 .gob-player__play {
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   border: 0;
   background: var(--color-accent);
@@ -82,6 +92,7 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  padding: 0;
   transition: background var(--duration-fast) var(--ease-out);
 }
 
@@ -89,9 +100,14 @@
   background: var(--color-accent-hover);
 }
 
+.gob-player__play svg[hidden] {
+  display: none;
+}
+
 .gob-player__play svg {
-  width: 22px;
-  height: 22px;
+  display: block;
+  width: 18px;
+  height: 18px;
 }
 
 .gob-player__time {
@@ -188,8 +204,8 @@
   max-height: none;
   margin: 0;
   border-radius: 0;
-  --player-pad: var(--space-3);
-  padding: var(--space-1) var(--player-pad) calc(var(--space-1) + env(safe-area-inset-bottom));
+  --player-pad: var(--space-4);
+  padding: var(--space-1) var(--player-pad) max(var(--player-pad), env(safe-area-inset-bottom));
   overflow: hidden;
 }
 
@@ -205,9 +221,11 @@
 .gob-player--score .gob-player__download {
   display: inline-flex;
   align-items: center;
-  flex-shrink: 0;
+  grid-column: 3;
+  justify-self: end;
+  white-space: nowrap;
   min-height: 44px;
-  padding: 0 var(--space-2);
+  padding: 0 0 0 var(--space-2);
   border-radius: var(--radius-pill);
   color: var(--color-accent-strong);
   font-size: var(--text-sm);
@@ -310,7 +328,7 @@
 @media (orientation: landscape) and (max-height: 500px) {
   .gob-player.gob-player--score {
     padding-top: var(--space-1);
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: max(var(--player-pad), env(safe-area-inset-bottom));
   }
 
   .gob-player--score .gob-player__head {
@@ -331,10 +349,6 @@
     margin-bottom: var(--space-1);
   }
 
-  .gob-player--score .gob-player__play {
-    width: 44px;
-    height: 44px;
-  }
 }
 
 /* --- Tempo: a slider below the metronome, 100 % marked on the scale --- */
@@ -438,74 +452,30 @@
 
 .gob-player__timeline {
   position: relative;
-  order: -3;
-  flex: 1 1 0;
+  order: -1;
+  flex: 1 0 100%;
   height: 36px;
   display: flex;
   align-items: center;
 }
 
-/* Timeline with the clock beside it, then a balanced row:
-   repeat to the left, play in the middle, parts to the right */
+/* One row under the timeline: play, repeat, clock and parts */
 .gob-player .gob-player__time {
-  order: -2;
+  flex: 1;
+  text-align: center;
   font-size: var(--text-2xs);
-}
-
-.gob-player__master::before {
-  content: "";
-  order: -1;
-  flex-basis: 100%;
-}
-
-.gob-player__master .gob-player__loop,
-.gob-player__master .gob-player__parts {
-  flex: 1 1 0;
-}
-
-.gob-player__loop {
-  order: 0;
-  text-align: left;
-}
-
-.gob-player__master .gob-player__play {
-  order: 1;
-  width: 40px;
-  height: 40px;
-  border: 1.5px solid var(--color-accent);
-  background: none;
-  color: var(--color-accent);
-}
-
-.gob-player__master .gob-player__play:hover {
-  background: var(--color-accent-tint);
-}
-
-.gob-player__play svg {
-  width: 18px;
-  height: 18px;
-}
-
-.gob-player__master .gob-player__parts {
-  order: 2;
-  text-align: right;
-}
-
-/* Without a score there is no parts button; hold its place */
-.gob-player:not(.gob-player--score) .gob-player__master::after {
-  content: "";
-  order: 2;
-  flex: 1 1 0;
 }
 
 /* The repeated part, and the handles at its ends. 8px is half the thumb. */
 .gob-player__range {
   position: absolute;
-  top: 10px;
-  bottom: 10px;
-  left: calc(8px + (100% - 16px) * var(--loop-start, 0));
-  width: calc((100% - 16px) * (var(--loop-end, 1) - var(--loop-start, 0)));
-  border-radius: 2px;
+  top: 8px;
+  bottom: 8px;
+  /* 5px further out at each end, to the outer side of the brackets */
+  left: calc(8px + (100% - 16px) * var(--loop-start, 0) - 5px);
+  width: calc((100% - 16px) * (var(--loop-end, 1) - var(--loop-start, 0)) + 10px);
+  box-sizing: border-box;
+  border-block: 1px solid var(--color-accent-strong);
   background: var(--color-accent-tint);
 }
 
@@ -532,7 +502,8 @@
   top: 8px;
   bottom: 8px;
   width: 5px;
-  border: 2px solid var(--color-accent-strong);
+  box-sizing: border-box;
+  border: 1px solid var(--color-accent-strong);
 }
 
 /* Brackets outside the range, so both can be caught even when it is short */
@@ -577,20 +548,25 @@
   text-decoration-thickness: 2px;
 }
 
-/* Held sideways, everything goes on one row to save height */
+/* Held sideways, the timeline goes back in line to save height */
 @media (orientation: landscape) and (max-height: 500px) {
-  .gob-player--score .gob-player__master::before {
-    display: none;
+  .gob-player--score .gob-player__timeline,
+  .gob-player--score .gob-player__time {
+    order: 0;
+    flex: 1 1 0;
+    margin-top: 0;
   }
 
-  .gob-player--score .gob-player__play {
-    order: -4;
-  }
-
-  .gob-player--score .gob-player__master .gob-player__loop,
-  .gob-player--score .gob-player__master .gob-player__parts {
+  .gob-player--score .gob-player__time {
     flex: 0 0 auto;
   }
+}
+
+/* The row is as low as the circle, so the circle sits on the bottom edge
+   of the padding. The text buttons keep their 44px for the fingers. */
+.gob-player__master .gob-player__loop,
+.gob-player__master .gob-player__parts {
+  margin-block: -3px;
 }
 
 /* --- Voice part rows --- */

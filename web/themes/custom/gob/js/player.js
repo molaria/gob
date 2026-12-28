@@ -47,15 +47,15 @@
     dialog.className = 'gob-player';
     dialog.innerHTML =
       '<div class="gob-player__head">' +
+      '  <button type="button" class="gob-player__close">Stäng</button>' +
       '  <h2 class="gob-player__title"></h2>' +
       '  <a class="gob-player__download">Ladda ner</a>' +
-      '  <button type="button" class="gob-player__close">Stäng</button>' +
       '</div>' +
       '<div class="gob-player__scores"></div>' +
       '<div class="gob-player__status" hidden></div>' +
       '<div class="gob-player__master" hidden>' +
       '  <button type="button" class="gob-player__play" aria-label="Spela">' +
-      '    <svg class="gob-player__icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' +
+      '    <svg class="gob-player__icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 5v14l11-7z"/></svg>' +
       '    <svg class="gob-player__icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>' +
       '  </button>' +
       '  <div class="gob-player__timeline">' +
@@ -588,8 +588,9 @@
   }
 
   function setPlayIcon(playing) {
-    dialog.querySelector('.gob-player__icon-play').hidden = playing;
-    dialog.querySelector('.gob-player__icon-pause').hidden = !playing;
+    // SVG elements have no `hidden` property, so the attribute is set.
+    dialog.querySelector('.gob-player__icon-play').toggleAttribute('hidden', playing);
+    dialog.querySelector('.gob-player__icon-pause').toggleAttribute('hidden', !playing);
     dialog.querySelector('.gob-player__play').setAttribute('aria-label', playing ? 'Pausa' : 'Spela');
   }
 
@@ -870,6 +871,10 @@
     buildScoreButtons(scores);
     dialog.classList.toggle('gob-player--score', scores.length > 0);
     dialog.showModal();
+    // Focus the dialog, or the browser rings its first button, Stäng.
+    // Tab still moves to the buttons and shows the ring there.
+    dialog.tabIndex = -1;
+    dialog.focus();
     // After showModal: the pages are drawn to the width of the open dialog.
     if (scores.length) {
       showScore(scores[0]);
