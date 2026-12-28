@@ -569,6 +569,23 @@
   margin-block: -3px;
 }
 
+/* A chevron says the parts fold out: up, towards where they appear,
+   and down once they are open */
+.gob-player__parts::after {
+  content: "";
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  margin-left: 0.5em;
+  border: solid currentColor;
+  border-width: 2px 0 0 2px;
+  transform: rotate(45deg);
+}
+
+.gob-player__parts[aria-expanded="true"]::after {
+  transform: translateY(-0.2em) rotate(225deg);
+}
+
 /* --- Voice part rows --- */
 .gob-player .gob-player__volume {
   height: 22px;
