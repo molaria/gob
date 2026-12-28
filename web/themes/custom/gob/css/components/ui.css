@@ -90,14 +90,29 @@ h1.page-title {
   color: var(--color-ink-secondary);
 }
 
+/* Quiet secondary action: hairline frame, regular weight */
 .ui-pill {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 38px;
   padding: 0 var(--space-5);
-  border-radius: var(--radius-pill);
-  background: var(--color-accent-tint);
-  color: var(--color-accent-strong);
-  font-weight: var(--weight-semibold);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-base);
+  font-weight: var(--weight-regular);
+  text-decoration: none;
+}
+
+/* Slim to the eye, still a 44px target for the finger */
+.ui-pill::after {
+  content: "";
+  position: absolute;
+  inset: -3px 0;
+}
+
+.ui-pill:hover {
+  color: var(--color-ink);
   text-decoration: none;
 }
