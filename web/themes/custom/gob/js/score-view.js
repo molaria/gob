@@ -177,6 +177,15 @@
     }
   }
 
+  // Brings a system to the top, leaving room above it for what is printed
+  // over the notes: chord names and rehearsal marks. A position starts just
+  // above the highest note, so those would otherwise be out of sight.
+  function scrollToSystem(container, element, sheet) {
+    const above = 44 * (sheet.element.clientWidth / sheet.width); // PDF points
+    const offset = element.getBoundingClientRect().top - container.getBoundingClientRect().top;
+    container.scrollTo({ top: container.scrollTop + offset - above - 8, behavior: 'smooth' });
+  }
+
   // Draws the cursor at a position given in PDF points from the top left of a
   // page, and scrolls when the music moves to a new system.
   function cursor(container, at, follow) {
@@ -200,8 +209,7 @@
     const here = at.page + ':' + at.top;
     if (follow && here !== system) {
       system = here;
-      const offset = line.getBoundingClientRect().top - container.getBoundingClientRect().top;
-      container.scrollTo({ top: container.scrollTop + offset - 16, behavior: 'smooth' });
+      scrollToSystem(container, line, sheet);
     }
   }
 
@@ -237,8 +245,7 @@
     const here = focus.page + ':' + focus.top;
     if (focused && here !== edge) {
       edge = here;
-      const offset = focused.getBoundingClientRect().top - container.getBoundingClientRect().top;
-      container.scrollTo({ top: container.scrollTop + offset - 16, behavior: 'smooth' });
+      scrollToSystem(container, focused, sheets[focus.page]);
     }
   }
 
