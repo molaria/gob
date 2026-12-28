@@ -7,7 +7,7 @@
 
 .page-auth .layout-content {
   max-width: 26rem;
-  margin: var(--space-8) auto;
+  margin: 0 auto;
 }
 
 .page-auth h1 {
@@ -30,7 +30,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-2);
-  margin: 0 0 var(--space-6);
+  margin: var(--space-6) 0 0;
   padding: 0;
 }
 

@@ -206,3 +206,25 @@ function _gob_member_links(array &$variables): array {
 
   return array_filter($groups, static fn (array $group): bool => (bool) $group['items']);
 }
+
+/**
+ * Implements hook_preprocess_HOOK() for page-title.html.twig.
+ *
+ * A title that only repeats which page this is stays for screen readers but
+ * is not shown. It remains visible where it is the content itself: the name
+ * of a song, concert or member, and error pages.
+ */
+function gob_preprocess_page_title(array &$variables): void {
+  $variables['#cache']['contexts'][] = 'route';
+  $route_match = \Drupal::routeMatch();
+  $parameters = $route_match->getParameters();
+  foreach (['node', 'taxonomy_term', 'user'] as $name) {
+    if ($parameters->has($name)) {
+      return;
+    }
+  }
+  if (in_array($route_match->getRouteName(), ['system.403', 'system.404', 'system.401'], TRUE)) {
+    return;
+  }
+  $variables['title_attributes']['class'][] = 'visually-hidden';
+}

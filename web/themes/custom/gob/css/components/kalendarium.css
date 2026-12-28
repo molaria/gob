@@ -12,18 +12,9 @@ body:has(.cal-acc) .cal-nav {
   margin-right: auto;
 }
 
-/* The tabs say where you are; the title stays for screen readers only */
-body:has(.view-id-kalendarium) h1.page-title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(1px, 1px, 1px, 1px);
-}
-
 .view-id-kalendarium {
-  /* The page container already provides the side margins */
-  padding: var(--space-5) 0 0;
+  /* The page container already provides the margins */
+  padding: 0;
 }
 
 .view-id-kalendarium {
