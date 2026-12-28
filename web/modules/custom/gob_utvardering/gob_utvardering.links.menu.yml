@@ -1,0 +1,5 @@
+gob_utvardering.report:
+  title: 'Utvärdering hösten 2026'
+  route_name: gob_utvardering.report
+  menu_name: main
+  weight: 5

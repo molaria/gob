@@ -233,3 +233,9 @@ utskick:
   css:
     component:
       css/components/news.css: {}
+
+utvardering:
+  version: VERSION
+  css:
+    component:
+      css/components/utvardering.css: {}

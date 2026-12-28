@@ -1,0 +1,59 @@
+{#
+/**
+ * @file
+ * The survey report.
+ *
+ * Available variables:
+ * - report: title, lead, tiles, sections and footer, or null before the data
+ *   file has been uploaded.
+ */
+#}
+<div class="gob-eval">
+  {% if not report %}
+    <p class="gob-eval__lead">Redovisningen är inte publicerad än.</p>
+  {% else %}
+    {# The page title block already gives screen readers the h1. #}
+    <p class="gob-eval__title" aria-hidden="true">{{ report.title }}</p>
+    <div class="gob-eval__dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <p class="gob-eval__lead">{{ report.lead }}</p>
+
+    <div class="gob-eval__tiles">
+      {% for tile in report.tiles %}
+        <div class="gob-eval__tile"><b>{{ tile.value }}</b><span>{{ tile.label }}</span></div>
+      {% endfor %}
+    </div>
+
+    {% for section in report.sections %}
+      <h2>{{ section.title }}</h2>
+      {% for card in section.cards %}
+        <article class="gob-eval__card">
+          <h3>{{ card.title }}</h3>
+          <p class="gob-eval__meta">{{ card.meta }}</p>
+          {% if card.score is defined %}
+            <p class="gob-eval__score"><b>{{ card.score }}</b> av 5 i snitt</p>
+          {% endif %}
+          {% if card.bars is defined %}
+            <ul class="gob-eval__bars">
+              {% for bar in card.bars %}
+                <li>
+                  <span>{{ bar.label }}</span>
+                  <b>{{ bar.n }}</b>
+                  <span class="gob-eval__track" aria-hidden="true"><i style="width: {{ bar.pct }}%"></i></span>
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+          {% if card.points is defined %}
+            <ul class="gob-eval__points">
+              {% for point in card.points %}
+                <li>{{ point }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </article>
+      {% endfor %}
+    {% endfor %}
+
+    <p class="gob-eval__foot">{{ report.footer }}</p>
+  {% endif %}
+</div>

@@ -1,0 +1,5 @@
+name: 'GoB Utvärdering'
+type: module
+description: 'Shows members the summary of the choir survey. The figures live in a private file, not in git.'
+core_version_requirement: ^11
+package: GoB
