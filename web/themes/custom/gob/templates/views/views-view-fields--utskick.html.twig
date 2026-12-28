@@ -1,23 +1,39 @@
 {#
 /**
  * @file
- * Utskick (news) row: a native <details> accordion. Title in the always
- * visible summary, the body opens below. Newest is first (view sorts on
- * created DESC) and starts open.
+ * Utskick (news) row: the same card as in the calendar. Newest is first
+ * (view sorts on created DESC) and starts open. The date parts come from
+ * the theme.
  */
 #}
 {% set node = row._entity %}
 {% set is_first = fields.counter.content|render|striptags|trim == '1' %}
+{% set body = node.body.processed|trim %}
 
-<details class="news-item"{% if is_first %} open{% endif %}>
-  <summary class="news-item__summary">
-    <span class="news-item__title">{{ node.label }}</span>
-    <span class="news-item__date">{{ node.created.value|date('j M Y', 'Europe/Stockholm')|replace({
-      'Jan':'jan','Feb':'feb','Mar':'mar','Apr':'apr','May':'maj','Jun':'jun',
-      'Jul':'jul','Aug':'aug','Sep':'sep','Oct':'okt','Nov':'nov','Dec':'dec',
-    }) }}</span>
-  </summary>
-  {% if node.body.value %}
-    <div class="news-item__body">{{ node.body.processed }}</div>
-  {% endif %}
-</details>
+{% set head %}
+  <span class="cal-acc__date">
+    <span class="cal-acc__weekday">{{ month }}</span>
+    <span class="cal-acc__day">{{ day }}</span>
+  </span>
+  <span class="cal-acc__title"><span class="cal-acc__title-name">{{ node.label }}</span></span>
+{% endset %}
+
+{% if year_heading %}
+  <h2 class="ui-section">{{ year_heading }}</h2>
+{% endif %}
+
+{% if body %}
+  <details class="cal-acc ui-card"{% if is_first %} open{% endif %}>
+    <summary class="cal-acc__summary">
+      <span class="cal-acc__head">
+        {{ head }}
+        <span class="cal-acc__toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></span>
+      </span>
+    </summary>
+    <div class="news-body">{{ node.body.processed }}</div>
+  </details>
+{% else %}
+  <div class="cal-acc ui-card">
+    <div class="cal-acc__summary news-plain"><span class="cal-acc__head">{{ head }}</span></div>
+  </div>
+{% endif %}

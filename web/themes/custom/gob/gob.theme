@@ -103,6 +103,9 @@ function gob_preprocess_views_view_fields(array &$variables): void {
   if ($variables['view']->id() === 'kalendarium') {
     _gob_calendar_date_parts($variables);
   }
+  if ($variables['view']->id() === 'utskick') {
+    _gob_news_date_parts($variables);
+  }
 }
 
 /**
@@ -153,6 +156,25 @@ function _gob_calendar_date_parts(array &$variables): void {
   $month = $format($stamp, 'F Y');
   if (!$previous || $format($time($previous), 'F Y') !== $month) {
     $variables['month_heading'] = mb_ucfirst($month);
+  }
+}
+
+/**
+ * Adds month, day number and, for the first letter of a year, the year
+ * heading to an Utskick row.
+ */
+function _gob_news_date_parts(array &$variables): void {
+  $formatter = \Drupal::service('date.formatter');
+  $format = static fn ($row, string $pattern): string => $formatter->format((int) $row->_entity->getCreatedTime(), 'custom', $pattern, 'Europe/Stockholm');
+
+  $row = $variables['row'];
+  $variables['month'] = rtrim($format($row, 'M'), '.');
+  $variables['day'] = $format($row, 'j');
+
+  $previous = $variables['view']->result[$row->index - 1] ?? NULL;
+  $year = $format($row, 'Y');
+  if (!$previous || $format($previous, 'Y') !== $year) {
+    $variables['year_heading'] = $year;
   }
 }
 

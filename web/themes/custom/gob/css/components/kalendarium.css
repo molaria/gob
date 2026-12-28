@@ -27,8 +27,10 @@ body:has(.cal-acc) .cal-nav {
   margin-bottom: var(--space-5);
 }
 
-.cal-acc {
+.cal-acc,
+details.cal-acc {
   margin: 0 0 var(--space-4);
+  border: 0;
 }
 
 /* Attendance overview keeps a centred column too */
