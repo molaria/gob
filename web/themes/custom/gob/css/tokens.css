@@ -89,6 +89,7 @@
   --touch: 50px;            /* primary touch target */
   --page-width: 640px;      /* reading column */
   --tabbar-height: 62px;
+  --header-height: 56px;    /* 0 where members have no header */
 
   /* --- Border --- */
   --border-hairline: 1px solid var(--color-line);

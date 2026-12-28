@@ -37,6 +37,9 @@ function gob_preprocess_html(array &$variables): void {
  * Implements hook_preprocess_page().
  */
 function gob_preprocess_page(array &$variables): void {
+  if (!empty($variables['logged_in'])) {
+    $variables['member_links'] = _gob_member_links($variables);
+  }
   if (!empty($variables['is_front'])) {
     // Upcoming public events; the view filters on today so past events
     // drop off the front page by themselves.
@@ -151,4 +154,55 @@ function _gob_calendar_date_parts(array &$variables): void {
   if (!$previous || $format($time($previous), 'F Y') !== $month) {
     $variables['month_heading'] = mb_ucfirst($month);
   }
+}
+
+/**
+ * Groups the main and account menu links for the "Mer" sheet.
+ *
+ * Tabs and the front page are left out, since they are reached elsewhere.
+ * Parents without a page of their own (Admin) become a titled group.
+ */
+function _gob_member_links(array &$variables): array {
+  $elsewhere = [
+    '<front>',
+    'view.kalendarium.page_1',
+    'view.musik.page_1',
+    'view.medlemmar.page_1',
+    'view.utskick.page_1',
+  ];
+  $groups = ['main' => ['title' => '', 'items' => []]];
+
+  $collect = function (array $items, string $group) use (&$collect, &$groups, $elsewhere): void {
+    foreach ($items as $key => $item) {
+      $route = $item['url']->isRouted() ? $item['url']->getRouteName() : '';
+      if ($route === '<nolink>') {
+        $groups[$key] = ['title' => $item['title'], 'items' => []];
+        $collect($item['below'], $key);
+        continue;
+      }
+      if (!in_array($route, $elsewhere, TRUE)) {
+        $groups[$group]['items'][] = ['title' => $item['title'], 'url' => $item['url'], 'route' => $route];
+      }
+      $collect($item['below'], $group);
+    }
+  };
+
+  $menu_tree = \Drupal::menuTree();
+  $cache = \Drupal\Core\Cache\CacheableMetadata::createFromRenderArray($variables);
+  foreach (['main', 'account'] as $menu) {
+    $groups += [$menu => ['title' => '', 'items' => []]];
+    $tree = $menu_tree->transform(
+      $menu_tree->load($menu, (new \Drupal\Core\Menu\MenuTreeParameters())->onlyEnabledLinks()),
+      [
+        ['callable' => 'menu.default_tree_manipulators:checkAccess'],
+        ['callable' => 'menu.default_tree_manipulators:generateIndexAndSort'],
+      ],
+    );
+    $build = $menu_tree->build($tree);
+    $cache = $cache->merge(\Drupal\Core\Cache\CacheableMetadata::createFromRenderArray($build));
+    $collect($build['#items'] ?? [], $menu);
+  }
+  $cache->applyTo($variables);
+
+  return array_filter($groups, static fn (array $group): bool => (bool) $group['items']);
 }

@@ -22,7 +22,8 @@ body:has(.view-id-kalendarium) h1.page-title {
 }
 
 .view-id-kalendarium {
-  padding: var(--space-5) var(--space-5) 0;
+  /* The page container already provides the side margins */
+  padding: var(--space-5) 0 0;
 }
 
 .view-id-kalendarium {

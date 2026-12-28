@@ -1,0 +1,147 @@
+/* ==========================================================================
+   Gott och Blandat - Members' navigation
+   Tab bar at the bottom of every page, and the "Mer" sheet.
+   ========================================================================== */
+
+/* --- Tab bar for members, same on every screen size --- */
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--color-surface) 85%, transparent);
+  border-top: var(--border-hairline);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
+}
+
+.tabbar > * {
+  flex: 1;
+  max-width: 120px;
+  min-height: 48px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-2xs);
+  color: var(--color-ink-secondary);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tabbar > *:hover {
+  background: none;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.tabbar [aria-current],
+.tabbar [aria-expanded="true"] {
+  color: var(--color-accent);
+  font-weight: var(--weight-semibold);
+}
+
+.tabbar svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body.has-tabbar {
+  padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+}
+
+/* No header on inner pages, so nothing to clear at the top */
+body.has-tabbar {
+  --header-height: 0px;
+  padding-top: env(safe-area-inset-top);
+}
+
+/* The front page keeps its header, but only the wordmark in it */
+body.has-tabbar header[role="banner"] :is(.nav-toggle, .menu--main, .menu--account) {
+  display: none;
+}
+
+/* --- Sheet: slides up from the bottom edge --- */
+.sheet {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 480px;
+  max-height: 88dvh;
+  margin: auto auto 0;
+  padding: var(--space-5) var(--space-5) calc(var(--space-7) + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+.sheet[open] {
+  animation: sheet-in 300ms var(--ease-out);
+}
+
+.sheet::backdrop {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+@keyframes sheet-in {
+  from { transform: translateY(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open] { animation: none; }
+}
+
+.sheet__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: 0 var(--space-3) var(--space-5);
+}
+
+.sheet__home {
+  display: block;
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-accent-strong);
+}
+
+.sheet .sheet__close {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  font-size: var(--text-md);
+  color: var(--color-accent-strong);
+}
+
+.sheet__title {
+  margin: 0 var(--space-5) var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-secondary);
+}
+
+.sheet .ui-card + .ui-card,
+.sheet .ui-card + .sheet__title {
+  margin-top: var(--space-6);
+}
+
+.sheet .ui-row {
+  text-decoration: none;
+}

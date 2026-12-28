@@ -164,7 +164,7 @@ body:has(.view-id-musik) h1.page-title {
 /* Search stays in reach below the site header while scrolling */
 .view-id-musik .table-tools {
   position: sticky;
-  top: calc(var(--drupal-displace-offset-top, 0px) + 56px);
+  top: calc(var(--drupal-displace-offset-top, 0px) + var(--header-height));
   z-index: 5;
   flex-wrap: wrap;
   margin: 0;
