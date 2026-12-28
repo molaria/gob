@@ -13,6 +13,9 @@
   let library = null; // Promise of the PDF.js module
   let run = 0; // bumped to abandon a rendering that is no longer wanted
   let task = null; // current loading task, destroyed on clear
+  let sheets = []; // per page: element and the area of the page it shows
+  let line = null; // playback cursor
+  let system = ''; // the system the cursor is on, to scroll once per system
 
   function libraryUrl(file) {
     const base = (window.drupalSettings && window.drupalSettings.path && window.drupalSettings.path.baseUrl) || '/';
@@ -38,6 +41,9 @@
       task = null;
     }
     container.textContent = '';
+    sheets = [];
+    line = null;
+    system = '';
   }
 
   function message(container, text, url) {
@@ -151,7 +157,11 @@
           return;
         }
         waiting.remove();
-        container.appendChild(canvas);
+        const sheet = document.createElement('div');
+        sheet.className = 'gob-score__sheet';
+        sheet.appendChild(canvas);
+        container.appendChild(sheet);
+        sheets[index] = { element: sheet, left: left, width: right - left, top: area.top, height: area.bottom - area.top };
       }
     }
     catch (error) {
@@ -163,5 +173,33 @@
     }
   }
 
-  Drupal.gobScoreView = { show: show, clear: clear };
+  // Draws the cursor at a position given in PDF points from the top left of a
+  // page, and scrolls when the music moves to a new system.
+  function cursor(container, at) {
+    const sheet = at && sheets[at.page];
+    if (!sheet) {
+      if (line) {
+        line.remove();
+      }
+      return;
+    }
+    if (!line) {
+      line = document.createElement('div');
+      line.className = 'gob-score__cursor';
+    }
+    line.style.left = ((at.x - sheet.left) / sheet.width) * 100 + '%';
+    line.style.top = ((at.top - sheet.top) / sheet.height) * 100 + '%';
+    line.style.height = ((at.bottom - at.top) / sheet.height) * 100 + '%';
+    if (line.parentNode !== sheet.element) {
+      sheet.element.appendChild(line);
+    }
+    const here = at.page + ':' + at.top;
+    if (here !== system) {
+      system = here;
+      const offset = line.getBoundingClientRect().top - container.getBoundingClientRect().top;
+      container.scrollTo({ top: container.scrollTop + offset - 16, behavior: 'smooth' });
+    }
+  }
+
+  Drupal.gobScoreView = { show: show, clear: clear, cursor: cursor };
 })(Drupal);

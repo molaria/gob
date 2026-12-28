@@ -37,6 +37,7 @@
         {# Split files into sheet music and audio tracks (node field order) #}
         {% set pdfs = [] %}
         {% set tracks = [] %}
+        {% set maps = {} %}
         {% for f in node.field_filer %}
           {% set file = f.entity %}
           {% if file %}
@@ -44,6 +45,9 @@
             {% set voice = base|replace({(title ~ ' - '): '', (title): ''})|trim(' -–') %}
             {% if 'pdf' in file.filemime.value %}
               {% set pdfs = pdfs|merge([{'voice': voice, 'url': file_url(file.uri.value)}]) %}
+            {% elseif file.filename.value ends with '.takt.json' %}
+              {# Positions for the playback cursor, built from LilyPond #}
+              {% set maps = maps|merge({(base): file_url(file.uri.value)}) %}
             {% elseif 'audio' in file.filemime.value %}
               {% set tracks = tracks|merge([{'label': voice ?: 'Lyssningsexempel', 'url': file_url(file.uri.value)}]) %}
             {% endif %}
@@ -62,6 +66,7 @@
                 <button class="note-row__listen{{ pdfs|length ? ' note-row__listen--score' }}" type="button"
                         data-player-title="{{ title }}"
                         data-player-tracks="{{ tracks|json_encode }}"
+                        data-player-maps="{{ maps|json_encode }}"
                         data-player-scores="{{ pdfs|json_encode }}">{{ pdfs|length ? (tracks|length ? 'Noter och ljud' : 'Noter') : 'Lyssna' }}</button>
               {% endif %}
             </span>

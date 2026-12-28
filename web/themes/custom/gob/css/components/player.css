@@ -225,13 +225,28 @@
   background: var(--color-canvas);
 }
 
+.gob-score__sheet {
+  position: relative;
+  max-width: 900px;
+  margin: 0 auto var(--space-3);
+}
+
 .gob-score__page {
   display: block;
   width: 100%;
-  max-width: 900px;
   height: auto;
-  margin: 0 auto var(--space-3);
   background: #fff;
+}
+
+/* The playback cursor over the current system */
+.gob-score__cursor {
+  position: absolute;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--color-accent);
+  opacity: 0.75;
+  pointer-events: none;
 }
 
 .gob-score__message {
@@ -247,7 +262,7 @@
 .gob-player--score .gob-player__tracks {
   display: none;
   order: 3;
-  max-height: 40dvh;
+  max-height: 32dvh;
   overflow-y: auto;
 }
 
@@ -309,6 +324,65 @@
     width: 44px;
     height: 44px;
   }
+}
+
+/* --- Tempo: a slider below the metronome, 100 % marked on the scale --- */
+.gob-player__tempo {
+  padding-top: var(--space-3);
+}
+
+.gob-player__tempo[hidden] {
+  display: none;
+}
+
+.gob-player__tempo-value {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.gob-player__tempo-scale {
+  display: block;
+  position: relative;
+  padding-bottom: 20px;
+}
+
+.gob-player .gob-player__tempo-slider {
+  display: block;
+  height: 44px;
+}
+
+/* 100 % is 40 of the 70 steps from 60 to 130; the thumb is 22px wide */
+.gob-player__tempo-normal {
+  position: absolute;
+  bottom: 0;
+  left: calc(11px + (100% - 22px) * 4 / 7);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  color: var(--color-ink-secondary);
+  pointer-events: none;
+}
+
+.gob-player__tempo-normal::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 2px;
+  height: 14px;
+  margin-left: -1px;
+  background: var(--color-ink-secondary);
+}
+
+/* Over a score the tempo sits with the parts, to leave room for the music */
+.gob-player--score .gob-player__tempo {
+  display: none;
+  order: 3;
+}
+
+.gob-player--score.gob-player--parts .gob-player__tempo:not([hidden]) {
+  display: block;
 }
 
 /* --- Voice part rows --- */

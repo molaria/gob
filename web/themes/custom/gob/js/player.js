@@ -26,6 +26,11 @@
   let masterGain = null; // headroom stage shared by all parts
   let limiter = null; // DynamicsCompressorNode acting as peak limiter
   let directOutput = false; // true when the stream route failed or is unavailable
+  let stretch = null; // Promise of the pitch shifter, loaded on first tempo change
+  let shifter = null; // the loaded pitch shifter node
+  let tempo = 100; // percent of the recorded tempo
+  let shownScore = null; // url of the score whose timing is wanted
+  let timing = null; // where each moment of the shown score is, or null
   let current = null; // { tracks, buffers, gains, sources, startedAt, offset, playing, raf, duration, solo }
 
   function formatTime(seconds) {
@@ -54,6 +59,14 @@
       '  <button type="button" class="gob-player__parts" aria-expanded="false">Stämmor</button>' +
       '</div>' +
       '<div class="gob-player__tracks"></div>' +
+      // Right after the parts: the metronome is the last of them.
+      '<div class="gob-player__tempo" hidden>' +
+      '  <span class="gob-player__tempo-value">Tempo</span>' +
+      '  <span class="gob-player__tempo-scale">' +
+      '    <input class="gob-player__tempo-slider" type="range" min="60" max="130" step="5" value="100" aria-label="Tempo i procent">' +
+      '    <span class="gob-player__tempo-normal" aria-hidden="true">100 %</span>' +
+      '  </span>' +
+      '</div>' +
       '<div class="gob-score"></div>';
     document.body.appendChild(dialog);
 
@@ -75,6 +88,12 @@
       }
     });
 
+    const slider = dialog.querySelector('.gob-player__tempo-slider');
+    // The value follows the finger; the sound changes when it is let go.
+    slider.addEventListener('input', () => {
+      dialog.querySelector('.gob-player__tempo-value').textContent = 'Tempo ' + slider.value + ' %';
+    });
+    slider.addEventListener('change', () => setTempo(Number(slider.value)));
     dialog.querySelector('.gob-player__play').addEventListener('click', togglePlay);
     dialog.querySelector('.gob-player__progress').addEventListener('input', (e) => {
       if (!current || !current.duration) {
@@ -223,7 +242,7 @@
       session.playbackState = current.playing ? 'playing' : 'paused';
       session.setPositionState({
         duration: current.duration,
-        playbackRate: 1,
+        playbackRate: tempo / 100,
         position: Math.min(Math.max(position(), 0), current.duration),
       });
     } catch (e) { /* position state unsupported */ }
@@ -271,17 +290,86 @@
     });
   }
 
+  // Tempo is changed by playing the parts faster or slower, which also moves
+  // the pitch. A pitch shifter on the mixed sound moves it back.
+  const TEMPO_MIN = 60;
+  const TEMPO_MAX = 130;
+
+  function loadShifter() {
+    if (!stretch) {
+      const base = (window.drupalSettings && window.drupalSettings.path && window.drupalSettings.path.baseUrl) || '/';
+      const url = new URL(base + 'themes/custom/gob/lib/signalsmith/signalsmith-stretch.js?v=1.3.2', window.location.href).href;
+      stretch = import(url)
+        .then((module) => module.default(ctx))
+        .then((node) => {
+          node.connect(limiter);
+          shifter = node;
+          return node;
+        });
+      // A failed download should be retried on the next attempt.
+      stretch.catch(() => { stretch = null; });
+    }
+    return stretch;
+  }
+
+  // At 100 % the shifter is bypassed, so the sound is untouched.
+  function routeSound() {
+    masterGain.disconnect();
+    if (tempo !== 100 && shifter) {
+      masterGain.connect(shifter);
+      shifter.schedule({ active: true, semitones: -12 * Math.log2(tempo / 100) });
+    }
+    else {
+      masterGain.connect(limiter);
+      if (shifter) {
+        shifter.schedule({ active: false });
+      }
+    }
+  }
+
+  function showTempo() {
+    dialog.querySelector('.gob-player__tempo-value').textContent = 'Tempo ' + tempo + ' %';
+    dialog.querySelector('.gob-player__tempo-slider').value = tempo;
+  }
+
+  async function setTempo(value) {
+    const wanted = Math.min(TEMPO_MAX, Math.max(TEMPO_MIN, value));
+    const state = current;
+    if (!state || !state.buffers) {
+      return;
+    }
+    if (wanted !== 100 && !shifter) {
+      try {
+        await loadShifter();
+      }
+      catch (error) {
+        dialog.querySelector('.gob-player__tempo-value').textContent = 'Tempot kan inte ändras här';
+        return;
+      }
+      if (current !== state) {
+        return;
+      }
+    }
+    // Read the position at the old tempo before changing it.
+    const pos = position();
+    tempo = wanted;
+    showTempo();
+    routeSound();
+    seek(pos);
+  }
+
   function startSources(offset) {
     stopSources();
     current.sources = current.buffers.map((buffer, i) => {
       const src = ctx.createBufferSource();
       src.buffer = buffer;
+      src.playbackRate.value = tempo / 100;
       src.connect(current.gains[i]);
       return src;
     });
     const when = ctx.currentTime + 0.05;
     current.sources.forEach((s) => s.start(when, offset));
-    current.startedAt = when - offset;
+    current.startedAt = when - offset / (tempo / 100);
 
     // Song end is detected from the longest source, not from the
     // animation loop, which does not run while the screen is off.
@@ -316,7 +404,7 @@
     if (!current) {
       return 0;
     }
-    return current.playing ? Math.min(ctx.currentTime - current.startedAt, current.duration) : current.offset;
+    return current.playing ? Math.min(Math.max(0, (ctx.currentTime - current.startedAt) * (tempo / 100)), current.duration) : current.offset;
   }
 
   function tick() {
@@ -329,6 +417,7 @@
   }
 
   function updateProgress(pos) {
+    moveCursor(pos);
     dialog.querySelector('.gob-player__progress').value = current.duration ? Math.round((pos / current.duration) * 1000) : 0;
     dialog.querySelector('.gob-player__time').textContent = formatTime(pos) + ' / ' + formatTime(current.duration);
   }
@@ -440,9 +529,57 @@
       button.setAttribute('aria-pressed', button.dataset.url === score.url ? 'true' : 'false');
     });
     Drupal.gobScoreView.show(dialog.querySelector('.gob-score'), score.url);
+    loadTiming(score);
+  }
+
+  // Scores built from LilyPond come with a file telling where each moment is.
+  async function loadTiming(score) {
+    timing = null;
+    if (!score.map) {
+      return;
+    }
+    const wanted = score.url;
+    shownScore = wanted;
+    try {
+      const response = await fetch(score.map, { credentials: 'same-origin' });
+      const steps = response.ok ? await response.json() : null;
+      if (shownScore === wanted) {
+        timing = steps;
+      }
+    }
+    catch (error) {
+      // Without the file there is simply no cursor.
+    }
+  }
+
+  // The last step that has started, glided towards the next one on the line.
+  function moveCursor(pos) {
+    if (!timing || !timing.length) {
+      return;
+    }
+    let low = 0;
+    let high = timing.length - 1;
+    while (low < high) {
+      const middle = Math.ceil((low + high) / 2);
+      if (timing[middle].t <= pos) {
+        low = middle;
+      }
+      else {
+        high = middle - 1;
+      }
+    }
+    const step = timing[low];
+    const next = timing[low + 1];
+    let x = step.x;
+    if (next && next.page === step.page && next.top === step.top && next.t > step.t) {
+      x += (next.x - step.x) * Math.min(1, Math.max(0, (pos - step.t) / (next.t - step.t)));
+    }
+    Drupal.gobScoreView.cursor(dialog.querySelector('.gob-score'), { page: step.page, x: x, top: step.top, bottom: step.bottom });
   }
 
   function clearScore() {
+    timing = null;
+    shownScore = null;
     dialog.classList.remove('gob-player--score', 'gob-player--parts');
     dialog.querySelector('.gob-player__parts').setAttribute('aria-expanded', 'false');
     dialog.querySelector('.gob-player__scores').innerHTML = '';
@@ -467,7 +604,12 @@
     });
   }
 
-  async function open(title, tracks, scores) {
+  async function open(title, tracks, scores, maps) {
+    // A timing file belongs to the score with the same file name.
+    scores.forEach((score) => {
+      const name = decodeURIComponent(score.url.split('/').pop().split('?')[0]).replace(/\.pdf$/i, '');
+      score.map = tracks.length ? maps[name + '.takt'] : undefined;
+    });
     if (!dialog) {
       buildDialog();
     }
@@ -477,11 +619,16 @@
     }
 
     stopAll();
+    tempo = 100;
+    if (masterGain) {
+      routeSound();
+    }
     dialog.querySelector('.gob-player__title').textContent = title;
     const status = dialog.querySelector('.gob-player__status');
     const master = dialog.querySelector('.gob-player__master');
     status.hidden = !tracks.length;
     master.hidden = true;
+    dialog.querySelector('.gob-player__tempo').hidden = true;
     status.textContent = 'Hämtar ljudfiler ...';
     dialog.querySelector('.gob-player__tracks').innerHTML = '';
     clearScore();
@@ -545,6 +692,8 @@
 
       status.hidden = true;
       master.hidden = false;
+      dialog.querySelector('.gob-player__tempo').hidden = false;
+      showTempo();
       updateProgress(0);
       setPlayIcon(false);
     }
@@ -559,7 +708,7 @@
     attach(context) {
       once('gob-player', '.note-row__listen', context).forEach((button) => {
         button.addEventListener('click', () => {
-          open(button.dataset.playerTitle, JSON.parse(button.dataset.playerTracks), JSON.parse(button.dataset.playerScores || '[]'));
+          open(button.dataset.playerTitle, JSON.parse(button.dataset.playerTracks), JSON.parse(button.dataset.playerScores || '[]'), JSON.parse(button.dataset.playerMaps || '{}'));
         });
       });
     },
