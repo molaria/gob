@@ -9,7 +9,8 @@
   box-sizing: border-box;
   border: 0;
   border-radius: 24px;
-  padding: var(--space-7);
+  --player-pad: var(--space-7);
+  padding: var(--space-7) var(--player-pad);
   width: min(560px, calc(100vw - 2 * var(--space-5)));
   /* Never taller than the viewport minus a margin: the content
      scrolls inside instead, so Stäng and every track stay reachable */
@@ -71,8 +72,8 @@
 }
 
 .gob-player__play {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 0;
   background: var(--color-accent);
@@ -187,17 +188,18 @@
   max-height: none;
   margin: 0;
   border-radius: 0;
-  padding: var(--space-4) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+  --player-pad: var(--space-3);
+  padding: var(--space-1) var(--player-pad) calc(var(--space-1) + env(safe-area-inset-bottom));
   overflow: hidden;
 }
 
 .gob-player--score .gob-player__head {
   align-items: center;
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-1);
 }
 
 .gob-player--score .gob-player__title {
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
 }
 
 .gob-player--score .gob-player__download {
@@ -270,6 +272,9 @@
   order: 3;
   max-height: 32dvh;
   overflow-y: auto;
+  /* out to the screen edges, so the metronome shading is not clipped */
+  margin-inline: calc(-1 * var(--player-pad));
+  padding-inline: var(--player-pad);
 }
 
 .gob-player--score.gob-player--parts .gob-player__tracks {
@@ -278,7 +283,7 @@
 
 .gob-player--score .gob-player__master {
   order: 4;
-  margin: var(--space-3) 0 0;
+  margin: var(--space-1) 0 0;
 }
 
 .gob-player--score .gob-player__master[hidden] {
@@ -334,7 +339,7 @@
 
 /* --- Tempo: a slider below the metronome, 100 % marked on the scale --- */
 .gob-player__tempo {
-  margin-top: var(--space-2);
+  margin-top: var(--space-1);
   padding: 0;
 }
 
@@ -345,19 +350,20 @@
 .gob-player__tempo-value {
   display: block;
   white-space: pre-line;
-  font-size: var(--text-sm);
+  font-size: var(--text-2xs);
+  line-height: 1.3;
   font-weight: var(--weight-semibold);
 }
 
 .gob-player__tempo-scale {
   display: block;
   position: relative;
-  padding-bottom: 16px;
+  padding-bottom: 12px;
 }
 
 .gob-player .gob-player__tempo-slider {
   display: block;
-  height: 32px;
+  height: 20px;
 }
 
 /* Unlike the volume sliders: a graduated scale and an upright dark handle.
@@ -397,6 +403,7 @@
   transform: translateX(-50%);
   white-space: nowrap;
   font-size: var(--text-2xs);
+  line-height: 1;
   color: var(--color-ink-secondary);
   pointer-events: none;
 }
@@ -407,7 +414,7 @@
   left: 50%;
   bottom: 100%;
   width: 1px;
-  height: 8px;
+  height: 6px;
   margin-left: -0.5px;
   background: var(--color-ink-secondary);
 }
@@ -425,34 +432,31 @@
 /* --- Timeline on a line of its own, long enough to set a loop on --- */
 .gob-player__master {
   flex-wrap: wrap;
+  column-gap: var(--space-2);
+  row-gap: 0;
 }
 
 .gob-player__timeline {
   position: relative;
   order: -1;
   flex: 1 0 100%;
-  height: 44px;
+  height: 36px;
   display: flex;
   align-items: center;
 }
 
-/* The clock under the timeline, so the buttons fit on one row */
+/* One row under the timeline: play, repeat, clock and parts */
 .gob-player .gob-player__time {
-  order: -1;
-  flex: 1 0 100%;
-  margin-top: calc(-1 * var(--space-4));
+  flex: 1;
   text-align: center;
-}
-
-.gob-player__loop {
-  margin-right: auto;
+  font-size: var(--text-2xs);
 }
 
 /* The repeated part, and the handles at its ends. 8px is half the thumb. */
 .gob-player__range {
   position: absolute;
-  top: 14px;
-  bottom: 14px;
+  top: 10px;
+  bottom: 10px;
   left: calc(8px + (100% - 16px) * var(--loop-start, 0));
   width: calc((100% - 16px) * (var(--loop-end, 1) - var(--loop-start, 0)));
   border-radius: 2px;
@@ -479,8 +483,8 @@
 .gob-player__handle::before {
   content: "";
   position: absolute;
-  top: 11px;
-  bottom: 11px;
+  top: 8px;
+  bottom: 8px;
   width: 5px;
   border: 2px solid var(--color-accent-strong);
 }
@@ -542,14 +546,19 @@
 }
 
 /* --- Voice part rows --- */
-/* Metronome volume and tempo are one framed block, the two lines in the
+.gob-player .gob-player__volume {
+  height: 22px;
+}
+
+/* Metronome volume and tempo are one softly shaded block, the two lines in the
    same columns so the scale is exactly as long as the volume slider */
-.gob-player__track--metronome {
-  margin-top: var(--space-2);
-  padding-inline: var(--space-2);
+.gob-player__track.gob-player__track--metronome {
+  margin-top: var(--space-1);
+  /* shaded from edge to edge, with the columns still in line */
+  margin-inline: calc(-1 * var(--player-pad));
+  padding-inline: var(--player-pad);
   row-gap: 0;
-  border: var(--border-hairline);
-  border-radius: 8px;
+  background: var(--color-canvas);
 }
 
 .gob-player__track + .gob-player__track--metronome {
@@ -568,7 +577,7 @@
 
 .gob-player__track .gob-player__tempo-value {
   grid-column: 1;
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-regular, 400);
   padding-top: 2px;
 }
 
@@ -579,10 +588,10 @@
 .gob-player__track {
   display: grid;
   /* name | volume (flexes, can shrink) | Tyst/Solo, always right */
-  grid-template-columns: 88px minmax(40px, 1fr) auto;
+  grid-template-columns: 72px minmax(40px, 1fr) auto;
   gap: var(--space-3);
   align-items: center;
-  padding: var(--space-3) 0;
+  padding: 0;
 }
 
 .gob-player__track + .gob-player__track {
@@ -590,7 +599,7 @@
 }
 
 .gob-player__name {
-  font-size: var(--text-sm);
+  font-size: var(--text-2xs);
   font-weight: var(--weight-semibold);
 }
 
@@ -606,8 +615,8 @@
 .gob-player__mute,
 .gob-player__solo {
   font-size: var(--text-2xs);
-  font-weight: var(--weight-semibold);
-  min-height: 32px;
+  font-weight: var(--weight-medium);
+  min-height: 26px;
   padding: 0 var(--space-2);
   border-radius: 6px;
   border: 1px solid transparent;
@@ -673,13 +682,14 @@
     width: calc(100vw - 2 * var(--space-4));
     max-height: calc(100dvh - 2 * var(--space-5));
     border-radius: 20px;
-    padding: var(--space-6) var(--space-5);
+    --player-pad: var(--space-5);
+    padding: var(--space-6) var(--player-pad);
   }
 
   /* Keep the three columns; the name shrinks so the buttons stay
      right and the volume slider just gets shorter */
   .gob-player__track {
-    grid-template-columns: 64px minmax(32px, 1fr) auto;
+    grid-template-columns: 58px minmax(32px, 1fr) auto;
     gap: var(--space-2);
   }
 
