@@ -81,7 +81,41 @@
 
           const rows = [...content.querySelectorAll(':scope > .views-row')];
           const groups = cls === 'view-id-musik' ? addLetterHeadings(rows) : [];
+          // Clicking a voicing or a name lists every song that has it,
+          // matched exactly, so "SSA" does not also give "SSAA".
+          const active = document.createElement('button');
+          active.type = 'button';
+          active.className = 'note-filter-active';
+          active.hidden = true;
+          tools.appendChild(active);
+
+          function clearFilter() {
+            active.hidden = true;
+            rows.forEach((row) => { row.hidden = false; });
+            markGroups(groups);
+          }
+
+          content.addEventListener('click', (e) => {
+            const chosen = e.target.closest('.note-filter');
+            if (!chosen) {
+              return;
+            }
+            const { filterKind, filterValue } = chosen.dataset;
+            input.value = '';
+            rows.forEach((row) => {
+              row.hidden = ![...row.querySelectorAll('.note-filter')].some(
+                (f) => f.dataset.filterKind === filterKind && f.dataset.filterValue === filterValue);
+            });
+            markGroups(groups);
+            const count = rows.filter((row) => !row.hidden).length;
+            active.textContent = filterValue + ' (' + count + ') – visa alla ✕';
+            active.hidden = false;
+            view.scrollIntoView({ block: 'start' });
+          });
+          active.addEventListener('click', clearFilter);
+
           input.addEventListener('input', () => {
+            active.hidden = true;
             const needle = input.value.trim().toLowerCase();
             // A single letter is found inside nearly every row, so in the
             // note register it means "titles beginning with".
