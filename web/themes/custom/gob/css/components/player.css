@@ -438,18 +438,64 @@
 
 .gob-player__timeline {
   position: relative;
-  order: -1;
-  flex: 1 0 100%;
+  order: -3;
+  flex: 1 1 0;
   height: 36px;
   display: flex;
   align-items: center;
 }
 
-/* One row under the timeline: play, repeat, clock and parts */
+/* Timeline with the clock beside it, then a balanced row:
+   repeat to the left, play in the middle, parts to the right */
 .gob-player .gob-player__time {
-  flex: 1;
-  text-align: center;
+  order: -2;
   font-size: var(--text-2xs);
+}
+
+.gob-player__master::before {
+  content: "";
+  order: -1;
+  flex-basis: 100%;
+}
+
+.gob-player__master .gob-player__loop,
+.gob-player__master .gob-player__parts {
+  flex: 1 1 0;
+}
+
+.gob-player__loop {
+  order: 0;
+  text-align: left;
+}
+
+.gob-player__master .gob-player__play {
+  order: 1;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid var(--color-accent);
+  background: none;
+  color: var(--color-accent);
+}
+
+.gob-player__master .gob-player__play:hover {
+  background: var(--color-accent-tint);
+}
+
+.gob-player__play svg {
+  width: 18px;
+  height: 18px;
+}
+
+.gob-player__master .gob-player__parts {
+  order: 2;
+  text-align: right;
+}
+
+/* Without a score there is no parts button; hold its place */
+.gob-player:not(.gob-player--score) .gob-player__master::after {
+  content: "";
+  order: 2;
+  flex: 1 1 0;
 }
 
 /* The repeated part, and the handles at its ends. 8px is half the thumb. */
@@ -531,16 +577,18 @@
   text-decoration-thickness: 2px;
 }
 
-/* Held sideways, the timeline goes back in line to save height */
+/* Held sideways, everything goes on one row to save height */
 @media (orientation: landscape) and (max-height: 500px) {
-  .gob-player--score .gob-player__timeline,
-  .gob-player--score .gob-player__time {
-    order: 0;
-    flex: 1 1 0;
-    margin-top: 0;
+  .gob-player--score .gob-player__master::before {
+    display: none;
   }
 
-  .gob-player--score .gob-player__time {
+  .gob-player--score .gob-player__play {
+    order: -4;
+  }
+
+  .gob-player--score .gob-player__master .gob-player__loop,
+  .gob-player--score .gob-player__master .gob-player__parts {
     flex: 0 0 auto;
   }
 }
