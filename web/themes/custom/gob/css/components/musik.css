@@ -147,11 +147,6 @@ body:has(.view-id-musik) {
   --font-display: var(--font-sans);
 }
 
-/* The greeting pushes the list down; it stays on other pages */
-body:has(.view-id-musik) .site-welcome {
-  display: none;
-}
-
 /* Large title */
 body:has(.view-id-musik) h1.page-title {
   font-size: 2.125rem;

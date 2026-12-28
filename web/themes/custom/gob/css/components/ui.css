@@ -1,0 +1,221 @@
+/* ==========================================================================
+   Gott och Blandat - shared interface parts
+   Every page should be built from these: large title, segmented control,
+   section heading, card and grouped rows.
+   ========================================================================== */
+
+h1.page-title {
+  font-size: 2.125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.ui-segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  margin: 0;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--fill);
+}
+
+.ui-segmented a {
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-md);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.ui-segmented a[aria-current] {
+  background: var(--color-surface-raised);
+  font-weight: var(--weight-semibold);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+}
+
+.ui-section {
+  margin: var(--space-8) var(--space-5) var(--space-3);
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.ui-card {
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.ui-rows > * {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  min-height: var(--touch);
+  padding: var(--space-4) var(--space-5);
+  color: var(--color-ink);
+}
+
+.ui-rows > * + * {
+  border-top: var(--border-hairline);
+}
+
+.ui-rows a.ui-row:hover {
+  background: var(--fill);
+  text-decoration: none;
+}
+
+.ui-row__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.ui-row__icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ui-row__sub {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--color-ink-secondary);
+}
+
+.ui-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-tint);
+  color: var(--color-accent-strong);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+/* --- Tab bar for members, same on every screen size --- */
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--color-surface) 85%, transparent);
+  border-top: var(--border-hairline);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
+}
+
+.tabbar > * {
+  flex: 1;
+  max-width: 120px;
+  min-height: 48px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-2xs);
+  color: var(--color-ink-secondary);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tabbar > *:hover {
+  background: none;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.tabbar [aria-current],
+.tabbar [aria-expanded="true"] {
+  color: var(--color-accent);
+  font-weight: var(--weight-semibold);
+}
+
+.tabbar svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body.has-tabbar {
+  padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+}
+
+/* The "Mer" tab replaces the hamburger and the top menu */
+body.has-tabbar .nav-toggle {
+  display: none;
+}
+
+body.has-tabbar .menu--main {
+  display: none;
+}
+
+html.nav-open body.has-tabbar .menu--main {
+  display: block;
+}
+
+/* Wide screens: the menu opens as a panel above the tab bar */
+@media (min-width: 721px) {
+  body.has-tabbar .menu--account {
+    margin-left: auto;
+  }
+
+  html.nav-open body.has-tabbar header[role="banner"] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  html.nav-open body.has-tabbar .menu--main {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--tabbar-height) + var(--space-4));
+    transform: translateX(-50%);
+    width: min(360px, 90vw);
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: var(--space-5);
+    background: var(--color-surface-raised);
+    border: var(--border-hairline);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+  }
+
+  html.nav-open body.has-tabbar .menu--main ul.menu {
+    display: block;
+    visibility: visible;
+    opacity: 1;
+    position: static;
+    transform: none;
+    border: 0;
+    box-shadow: none;
+    background: none;
+  }
+
+  html.nav-open body.has-tabbar .menu--main ul.menu a,
+  html.nav-open body.has-tabbar .menu--main > ul.menu > li > span {
+    display: block;
+    padding: var(--space-3) 0;
+    font-size: var(--text-lg);
+  }
+}

@@ -18,10 +18,21 @@
     function setOpen(open) {
       root.classList.toggle('nav-open', open);
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.querySelector('.tabbar__more')?.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
 
-    toggle.addEventListener('click', function () {
-      setOpen(!root.classList.contains('nav-open'));
+    // Members open the same menu from the "Mer" tab instead.
+    const more = document.querySelector('.tabbar__more');
+    [toggle, more].filter(Boolean).forEach(function (button) {
+      button.addEventListener('click', function () {
+        setOpen(!root.classList.contains('nav-open'));
+      });
+    });
+
+    document.querySelectorAll('.tabbar a').forEach(function (link) {
+      if (location.pathname.startsWith(link.getAttribute('href'))) {
+        link.setAttribute('aria-current', 'page');
+      }
     });
 
     // Close on Escape and when a menu link is followed.

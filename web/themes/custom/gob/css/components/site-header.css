@@ -196,15 +196,6 @@ header[role="banner"] {
   color: var(--color-ink);
 }
 
-/* --- Welcome line: quiet strip under the bar for logged-in members --- */
-.site-welcome {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: var(--space-3) var(--space-6) 0;
-  font-size: var(--text-sm);
-  color: var(--color-ink-secondary);
-}
-
 /* --- Hamburger: hidden on desktop --- */
 .nav-toggle {
   display: none;

@@ -1,22 +1,22 @@
 {#
 /**
  * @file
- * Kalendarium row: a native <details> accordion.
- * The first row (= next upcoming event) starts open via the counter field.
+ * Kalendarium row, used for both upcoming and past events.
  *
- * Attendance comes from the gob_attendance module, which injects
- * attendance_status ('attending', 'declined' or null = no answer yet)
- * plus attend_url and decline_url in preprocess. Answer links reload
- * the page and leave a confirmation message.
+ * The answer buttons sit in the always visible part of the card: answering
+ * must never require opening it. attendance_status, attend_url and
+ * decline_url come from gob_attendance, the date parts from the theme.
  */
 #}
 {{ attach_library('gob/kalendarium') }}
 {% set node = row._entity %}
+{% set past = view.current_display == 'page_2' %}
 {% set signup = node.field_anmalan_mojlig.value == '1' %}
 {% set fika = node.field_fika_mojlig.value == '1' %}
-{% set is_first = fields.counter.content|render|striptags|trim == '1' %}
-{# Concert terms are named with an ISO date prefix (2026-10-24 ...),
-   so sorting on the label gives chronological order, soonest first #}
+{% set is_first = not past and fields.counter.content|render|striptags|trim == '1' %}
+{% set information = node.field_information.value %}
+{# Concert terms are named with an ISO date prefix, so sorting on the
+   label gives chronological order #}
 {% set konserter = [] %}
 {% for item in node.field_konsert %}
   {% if item.entity %}
@@ -24,90 +24,125 @@
   {% endif %}
 {% endfor %}
 {% set konserter = konserter|sort((a, b) => a.label > b.label ? 1 : -1) %}
+{% set expandable = signup or information or konserter|length %}
 
-<details class="cal-acc" data-nid="{{ node.id }}" {% if is_first %}open{% endif %}>
-  <summary class="cal-acc__summary">
-    {# Times as plain text: the field wrappers otherwise leak uneven
-       whitespace around the dash. The end time is stored by time_field
-       as seconds since midnight. #}
-    {% set start_time = fields.field_datum_1.content|render|striptags|trim %}
-    {% set end_seconds = node.field_sluttid.0.value %}
-    {% set end_time = end_seconds is not null
-      ? '%d.%02d'|format(end_seconds // 3600, (end_seconds % 3600) // 60)
-      : '' %}
-    <span class="cal-acc__date">
-      <b>{{ fields.field_datum.content }}</b>
-      <span class="cal-acc__time">{{ start_time }}{% if end_time %}&ndash;{{ end_time }}{% endif %}</span>
-    </span>
-    <span class="cal-acc__title">
-      <span class="cal-acc__title-name">{{ node.label }}</span>
-      {% if signup %}
-        <span class="cal-acc__counts">{% if narvaro_url %}<a href="{{ narvaro_url }}">Anmälda</a>{% else %}Anmälda{% endif %}: {{ attendance_counts.attending }}, Avanmälda: {{ attendance_counts.declined }}, Ej svarat: {{ attendance_counts.no_response }}</span>
-      {% endif %}
-    </span>
-    {# Answering must never require expanding the row: state and buttons
-       live in the always-visible summary. The links reload the page,
-       so a stray details-toggle on click has no lasting effect. #}
-    <span class="cal-acc__state">
-      {% if signup %}
-        {% if attendance_status == 'attending' %}
-          <span class="chip chip--attending">Du är anmäld</span>
-          <a class="att-btn att-btn--change" href="{{ decline_url }}">Ändra</a>
-        {% elseif attendance_status == 'declined' %}
-          <span class="chip chip--declined">Du är avanmäld</span>
-          <a class="att-btn att-btn--change" href="{{ attend_url }}">Ändra</a>
-        {% else %}
-          <span class="cal-acc__ask">Kommer du?</span>
-          <a class="att-btn att-btn--answer" href="{{ attend_url }}">Ja</a>
-          <a class="att-btn att-btn--answer" href="{{ decline_url }}">Nej</a>
-        {% endif %}
-      {% endif %}
-    </span>
-  </summary>
+{# Times as plain text; the end time is stored as seconds since midnight #}
+{% set start_time = fields.field_datum_1.content|render|striptags|trim %}
+{% set end_seconds = node.field_sluttid.0.value %}
+{% set end_time = end_seconds is not null
+  ? '%d.%02d'|format(end_seconds // 3600, (end_seconds % 3600) // 60)
+  : '' %}
 
-  <div class="cal-acc__body">
-    {% if node.field_information.value %}
-      <div class="cal-acc__meta">{{ node.field_information.processed }}</div>
-    {% endif %}
+{% if month_heading %}
+  <h2 class="ui-section">{{ month_heading }}</h2>
+{% endif %}
 
-    {% if signup and fika %}
-      <div class="cal-acc__meta"><b class="cal-acc__meta-label">Fika:</b>
-        {% if node.field_fikafixare|length > 0 %}
-          <ul class="cal-acc__list">
-            {% for item in node.field_fikafixare %}
-              {% set fixer = item.entity %}
-              {% if fixer %}
-                <li>
-                  <a href="mailto:{{ fixer.mail.value }}">{{ fixer.label }}</a>
-                  {#- tel: link lets the phone offer both call and SMS -#}
-                  {% if fixer.field_telefonnummer.value %} (<a href="tel:{{ fixer.field_telefonnummer.value|replace({' ': '', '-': ''}) }}">{{ fixer.field_telefonnummer.value }}</a>){% endif %}
-                  {% if fika_is_signed_up and fixer.id == user.id %}
-                    <a class="att-btn att-btn--change" href="{{ fika_withdraw_url }}">Ta bort mig</a>
-                  {% endif %}
-                </li>
-              {% endif %}
-            {% endfor %}
-          </ul>
-        {% else %}
-          ingen anmäld än
-        {% endif %}
-        {% if not fika_is_signed_up %}
-          <a class="att-btn att-btn--answer" href="{{ fika_signup_url }}">Jag tar fikat</a>
-        {% endif %}
-      </div>
-    {% endif %}
+{% set date_block %}
+  <span class="cal-acc__date">
+    <span class="cal-acc__weekday">{{ weekday }}</span>
+    <span class="cal-acc__day">{{ day }}</span>
+  </span>
+{% endset %}
 
-    {% if konserter|length %}
-      <div class="cal-acc__meta">
-        <b class="cal-acc__meta-label">Noter och program:</b>
-        <ul class="cal-acc__list">
-          {% for term in konserter %}
-            <li><a href="{{ path('entity.taxonomy_term.canonical', {'taxonomy_term': term.id}) }}">{{ term.label }}</a></li>
-          {% endfor %}
-        </ul>
-      </div>
-    {% endif %}
-
-    <span class="cal-acc__edit">{{ fields.edit_node.content }}</span>
+{% if not expandable %}
+  <div class="cal-acc cal-acc--off ui-card" data-nid="{{ node.id }}">
+    <div class="cal-acc__head">
+      {{ date_block }}
+      <span class="cal-acc__title"><span class="cal-acc__title-name">{{ node.label }}</span></span>
+      <span class="cal-acc__edit">{{ fields.edit_node.content }}</span>
+    </div>
   </div>
-</details>
+{% else %}
+  <details class="cal-acc ui-card{{ signup and attendance_status ? ' is-answered' }}" data-nid="{{ node.id }}" {% if is_first %}open{% endif %}>
+    <summary class="cal-acc__summary">
+      <span class="cal-acc__head">
+        {{ date_block }}
+        <span class="cal-acc__title">
+          <span class="cal-acc__title-name">{{ node.label }}</span>
+          <span class="cal-acc__time">{{ start_time }}{% if end_time %}&ndash;{{ end_time }}{% endif %}</span>
+        </span>
+        <span class="cal-acc__toggle"></span>
+      </span>
+
+      {% if signup and past %}
+        <span class="cal-acc__status{{ attendance_status ? ' cal-acc__status--' ~ attendance_status }}">
+          {{- attendance_status == 'attending' ? 'Du var anmäld' : attendance_status == 'declined' ? 'Du var avanmäld' : 'Du svarade inte' -}}
+        </span>
+      {% elseif signup %}
+        {# The control shows the state; the words remain for screen readers #}
+        <span class="visually-hidden">
+          {{- attendance_status == 'attending' ? 'Du är anmäld' : attendance_status == 'declined' ? 'Du är avanmäld' : 'Du har inte svarat än' -}}
+        </span>
+        {# One sliding control: the thumb sits under the chosen answer #}
+        <span class="cal-acc__answer" data-answer="{{ attendance_status }}">
+          <span class="cal-acc__thumb" aria-hidden="true"></span>
+          <a class="att-btn att-btn--yes{{ attendance_status == 'attending' ? ' is-chosen' }}" href="{{ attend_url }}" {% if attendance_status == 'attending' %}aria-current="true"{% endif %}>
+            <span class="att-btn__badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>Kommer
+          </a>
+          <a class="att-btn att-btn--no{{ attendance_status == 'declined' ? ' is-chosen' }}" href="{{ decline_url }}" {% if attendance_status == 'declined' %}aria-current="true"{% endif %}>
+            <span class="att-btn__badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span>Kommer inte
+          </a>
+        </span>
+      {% endif %}
+    </summary>
+
+    <div class="cal-acc__body ui-rows">
+      {% if information %}
+        <div class="cal-acc__meta">{{ node.field_information.processed }}</div>
+      {% endif %}
+
+      {% if signup and fika %}
+        <div>
+          <svg class="ui-row__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 01-5 5h-1a5 5 0 01-5-5zM16 10h1.5a2.5 2.5 0 010 5H16M8 3v3M12 3v3"/></svg>
+          <span class="ui-row__main">
+            <b class="cal-acc__meta-label">Fika</b>
+            {% if node.field_fikafixare|length > 0 %}
+              <ul class="cal-acc__people">
+                {% for item in node.field_fikafixare %}
+                  {% set fixer = item.entity %}
+                  {% if fixer %}
+                    <li>
+                      {% if past %}
+                        {{ fixer.label }}
+                      {% else %}
+                        <a href="mailto:{{ fixer.mail.value }}">{{ fixer.label }}</a>
+                        {#- tel: link lets the phone offer both call and SMS -#}
+                        {% if fixer.field_telefonnummer.value %} (<a href="tel:{{ fixer.field_telefonnummer.value|replace({' ': '', '-': ''}) }}">{{ fixer.field_telefonnummer.value }}</a>){% endif %}
+                      {% endif %}
+                    </li>
+                  {% endif %}
+                {% endfor %}
+              </ul>
+            {% else %}
+              <span class="ui-row__sub">{{ past ? 'Ingen anmäld' : 'Ingen anmäld än' }}</span>
+            {% endif %}
+          </span>
+          {% if not past %}
+            {% if fika_is_signed_up %}
+              <a class="att-btn ui-pill" href="{{ fika_withdraw_url }}">Ta bort mig</a>
+            {% elseif attendance_status != 'declined' %}
+              <a class="att-btn ui-pill" href="{{ fika_signup_url }}">Jag tar fikat</a>
+            {% endif %}
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if signup %}
+        {% set counts %}{{ attendance_counts.attending }} kommer · {{ attendance_counts.declined }} kommer inte · {{ attendance_counts.no_response }} ej svarat{% endset %}
+        {% if narvaro_url %}
+          <a class="ui-row" href="{{ narvaro_url }}"><svg class="ui-row__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3 3 0 010 6M18 14c2 .8 3 3 3 5"/></svg><span class="ui-row__main">Vilka kommer?<span class="ui-row__sub">{{ counts }}</span></span><span aria-hidden="true">&rsaquo;</span></a>
+        {% else %}
+          <div><svg class="ui-row__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3 3 0 010 6M18 14c2 .8 3 3 3 5"/></svg><span class="ui-row__main">Svar hittills<span class="ui-row__sub">{{ counts }}</span></span></div>
+        {% endif %}
+      {% endif %}
+
+      {% for term in konserter %}
+        <a class="ui-row" href="{{ path('entity.taxonomy_term.canonical', {'taxonomy_term': term.id}) }}"><svg class="ui-row__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13M9 18a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0zM20 16a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"/></svg><span class="ui-row__main">Noter och program<span class="ui-row__sub">{{ term.label }}</span></span><span aria-hidden="true">&rsaquo;</span></a>
+      {% endfor %}
+
+      {% if fields.edit_node.content|render|striptags|trim %}
+        <div class="cal-acc__edit">{{ fields.edit_node.content }}</div>
+      {% endif %}
+    </div>
+  </details>
+{% endif %}
