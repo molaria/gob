@@ -153,28 +153,6 @@ body:has(.view-id-musik) {
   padding: 0;
 }
 
-/* Search stays in reach below the site header while scrolling */
-.view-id-musik .table-tools {
-  position: sticky;
-  top: calc(var(--drupal-displace-offset-top, 0px) + var(--header-height));
-  z-index: 5;
-  flex-wrap: wrap;
-  margin: 0;
-  padding: 8px 0 12px;
-  background: var(--color-canvas);
-}
-
-.view-id-musik .table-tools input[type="search"] {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  border: 0;
-  border-radius: 12px;
-  font-size: var(--text-lg);
-  padding: 0 12px 0 38px;
-  background: rgba(34, 41, 59, 0.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235A6274' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4.5 4.5'/%3E%3C/svg%3E") 12px center / 18px no-repeat;
-}
-
 /* One white block per letter, with the letter on the canvas above */
 .view-id-musik .note-letter {
   display: block;

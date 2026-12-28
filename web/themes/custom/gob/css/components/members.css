@@ -1,0 +1,71 @@
+/* ==========================================================================
+   Gott och Blandat - Members
+   One card per voice, one row per member. Built on the parts in ui.css.
+   ========================================================================== */
+
+.view-display-id-page_1.view-id-medlemmar {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.member-group__title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.member-group:first-of-type .member-group__title {
+  margin-top: var(--space-4);
+}
+
+.member-group__count {
+  font-size: var(--text-md);
+  font-weight: var(--weight-regular);
+  color: var(--color-ink-secondary);
+}
+
+.member-group[hidden],
+.member-row[hidden] {
+  display: none;
+}
+
+/* The first visible row carries no line when a search hides those above */
+.member-row.is-first {
+  border-top: 0;
+}
+
+.member-row__name {
+  font-size: var(--text-lg);
+}
+
+.member-row__mail {
+  color: var(--color-accent-strong);
+  overflow-wrap: anywhere;
+}
+
+/* Round version of the quiet button */
+.member-row__call {
+  flex: none;
+  justify-content: center;
+  width: 38px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.member-row__call::after {
+  inset: -3px;
+}
+
+.member-row__call .ui-row__icon {
+  width: 19px;
+  height: 19px;
+}
+
+.member-none {
+  margin: var(--space-8) var(--space-5);
+  text-align: center;
+  color: var(--color-ink-secondary);
+}

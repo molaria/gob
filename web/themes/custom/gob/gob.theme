@@ -54,7 +54,7 @@ function gob_preprocess_page(array &$variables): void {
  * Implements hook_preprocess_views_view().
  */
 function gob_preprocess_views_view(array &$variables): void {
-  // Search, sorting and per-voice numbering for the members table.
+  // Member cards per voice, with search.
   if ($variables['view']->id() === 'medlemmar') {
     $variables['#attached']['library'][] = 'gob/members';
   }
