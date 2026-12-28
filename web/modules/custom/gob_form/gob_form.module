@@ -350,3 +350,26 @@ function gob_form_deploy_spring_2027_events(): string {
 
   return $created . ' händelser skapade: konsert och körresa.';
 }
+
+/**
+ * Implements hook_deploy_NAME().
+ *
+ * One-off: the letter "Hösten 2026" was stored in the text format "html",
+ * which does not exist on the site, so Drupal showed it empty.
+ */
+function gob_form_deploy_fix_missing_text_format(): string {
+  if (\Drupal::entityTypeManager()->getStorage('filter_format')->load('html')) {
+    return 'Textformatet html finns, inget ändrat.';
+  }
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $ids = $storage->getQuery()
+    ->condition('type', 'internt')
+    ->condition('body.format', 'html')
+    ->accessCheck(FALSE)
+    ->execute();
+  foreach ($storage->loadMultiple($ids) as $node) {
+    $node->body->format = 'full_html';
+    $node->save();
+  }
+  return count($ids) . ' utskick bytte textformat till full_html.';
+}
