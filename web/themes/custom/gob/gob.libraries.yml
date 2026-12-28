@@ -33,6 +33,7 @@ musik:
       css/components/player.css: {}
   js:
     js/notes-filter.js: {}
+    js/score-view.js: {}
     js/player.js: {}
   dependencies:
     - core/drupal
@@ -190,6 +191,7 @@ program:
       css/components/musik.css: {}
       css/components/player.css: {}
   js:
+    js/score-view.js: {}
     js/player.js: {}
   dependencies:
     - core/drupal

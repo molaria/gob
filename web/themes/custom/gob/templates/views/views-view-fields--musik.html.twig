@@ -77,7 +77,8 @@
       {% if tracks|length %}
         <button class="note-row__listen" type="button"
                 data-player-title="{{ title }}"
-                data-player-tracks="{{ tracks|json_encode }}">Lyssna</button>
+                data-player-tracks="{{ tracks|json_encode }}"
+                data-player-scores="{{ pdfs|json_encode }}">Lyssna</button>
       {% endif %}
     </div>
   {% endif %}

@@ -39,6 +39,7 @@
     dialog.innerHTML =
       '<div class="gob-player__head">' +
       '  <h2 class="gob-player__title"></h2>' +
+      '  <button type="button" class="gob-player__back">Tillbaka</button>' +
       '  <button type="button" class="gob-player__close">Stäng</button>' +
       '</div>' +
       '<div class="gob-player__status" hidden></div>' +
@@ -49,17 +50,35 @@
       '  </button>' +
       '  <input class="gob-player__progress" type="range" min="0" max="1000" value="0" aria-label="Position i låten">' +
       '  <span class="gob-player__time">0.00 / 0.00</span>' +
+      '  <button type="button" class="gob-player__parts" aria-expanded="false">Stämmor</button>' +
       '</div>' +
-      '<div class="gob-player__tracks"></div>';
+      '<div class="gob-player__scores"></div>' +
+      '<div class="gob-player__tracks"></div>' +
+      '<div class="gob-score"></div>';
     document.body.appendChild(dialog);
 
     dialog.querySelector('.gob-player__close').addEventListener('click', () => dialog.close());
-    dialog.addEventListener('close', stopAll);
+    dialog.addEventListener('close', () => {
+      hideScore();
+      stopAll();
+    });
+    dialog.querySelector('.gob-player__back').addEventListener('click', hideScore);
+    dialog.querySelector('.gob-player__parts').addEventListener('click', (e) => {
+      const shown = dialog.classList.toggle('gob-player--parts');
+      e.currentTarget.setAttribute('aria-expanded', shown ? 'true' : 'false');
+    });
+    // Escape leaves the score first, and only then the mixer.
+    dialog.addEventListener('cancel', (e) => {
+      if (dialog.classList.contains('gob-player--score')) {
+        e.preventDefault();
+        hideScore();
+      }
+    });
     // Click on the backdrop closes too - the dialog itself covers the
     // inner surface, so a click landing on the dialog element is a
     // click outside it.
     dialog.addEventListener('click', (e) => {
-      if (e.target === dialog) {
+      if (e.target === dialog && !dialog.classList.contains('gob-player--score')) {
         dialog.close();
       }
     });
@@ -419,7 +438,33 @@
     });
   }
 
-  async function open(title, tracks) {
+  // The score fills the screen while the transport stays at the bottom, so
+  // the music is never interrupted.
+  function showScore(url) {
+    dialog.classList.add('gob-player--score');
+    Drupal.gobScoreView.show(dialog.querySelector('.gob-score'), url);
+  }
+
+  function hideScore() {
+    dialog.classList.remove('gob-player--score', 'gob-player--parts');
+    dialog.querySelector('.gob-player__parts').setAttribute('aria-expanded', 'false');
+    Drupal.gobScoreView.clear(dialog.querySelector('.gob-score'));
+  }
+
+  function buildScoreButtons(scores) {
+    const wrap = dialog.querySelector('.gob-player__scores');
+    wrap.innerHTML = '';
+    scores.forEach((score) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'gob-player__score';
+      button.textContent = scores.length > 1 && score.voice ? 'Visa noter ' + score.voice : 'Visa noter';
+      button.addEventListener('click', () => showScore(score.url));
+      wrap.appendChild(button);
+    });
+  }
+
+  async function open(title, tracks, scores) {
     if (!dialog) {
       buildDialog();
     }
@@ -433,6 +478,8 @@
     master.hidden = true;
     status.textContent = 'Hämtar ljudfiler ...';
     dialog.querySelector('.gob-player__tracks').innerHTML = '';
+    hideScore();
+    buildScoreButtons(scores);
     dialog.showModal();
 
     const state = {
@@ -498,7 +545,7 @@
     attach(context) {
       once('gob-player', '.note-row__listen', context).forEach((button) => {
         button.addEventListener('click', () => {
-          open(button.dataset.playerTitle, JSON.parse(button.dataset.playerTracks));
+          open(button.dataset.playerTitle, JSON.parse(button.dataset.playerTracks), JSON.parse(button.dataset.playerScores || '[]'));
         });
       });
     },

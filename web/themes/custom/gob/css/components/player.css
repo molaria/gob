@@ -141,6 +141,179 @@
   box-shadow: 0 1px 4px rgba(34, 41, 59, 0.3);
 }
 
+/* --- Sheet music, within reach while listening --- */
+.gob-player__scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.gob-player__scores:empty {
+  display: none;
+}
+
+.gob-player__score {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-tint);
+  color: var(--color-accent-strong);
+  font-weight: var(--weight-semibold);
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--text-md);
+}
+
+/* --- Score view: the pages fill the screen, transport at the bottom --- */
+.gob-player__back,
+.gob-player__parts,
+.gob-score {
+  display: none;
+}
+
+.gob-player.gob-player--score {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  padding: var(--space-4) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+
+.gob-player--score .gob-player__head {
+  align-items: center;
+  margin-bottom: var(--space-3);
+}
+
+.gob-player--score .gob-player__title {
+  font-size: var(--text-lg);
+  order: 1;
+}
+
+.gob-player--score .gob-player__back {
+  display: block;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 0;
+  background: none;
+  color: var(--color-accent-strong);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.gob-player--score .gob-player__close {
+  order: 2;
+}
+
+.gob-player--score .gob-player__scores {
+  display: none;
+}
+
+.gob-player--score .gob-score {
+  display: block;
+  order: 1;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--color-canvas);
+}
+
+.gob-score__page {
+  display: block;
+  width: 100%;
+  max-width: 900px;
+  height: auto;
+  margin: 0 auto var(--space-3);
+  background: #fff;
+}
+
+.gob-score__message {
+  padding: var(--space-6);
+  text-align: center;
+}
+
+.gob-player--score .gob-player__status {
+  order: 2;
+  padding: var(--space-3) 0;
+}
+
+.gob-player--score .gob-player__tracks {
+  display: none;
+  order: 3;
+  max-height: 40dvh;
+  overflow-y: auto;
+}
+
+.gob-player--score.gob-player--parts .gob-player__tracks {
+  display: block;
+}
+
+.gob-player--score .gob-player__master {
+  order: 4;
+  margin: var(--space-3) 0 0;
+}
+
+.gob-player--score .gob-player__master[hidden] {
+  display: none;
+}
+
+.gob-player--score .gob-player__parts {
+  display: block;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-tint);
+  color: var(--color-accent-strong);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+/* A phone held sideways has little height: thinner bars leave room for
+   all the staves of a system. Buttons stay 44px for the fingers. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .gob-player.gob-player--score {
+    padding-top: var(--space-1);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .gob-player--score .gob-player__head {
+    margin-bottom: 0;
+  }
+
+  .gob-player--score .gob-player__title {
+    font-size: var(--text-md);
+  }
+
+  .gob-player--score .gob-player__close {
+    min-height: 44px;
+    padding-block: 0;
+  }
+
+  .gob-player--score .gob-player__master {
+    margin-top: var(--space-1);
+    margin-bottom: var(--space-1);
+  }
+
+  .gob-player--score .gob-player__play {
+    width: 44px;
+    height: 44px;
+  }
+}
+
 /* --- Voice part rows --- */
 .gob-player__track {
   display: grid;

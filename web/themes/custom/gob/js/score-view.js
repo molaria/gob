@@ -1,0 +1,167 @@
+/**
+ * @file
+ * Renders a PDF score page by page into a container.
+ *
+ * iPhone Safari shows only the first page of an embedded PDF, so the pages
+ * are drawn to canvases with PDF.js (see lib/pdfjs/README.md). The library
+ * is loaded the first time a score is opened, not with the page.
+ */
+(function (Drupal) {
+  'use strict';
+
+  const VERSION = '6.5.438';
+  let library = null; // Promise of the PDF.js module
+  let run = 0; // bumped to abandon a rendering that is no longer wanted
+  let task = null; // current loading task, destroyed on clear
+
+  function libraryUrl(file) {
+    const base = (window.drupalSettings && window.drupalSettings.path && window.drupalSettings.path.baseUrl) || '/';
+    return new URL(base + 'themes/custom/gob/lib/pdfjs/' + file, window.location.href).href;
+  }
+
+  function load() {
+    if (!library) {
+      library = import(libraryUrl('pdf.min.js?v=' + VERSION)).then((pdfjs) => {
+        pdfjs.GlobalWorkerOptions.workerSrc = libraryUrl('pdf.worker.min.js?v=' + VERSION);
+        return pdfjs;
+      });
+      // A failed download should be retried on the next attempt.
+      library.catch(() => { library = null; });
+    }
+    return library;
+  }
+
+  function clear(container) {
+    run++;
+    if (task) {
+      task.destroy();
+      task = null;
+    }
+    container.textContent = '';
+  }
+
+  function message(container, text, url) {
+    const note = document.createElement('p');
+    note.className = 'gob-score__message';
+    note.textContent = text;
+    if (url) {
+      const link = document.createElement('a');
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = 'Öppna noten i en ny flik';
+      note.append(' ', link);
+    }
+    container.appendChild(note);
+    return note;
+  }
+
+  // Finds the printed area of a page, in page units, by drawing it small and
+  // looking for anything darker than paper. Scans are rarely pure white,
+  // hence the generous threshold.
+  async function printedArea(page) {
+    const full = page.getViewport({ scale: 1 });
+    const scale = 240 / full.width;
+    const viewport = page.getViewport({ scale: scale });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(viewport.width);
+    canvas.height = Math.ceil(viewport.height);
+    await page.render({ canvas: canvas, viewport: viewport }).promise;
+    const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+
+    let left = canvas.width;
+    let top = canvas.height;
+    let right = -1;
+    let bottom = -1;
+    for (let y = 0; y < canvas.height; y++) {
+      for (let x = 0; x < canvas.width; x++) {
+        const i = (y * canvas.width + x) * 4;
+        if (pixels[i] + pixels[i + 1] + pixels[i + 2] < 660) {
+          left = Math.min(left, x);
+          right = Math.max(right, x);
+          top = Math.min(top, y);
+          bottom = Math.max(bottom, y);
+        }
+      }
+    }
+    if (right < 0) {
+      // A blank page: keep it as it is.
+      return { left: 0, top: 0, right: full.width, bottom: full.height };
+    }
+    const air = 3; // pixels of the small drawing, so nothing touches the edge
+    return {
+      left: Math.max(0, (left - air) / scale),
+      top: Math.max(0, (top - air) / scale),
+      right: Math.min(full.width, (right + 1 + air) / scale),
+      bottom: Math.min(full.height, (bottom + 1 + air) / scale),
+    };
+  }
+
+  async function show(container, url) {
+    clear(container);
+    const mine = run;
+    const waiting = message(container, 'Hämtar noten ...');
+    try {
+      const pdfjs = await load();
+      if (mine !== run) {
+        return;
+      }
+      task = pdfjs.getDocument({
+        url: url,
+        standardFontDataUrl: libraryUrl('standard_fonts/'),
+        wasmUrl: libraryUrl('wasm/'),
+      });
+      const pdf = await task.promise;
+      // Sharp on retina screens, but capped: canvases are memory hungry.
+      const density = Math.min(window.devicePixelRatio || 1, 2);
+      const pages = [];
+      const areas = [];
+      for (let number = 1; number <= pdf.numPages; number++) {
+        const page = await pdf.getPage(number);
+        const area = await printedArea(page);
+        if (mine !== run) {
+          return;
+        }
+        pages.push(page);
+        areas.push(area);
+      }
+      // One common left and right edge, so the staves have the same size on
+      // every page. Top and bottom are trimmed page by page.
+      const left = Math.min(...areas.map((a) => a.left));
+      const right = Math.max(...areas.map((a) => a.right));
+      // Drawn for the widest the page can get (the phone turned sideways),
+      // so it stays sharp after rotating. 900 is the CSS max-width.
+      const shown = Math.min(900, Math.max(window.innerWidth, window.innerHeight));
+      for (let index = 0; index < pages.length; index++) {
+        const area = areas[index];
+        const scale = (shown / (right - left)) * density;
+        const viewport = pages[index].getViewport({
+          scale: scale,
+          offsetX: -left * scale,
+          offsetY: -area.top * scale,
+        });
+        const canvas = document.createElement('canvas');
+        canvas.className = 'gob-score__page';
+        canvas.width = Math.floor((right - left) * scale);
+        canvas.height = Math.floor((area.bottom - area.top) * scale);
+        canvas.setAttribute('role', 'img');
+        canvas.setAttribute('aria-label', 'Sida ' + (index + 1) + ' av ' + pages.length);
+        await pages[index].render({ canvas: canvas, viewport: viewport }).promise;
+        if (mine !== run) {
+          return;
+        }
+        waiting.remove();
+        container.appendChild(canvas);
+      }
+    }
+    catch (error) {
+      if (mine !== run) {
+        return;
+      }
+      container.textContent = '';
+      message(container, 'Noten kunde inte visas här.', url);
+    }
+  }
+
+  Drupal.gobScoreView = { show: show, clear: clear };
+})(Drupal);
