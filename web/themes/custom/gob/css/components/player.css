@@ -99,6 +99,9 @@
 
 .gob-player__play:hover {
   background: var(--color-accent-hover);
+  /* The base button:hover rule would turn the icon dark; touch screens keep
+     the hover state after a tap, so it would stay unreadable there. */
+  color: var(--color-on-accent);
 }
 
 .gob-player__play svg[hidden] {
