@@ -751,11 +751,13 @@
   // Scores built from LilyPond come with a file telling where each moment is.
   async function loadTiming(score) {
     timing = null;
+    const wanted = score.url;
+    // Also for a score without timing, or a file still on its way for the
+    // previous score would put its cursor in this one.
+    shownScore = wanted;
     if (!score.map) {
       return;
     }
-    const wanted = score.url;
-    shownScore = wanted;
     try {
       const response = await fetch(score.map, { credentials: 'same-origin' });
       const data = response.ok ? await response.json() : null;

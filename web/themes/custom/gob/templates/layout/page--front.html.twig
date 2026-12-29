@@ -68,17 +68,17 @@
     </section>
   {% endif %}
 
-  {% if node.field_ledare_text.value or node.field_ledare_bild.entity %}
+  {% if node.field_ledare_text.value or node.field_ledare_bild.0.entity %}
     <section class="leader">
-      {% if node.field_ledare_bild.entity %}
+      {% if node.field_ledare_bild.0.entity %}
         <figure class="leader__photo">
           {{ {
             '#theme': 'image_style',
             '#style_name': 'gob_portratt',
-            '#uri': node.field_ledare_bild.entity.uri.value,
-            '#width': node.field_ledare_bild.width,
-            '#height': node.field_ledare_bild.height,
-            '#alt': node.field_ledare_bild.alt,
+            '#uri': node.field_ledare_bild.0.entity.uri.value,
+            '#width': node.field_ledare_bild.0.width,
+            '#height': node.field_ledare_bild.0.height,
+            '#alt': node.field_ledare_bild.0.alt,
             '#attributes': {'loading': 'lazy'}
           } }}
         </figure>
