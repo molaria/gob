@@ -285,7 +285,6 @@ Deployen går igenom eftersom serverns commit nu finns i historiken för det som
   - Filfält skickar `?element_parents=field_filer/widget/0&ajax_form=1`. Fram till 2026-11-01 kastade regeln alla anrop med `element_parents=` (`return 444`, tyst avbruten anslutning).
   - Den ska bara slå till när värdet innehåller `#` eller `%23` (attackens `#post_render`/`#value`): `if ($args ~* "element_parents=[^&]*(%23|#)")`.
   - Testa: `curl -sk -o /dev/null -w "%{http_code}" "https://gob.betelkyrkan.se/node/7/edit?element_parents=field_filer/widget/0&ajax_form=1"`. Svaret `000` betyder att regeln slår till.
-- **Grenen `master` på GitHub** är en rest från den första flytten till servern i juli 2026. Servern spårar `main`.
 
 ## k) Tester
 
