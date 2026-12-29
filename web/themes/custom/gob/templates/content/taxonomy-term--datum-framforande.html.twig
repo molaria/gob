@@ -1,91 +1,40 @@
 {#
 /**
  * @file
- * Concert term page: free info from the description, then the programme
- * as a note-style accordion. Each song shows title + Noter/Lyssna
- * collapsed; expand for the full details as in the note register.
- * The songs come from field_program in the order set on the term.
+ * Concert page: date, free information from the description, then the
+ * songs from field_program in the order set on the term. Everything is
+ * derived from the term, so a new concert needs no layout work. The date
+ * parts come from gob_preprocess_taxonomy_term().
  */
 #}
+{% set songs = [] %}
+{% for item in term.field_program %}
+  {% if item.entity %}{% set songs = songs|merge([item.entity]) %}{% endif %}
+{% endfor %}
+{% set info = term.description.processed|trim %}
+
 <div class="prog-page">
-  {% if term.description.value %}
-    <div class="prog-page__info">{{ term.description.processed }}</div>
+  {% if concert_date %}
+    <p class="prog-page__date">{{ concert_date }}</p>
   {% endif %}
 
-  <div class="prog-list">
-    {% for item in term.field_program %}
-      {% set node = item.entity %}
-      {% if node %}
-        {% set title = node.label %}
+  {% if info %}
+    <div class="ui-card news-body prog-page__info">{{ term.description.processed }}</div>
+  {% endif %}
 
-        {# Credits #}
-        {% set credits = [] %}
-        {% set groups = {
-          'field_kompositor': '',
-          'field_textforfattare': 'text ',
-          'field_arrangor': 'arr. ',
-          'field_artister': 'med '
-        } %}
-        {% for field, prefix in groups %}
-          {% set names = [] %}
-          {% for ref in node.get(field) %}
-            {% if ref.entity %}{% set names = names|merge([ref.entity.label]) %}{% endif %}
-          {% endfor %}
-          {% if names|length %}{% set credits = credits|merge([prefix ~ names|join(', ')]) %}{% endif %}
-        {% endfor %}
-
-        {# Split files into pdf chips and audio tracks (node field order) #}
-        {% set pdfs = [] %}
-        {% set tracks = [] %}
-        {% for f in node.field_filer %}
-          {% set file = f.entity %}
-          {% if file %}
-            {% set base = file.filename.value|split('.')|slice(0, -1)|join('.') %}
-            {% set voice = base|replace({(title ~ ' - '): '', (title): ''})|trim(' -–') %}
-            {% if 'pdf' in file.filemime.value %}
-              {% set pdfs = pdfs|merge([{'voice': voice, 'url': file_url(file.uri.value)}]) %}
-            {% elseif 'audio' in file.filemime.value %}
-              {% set tracks = tracks|merge([{'label': voice ?: 'Lyssningsexempel', 'url': file_url(file.uri.value)}]) %}
-            {% endif %}
-          {% endif %}
-        {% endfor %}
-
-        <details class="prog-acc">
-          <summary class="prog-acc__summary">
-            <span class="prog-acc__title">
-              {{ title }}
-              {% if node.field_sattning.0.entity %}<span class="chip chip--plain">{{ node.field_sattning.0.entity.label }}</span>{% endif %}
-            </span>
-            <span class="prog-acc__actions">
-              {# One PDF: just "Noter". Several: name each so the voice shows #}
-              {% for pdf in pdfs %}
-                <a class="chip chip--file chip--file-pdf" href="{{ pdf.url }}" target="_blank" rel="noopener">{{ pdfs|length > 1 and pdf.voice ? 'Noter ' ~ pdf.voice : 'Noter' }}</a>
-              {% endfor %}
-              {% if tracks|length %}
-                <button class="note-row__listen" type="button"
-                        data-player-title="{{ title }}"
-                        data-player-tracks="{{ tracks|json_encode }}">Lyssna</button>
-              {% endif %}
-            </span>
-          </summary>
-
-          <div class="prog-acc__body">
-            {% if credits|length %}
-              <p class="note-row__credits">{{ credits|join(' · ') }}</p>
-            {% endif %}
-            {% if node.field_hepp|length %}
-              <div class="note-row__meta">
-                <b class="note-row__meta-label">Framförd:</b>
-                <ul class="note-row__performances">
-                  {% for h in node.field_hepp %}
-                    {% if h.entity %}<li>{{ h.entity.label }}</li>{% endif %}
-                  {% endfor %}
-                </ul>
-              </div>
-            {% endif %}
-          </div>
-        </details>
-      {% endif %}
-    {% endfor %}
-  </div>
+  {% if songs|length %}
+    <h2 class="ui-section prog-page__heading">Sånger <span class="prog-page__count">{{ songs|length }}</span></h2>
+    <div class="ui-card prog-list">
+      {% for song in songs %}
+        {% include '@gob/content/song-row.html.twig' with {
+          'node': song,
+          'can_edit': false,
+          'filterable': false,
+          'current_term': term.id,
+        } only %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="prog-page__empty">Inga sånger är inlagda än.</p>
+  {% endif %}
 </div>

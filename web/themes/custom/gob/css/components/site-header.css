@@ -11,10 +11,17 @@ header[role="banner"] {
   /* Stays below the admin toolbar when it is present */
   top: var(--drupal-displace-offset-top, 0);
   z-index: 50;
-  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  background: var(--color-surface);
   -webkit-backdrop-filter: blur(20px) saturate(1.8);
   backdrop-filter: blur(20px) saturate(1.8);
   border-bottom: var(--border-hairline);
+}
+
+/* iPhones before iOS 16.2 lack color-mix() and keep the solid colour */
+@supports (color: color-mix(in srgb, red, blue)) {
+  header[role="banner"] {
+    background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  }
 }
 
 .site-nav {
@@ -194,15 +201,6 @@ header[role="banner"] {
 
 .menu--account a:hover {
   color: var(--color-ink);
-}
-
-/* --- Welcome line: quiet strip under the bar for logged-in members --- */
-.site-welcome {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: var(--space-3) var(--space-6) 0;
-  font-size: var(--text-sm);
-  color: var(--color-ink-secondary);
 }
 
 /* --- Hamburger: hidden on desktop --- */

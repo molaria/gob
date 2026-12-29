@@ -17,13 +17,12 @@
 {% set titel = node.label %}
 {% set statement = node.field_statement.0.value %}
 {% set rest = node.body.0.value ? node.body.processed : '' %}
-{% set ikon = node.field_icon.0.value %}
 
 <article class="info-tile"{% if can_reorder %} data-nid="{{ node.id }}"{% endif %}>
   {% if can_reorder %}
     <span class="info-tile__drag" title="Dra för att ändra ordning" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <use href="/themes/custom/gob/icons/lucide-sprite.svg#grip-vertical"></use>
+        {{ drag_icon }}
       </svg>
     </span>
   {% endif %}
@@ -38,7 +37,7 @@
 
   <span class="info-tile__art" aria-hidden="true">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <use href="/themes/custom/gob/icons/lucide-sprite.svg#{{ ikon }}"></use>
+      {{ icon }}
     </svg>
   </span>
 </article>

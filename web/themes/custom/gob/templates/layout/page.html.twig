@@ -42,6 +42,9 @@
  * @see html.html.twig
  */
 #}
+{# Members navigate with the tab bar, so inner pages carry no header.
+   The front page keeps it: that is the public face of the choir. #}
+{% if not logged_in %}
 <header role="banner">
   <div class="site-nav">
     {{ page.header }}
@@ -51,9 +54,6 @@
     </button>
   </div>
 </header>
-
-{% if logged_in and welcome_name %}
-  <div class="site-welcome">Välkommen {{ welcome_name }} till Kören Gott och Blandats intranätsidor.</div>
 {% endif %}
 
 
@@ -96,3 +96,7 @@
   {% endif %}
 
 </div>{# /.layout-container #}
+
+{% if logged_in %}
+  {% include '@gob/layout/member-nav.html.twig' %}
+{% endif %}

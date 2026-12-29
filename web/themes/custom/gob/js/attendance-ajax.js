@@ -25,6 +25,19 @@
           }
           row.setAttribute('aria-busy', 'true');
 
+          // Move the thumb at once, and let the glide finish before the
+          // fresh row replaces this one.
+          const control = link.closest('.cal-acc__answer');
+          let glide = Promise.resolve();
+          if (control) {
+            const chosen = link.classList.contains('att-btn--yes');
+            control.dataset.answer = chosen ? 'attending' : 'declined';
+            control.querySelectorAll('.att-btn').forEach((button) => {
+              button.classList.toggle('is-chosen', button === link);
+            });
+            glide = new Promise((resolve) => setTimeout(resolve, 350));
+          }
+
           try {
             const response = await fetch(link.href, { credentials: 'same-origin' });
             if (!response.ok) {
@@ -37,6 +50,7 @@
             }
             // Keep the accordion the way the visitor left it.
             fresh.toggleAttribute('open', row.open);
+            await glide;
             row.replaceWith(fresh);
             Drupal.attachBehaviors(fresh);
           }

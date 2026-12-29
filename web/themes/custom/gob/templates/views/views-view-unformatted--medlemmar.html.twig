@@ -1,0 +1,16 @@
+{#
+/**
+ * @file
+ * Members: one heading and card per voice. The view groups by voice.
+ */
+#}
+<section class="member-group">
+  <h2 class="ui-section member-group__title">
+    {{- title ?: 'Övriga' }} <span class="member-group__count">{{ rows|length }}</span>
+  </h2>
+  <div class="ui-card ui-rows">
+    {% for row in rows %}
+      <div class="member-row">{{ row.content }}</div>
+    {% endfor %}
+  </div>
+</section>

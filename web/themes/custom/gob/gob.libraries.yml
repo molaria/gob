@@ -2,11 +2,11 @@ global:
   version: VERSION
   css:
     base:
-      css/fonts.css: { weight: -30 }
       css/tokens.css: { weight: -20 }
       css/base.css: { weight: -10 }
     component:
       css/components/site-header.css: {}
+      css/components/ui.css: {}
       css/components/buttons.css: {}
       css/components/chips.css: {}
       css/components/kalendarium.css: {}
@@ -14,15 +14,25 @@ global:
   js:
     js/site-nav.js: { attributes: { defer: true } }
 
+member-nav:
+  version: VERSION
+  css:
+    component:
+      css/components/member-nav.css: {}
+  js:
+    js/member-nav.js: { attributes: { defer: true } }
+
 members:
   version: VERSION
   css:
     component:
       css/components/table-tools.css: {}
+      css/components/members.css: {}
   js:
-    js/members-table.js: {}
+    js/members.js: {}
   dependencies:
     - core/drupal
+    - core/once
 
 musik:
   version: VERSION
@@ -33,10 +43,10 @@ musik:
       css/components/player.css: {}
   js:
     js/notes-filter.js: {}
+    js/score-view.js: {}
     js/player.js: {}
   dependencies:
     - core/drupal
-    - core/once
     - core/once
 
 base:
@@ -185,11 +195,13 @@ program:
   version: VERSION
   css:
     component:
-      css/components/program.css: {}
       css/components/chips.css: {}
       css/components/musik.css: {}
+      css/components/news.css: {}
+      css/components/program.css: {}
       css/components/player.css: {}
   js:
+    js/score-view.js: {}
     js/player.js: {}
   dependencies:
     - core/drupal
@@ -219,3 +231,9 @@ utskick:
   css:
     component:
       css/components/news.css: {}
+
+utvardering:
+  version: VERSION
+  css:
+    component:
+      css/components/utvardering.css: {}

@@ -255,3 +255,174 @@ function gob_form_deploy_fall_2026_concert_program(): string {
 
   return count($term_ids) . ' konserttermer säkrade, ' . $updated . ' kalenderhändelser fick field_konsert satt.';
 }
+
+/**
+ * Implements hook_deploy_NAME().
+ *
+ * One-off: Wednesday rehearsals 13 January - 19 May 2027, 18.20-20.35.
+ * Week 8 gets a "no rehearsal" entry without sign-up or fika. Dates that
+ * already have an entry are left alone.
+ */
+function gob_form_deploy_spring_2027_rehearsals(): string {
+  $stockholm = new \DateTimeZone('Europe/Stockholm');
+  $utc = new \DateTimeZone('UTC');
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+
+  // Matched by name, term ids differ between environments.
+  $concert = \Drupal::entityTypeManager()->getStorage('taxonomy_term')
+    ->loadByProperties(['vid' => 'datum_framforande', 'name' => '2027-04-10 Musikalkonsert']);
+  $concert = $concert ? reset($concert)->id() : NULL;
+
+  $created = 0;
+  for ($day = new \DateTime('2027-01-13 18:20', $stockholm); $day->format('Y-m-d') <= '2027-05-19'; $day->modify('+7 days')) {
+    $value = (clone $day)->setTimezone($utc)->format('Y-m-d\TH:i:s');
+    $exists = $storage->getQuery()->accessCheck(FALSE)
+      ->condition('type', 'kalendarium')
+      ->condition('field_datum', $value)
+      ->execute();
+    if ($exists) {
+      continue;
+    }
+
+    $rehearsal = $day->format('W') !== '08';
+    $node = $storage->create([
+      'type' => 'kalendarium',
+      'title' => $rehearsal ? 'Övning' : 'Ingen övning',
+      'uid' => 1,
+      'status' => 1,
+      'field_datum' => $value,
+      'field_anmalan_mojlig' => (int) $rehearsal,
+      'field_fika_mojlig' => (int) $rehearsal,
+    ]);
+    if ($rehearsal) {
+      // Seconds since midnight: 20.35.
+      $node->set('field_sluttid', 74100);
+      if ($concert && $day->format('Y-m-d') <= '2027-04-10') {
+        $node->set('field_konsert', $concert);
+      }
+    }
+    $node->save();
+    $created++;
+  }
+
+  return $created . ' poster skapade i vårens kalendarium.';
+}
+
+/**
+ * Implements hook_deploy_NAME().
+ *
+ * One-off: the spring concert and the choir trip, both with sign-up but
+ * without fika. The trip has no hours yet, so it is stored at midnight,
+ * which the calendar shows as "Heldag". Existing titles are left alone.
+ */
+function gob_form_deploy_spring_2027_events(): string {
+  $stockholm = new \DateTimeZone('Europe/Stockholm');
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $concert = \Drupal::entityTypeManager()->getStorage('taxonomy_term')
+    ->loadByProperties(['vid' => 'datum_framforande', 'name' => '2027-04-10 Musikalkonsert']);
+
+  $events = [
+    ['title' => 'Konsert - musikaltema', 'when' => '2027-04-10 18:00', 'field_konsert' => $concert ? reset($concert)->id() : NULL],
+    [
+      'title' => 'Körresa till Åland 22–23 maj',
+      'when' => '2027-05-22 00:00',
+      'field_information' => ['value' => '<p>Lördag 22 och söndag 23 maj. Klockslag kommer senare.</p>', 'format' => 'full_html'],
+    ],
+  ];
+
+  $created = 0;
+  foreach ($events as $event) {
+    $when = (new \DateTime($event['when'], $stockholm))->setTimezone(new \DateTimeZone('UTC'));
+    unset($event['when']);
+    if ($storage->loadByProperties(['type' => 'kalendarium', 'title' => $event['title']])) {
+      continue;
+    }
+    $storage->create($event + [
+      'type' => 'kalendarium',
+      'uid' => 1,
+      'status' => 1,
+      'field_datum' => $when->format('Y-m-d\TH:i:s'),
+      'field_anmalan_mojlig' => 1,
+      'field_fika_mojlig' => 0,
+    ])->save();
+    $created++;
+  }
+
+  return $created . ' händelser skapade: konsert och körresa.';
+}
+
+/**
+ * Implements hook_deploy_NAME().
+ *
+ * One-off: the letter "Hösten 2026" was stored in the text format "html",
+ * which does not exist on the site, so Drupal showed it empty.
+ */
+function gob_form_deploy_fix_missing_text_format(): string {
+  if (\Drupal::entityTypeManager()->getStorage('filter_format')->load('html')) {
+    return 'Textformatet html finns, inget ändrat.';
+  }
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $ids = $storage->getQuery()
+    ->condition('type', 'internt')
+    ->condition('body.format', 'html')
+    ->accessCheck(FALSE)
+    ->execute();
+  foreach ($storage->loadMultiple($ids) as $node) {
+    $node->body->format = 'full_html';
+    $node->save();
+  }
+  return count($ids) . ' utskick bytte textformat till full_html.';
+}
+
+/**
+ * Implements hook_deploy_NAME().
+ *
+ * One-off: turns the rehearsal on 13 January into the new year's mingle and
+ * adds the end-of-term party on 26 May. Deploy hooks run alphabetically, so
+ * the name must sort after spring_2027_rehearsals, which creates the
+ * 13 January entry. Entries that someone has already edited are left alone.
+ */
+function gob_form_deploy_spring_2027_social(): string {
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $find = fn (string $value): array => $storage->loadMultiple($storage->getQuery()->accessCheck(FALSE)
+    ->condition('type', 'kalendarium')
+    ->condition('field_datum', $value)
+    ->execute());
+
+  // Stored in UTC: 18.20 is 17:20 in winter and 16:20 in summer.
+  $updated = 0;
+  foreach ($find('2027-01-13T17:20:00') as $node) {
+    if ($node->label() !== 'Övning' || !$node->get('field_information')->isEmpty()) {
+      continue;
+    }
+    $node->setTitle('Nyårsmingel och övning');
+    $node->set('field_information', [
+      'value' => '<p>Vi ses klockan 18.20 i Equmeniakyrkan Betel. Klockan 18.30 skålar vi in det nya året i alkoholfritt bubbel och äter smörgås tillsammans. Kören bjuder. Sista timmen övar vi.</p><p><strong>Svara Kommer eller Kommer inte senast söndag 10 januari</strong>, så att maten räcker till alla.</p><p><strong>Vill du hjälpa till?</strong> Jag behöver tre eller fyra frivilliga som handlar och som dukar från klockan 17.45. Hör av dig till mig!<br>/Mats-Olof</p>',
+      'format' => 'full_html',
+    ]);
+    $node->save();
+    $updated++;
+  }
+
+  $created = 0;
+  if (!$find('2027-05-26T16:20:00')) {
+    $storage->create([
+      'type' => 'kalendarium',
+      'title' => 'Avslutningsfest',
+      'uid' => 1,
+      'status' => 1,
+      'field_datum' => '2027-05-26T16:20:00',
+      // Seconds since midnight: 20.35.
+      'field_sluttid' => 74100,
+      'field_information' => [
+        'value' => '<p>Vi avslutar terminen tillsammans. Mer information kommer.</p>',
+        'format' => 'full_html',
+      ],
+      'field_anmalan_mojlig' => 1,
+      'field_fika_mojlig' => 1,
+    ])->save();
+    $created++;
+  }
+
+  return "Nyårsmingel: $updated uppdaterad, avslutningsfest: $created skapad.";
+}

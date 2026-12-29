@@ -5,6 +5,11 @@
  * Functions to support theming.
  */
 
+use Drupal\Component\Render\MarkupInterface;
+use Drupal\Core\Render\Markup;
+use Drupal\taxonomy\TermInterface;
+use Drupal\views\Views;
+
 /**
  * Implements hook_preprocess_html().
  *
@@ -13,6 +18,12 @@
  * (the profile edit form stays full width).
  */
 function gob_preprocess_html(array &$variables): void {
+  // Members navigate with the tab bar (see the page templates).
+  $variables['#cache']['contexts'][] = 'user.roles:authenticated';
+  if (\Drupal::currentUser()->isAuthenticated()) {
+    $variables['attributes']['class'][] = 'has-tabbar';
+  }
+
   $auth_routes = [
     'user.login',
     'user.register',
@@ -31,20 +42,23 @@ function gob_preprocess_html(array &$variables): void {
  * Implements hook_preprocess_page().
  */
 function gob_preprocess_page(array &$variables): void {
-  // Welcome line under the menu bar for every logged-in member.
-  // Varies per user, so the page render must too.
-  $account = \Drupal::currentUser();
-  if ($account->isAuthenticated()) {
-    $variables['welcome_name'] = $account->getDisplayName();
+  if (!empty($variables['logged_in'])) {
+    $variables['member_links'] = _gob_member_links($variables);
   }
-  $variables['#cache']['contexts'][] = 'user';
-
   if (!empty($variables['is_front'])) {
     // Upcoming public events; the view filters on today so past events
     // drop off the front page by themselves.
-    $konserter = views_embed_view('konserter');
-    if (!empty($konserter)) {
-      $variables['konserter'] = $konserter;
+    // The view is run here to know whether there are any: an empty view
+    // still renders its frame, which visitors saw as a blank card.
+    $view = Views::getView('konserter');
+    if ($view && $view->access('default')) {
+      $view->setDisplay('default');
+      $view->execute();
+      if ($view->result) {
+        $variables['konserter'] = $view->buildRenderable('default');
+      }
+      // The section must appear as soon as a concert is published.
+      $variables['#cache']['tags'] = array_merge($variables['#cache']['tags'] ?? [], $view->getCacheTags());
     }
   }
 }
@@ -53,7 +67,7 @@ function gob_preprocess_page(array &$variables): void {
  * Implements hook_preprocess_views_view().
  */
 function gob_preprocess_views_view(array &$variables): void {
-  // Search, sorting and per-voice numbering for the members table.
+  // Member cards per voice, with search.
   if ($variables['view']->id() === 'medlemmar') {
     $variables['#attached']['library'][] = 'gob/members';
   }
@@ -98,7 +112,32 @@ function gob_preprocess_views_view_fields(array &$variables): void {
   // only for someone who can actually save a new order.
   if ($variables['view']->id() === 'info') {
     $variables['can_reorder'] = \Drupal::currentUser()->hasPermission('administer nodes');
+    $variables['drag_icon'] = _gob_icon('grip-vertical');
+    $variables['icon'] = _gob_icon((string) $variables['row']->_entity->get('field_icon')->value);
   }
+  if ($variables['view']->id() === 'kalendarium') {
+    _gob_calendar_date_parts($variables);
+  }
+  if ($variables['view']->id() === 'utskick') {
+    _gob_news_date_parts($variables);
+  }
+}
+
+/**
+ * Returns the shapes of one icon, to be placed inside an <svg>.
+ *
+ * The sprite holds every Lucide icon and is far too large to send to a
+ * visitor for the handful a page shows.
+ */
+function _gob_icon(string $name): MarkupInterface|string {
+  $sprite = &drupal_static(__FUNCTION__);
+  $sprite ??= (string) file_get_contents(__DIR__ . '/icons/lucide-sprite.svg');
+  $start = strpos($sprite, '<symbol id="' . $name . '"');
+  if ($name === '' || $start === FALSE) {
+    return '';
+  }
+  $start = strpos($sprite, '>', $start) + 1;
+  return Markup::create(trim(substr($sprite, $start, strpos($sprite, '</symbol>', $start) - $start)));
 }
 
 /**
@@ -107,6 +146,7 @@ function gob_preprocess_views_view_fields(array &$variables): void {
 function gob_preprocess_taxonomy_term(array &$variables): void {
   if ($variables['term']->bundle() === 'datum_framforande') {
     $variables['#attached']['library'][] = 'gob/program';
+    $variables['concert_date'] = _gob_concert_name_parts($variables['term']->label())['date'];
 
     // The template reads the songs (and their files) straight from the
     // field, which does not bubble the songs' cache tags. Without them the
@@ -130,4 +170,141 @@ function gob_preprocess_image_widget(array &$variables): void {
   if (isset($data['preview']['#access']) && $data['preview']['#access'] === FALSE) {
     unset($data['preview']);
   }
+}
+
+/**
+ * Adds weekday, day number and, for the first event of a month, the
+ * month heading to a calendar row.
+ */
+function _gob_calendar_date_parts(array &$variables): void {
+  $formatter = \Drupal::service('date.formatter');
+  $time = static fn ($row): int => strtotime($row->_entity->get('field_datum')->value . ' UTC');
+  $format = static fn (int $stamp, string $pattern): string => $formatter->format($stamp, 'custom', $pattern, 'Europe/Stockholm');
+
+  $stamp = $time($variables['row']);
+  $variables['weekday'] = $format($stamp, 'D');
+  $variables['day'] = $format($stamp, 'j');
+
+  $previous = $variables['view']->result[$variables['row']->index - 1] ?? NULL;
+  $month = $format($stamp, 'F Y');
+  if (!$previous || $format($time($previous), 'F Y') !== $month) {
+    $variables['month_heading'] = mb_ucfirst($month);
+  }
+}
+
+/**
+ * Adds month, day number and, for the first letter of a year, the year
+ * heading to an Utskick row.
+ */
+function _gob_news_date_parts(array &$variables): void {
+  $formatter = \Drupal::service('date.formatter');
+  $format = static fn ($row, string $pattern): string => $formatter->format((int) $row->_entity->getCreatedTime(), 'custom', $pattern, 'Europe/Stockholm');
+
+  $row = $variables['row'];
+  $variables['month'] = rtrim($format($row, 'M'), '.');
+  $variables['day'] = $format($row, 'j');
+
+  $previous = $variables['view']->result[$row->index - 1] ?? NULL;
+  $year = $format($row, 'Y');
+  if (!$previous || $format($previous, 'Y') !== $year) {
+    $variables['year_heading'] = $year;
+  }
+}
+
+/**
+ * Splits a concert name such as "2025-11-16 11:00 Gudstjänst".
+ *
+ * @return array{name: string, date: string}
+ *   The name on its own and the date in words, empty if there is none.
+ */
+function _gob_concert_name_parts(string $label): array {
+  if (!preg_match('/^(\d{4}-\d{2}-\d{2})(?:\s+(\d{1,2})[:.](\d{2}))?\s+(\S.*)$/u', $label, $match)) {
+    return ['name' => $label, 'date' => ''];
+  }
+  $stamp = strtotime($match[1] . ' 12:00 UTC');
+  $date = \Drupal::service('date.formatter')->format($stamp, 'custom', 'l j F Y', 'UTC');
+  if ($match[2] !== '') {
+    $date .= ' kl. ' . $match[2] . '.' . $match[3];
+  }
+  return ['name' => $match[4], 'date' => mb_ucfirst($date)];
+}
+
+/**
+ * Groups the main and account menu links for the "Mer" sheet.
+ *
+ * Tabs and the front page are left out, since they are reached elsewhere.
+ * Parents without a page of their own (Admin) become a titled group.
+ */
+function _gob_member_links(array &$variables): array {
+  $elsewhere = [
+    '<front>',
+    'view.kalendarium.page_1',
+    'view.musik.page_1',
+    'view.medlemmar.page_1',
+    'view.utskick.page_1',
+  ];
+  $groups = ['main' => ['title' => '', 'items' => []]];
+
+  $collect = function (array $items, string $group) use (&$collect, &$groups, $elsewhere): void {
+    foreach ($items as $key => $item) {
+      $route = $item['url']->isRouted() ? $item['url']->getRouteName() : '';
+      if ($route === '<nolink>') {
+        $groups[$key] = ['title' => $item['title'], 'items' => []];
+        $collect($item['below'], $key);
+        continue;
+      }
+      if (!in_array($route, $elsewhere, TRUE)) {
+        $groups[$group]['items'][] = ['title' => $item['title'], 'url' => $item['url'], 'route' => $route];
+      }
+      $collect($item['below'], $group);
+    }
+  };
+
+  $menu_tree = \Drupal::menuTree();
+  $cache = \Drupal\Core\Cache\CacheableMetadata::createFromRenderArray($variables);
+  foreach (['main', 'account'] as $menu) {
+    $groups += [$menu => ['title' => '', 'items' => []]];
+    $tree = $menu_tree->transform(
+      $menu_tree->load($menu, (new \Drupal\Core\Menu\MenuTreeParameters())->onlyEnabledLinks()),
+      [
+        ['callable' => 'menu.default_tree_manipulators:checkAccess'],
+        ['callable' => 'menu.default_tree_manipulators:generateIndexAndSort'],
+      ],
+    );
+    $build = $menu_tree->build($tree);
+    $cache = $cache->merge(\Drupal\Core\Cache\CacheableMetadata::createFromRenderArray($build));
+    $collect($build['#items'] ?? [], $menu);
+  }
+  $cache->applyTo($variables);
+
+  return array_filter($groups, static fn (array $group): bool => (bool) $group['items']);
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for page-title.html.twig.
+ *
+ * A title that only repeats which page this is stays for screen readers but
+ * is not shown. It remains visible where it is the content itself: the name
+ * of a song, concert or member, and error pages.
+ */
+function gob_preprocess_page_title(array &$variables): void {
+  $variables['#cache']['contexts'][] = 'route';
+  $route_match = \Drupal::routeMatch();
+  $parameters = $route_match->getParameters();
+  // Concert names start with the date to sort well; the page shows it as
+  // a line of its own instead.
+  $term = $parameters->get('taxonomy_term');
+  if ($route_match->getRouteName() === 'entity.taxonomy_term.canonical' && $term instanceof TermInterface && $term->bundle() === 'datum_framforande') {
+    $variables['title'] = _gob_concert_name_parts($term->label())['name'];
+    return;
+  }
+  foreach (['node', 'taxonomy_term', 'user'] as $name) {
+    if ($parameters->has($name)) {
+      return;
+    }
+  }
+  if (in_array($route_match->getRouteName(), ['system.403', 'system.404', 'system.401'], TRUE)) {
+    return;
+  }
+  $variables['title_attributes']['class'][] = 'visually-hidden';
 }

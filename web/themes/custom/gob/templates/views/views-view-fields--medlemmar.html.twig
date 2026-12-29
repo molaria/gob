@@ -1,0 +1,28 @@
+{#
+/**
+ * @file
+ * One member: name, number and buttons for text message and call. The e-mail field is only
+ * delivered to those who may see it.
+ */
+#}
+{% set given = fields.field_adress_given_name.content|striptags|trim %}
+{% set family = fields.field_adress_family_name.content|striptags|trim %}
+{% set name = (given ~ ' ' ~ family)|trim ?: row._entity.label %}
+{% set phone = fields.field_telefonnummer.content|striptags|trim %}
+{% set mail = fields.mail.content|striptags|trim %}
+{# Some have only a placeholder instead of a number #}
+{% set can_call = phone matches '/\\d{5}/' %}
+<div class="ui-row__main">
+  <span class="member-row__name">{{ name }}</span>
+  {% if can_call %}<span class="ui-row__sub">{{ phone }}</span>{% endif %}
+  {% if mail %}<a class="ui-row__sub member-row__mail" href="mailto:{{ mail }}">{{ mail }}</a>{% endif %}
+</div>
+{% if can_call %}
+  {% set number = phone|replace({' ': '', '-': ''}) %}
+  <a class="ui-pill member-row__call" href="sms:{{ number }}" aria-label="Skicka SMS till {{ name }}" title="Skicka SMS">
+    <svg class="ui-row__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5c4.7 0 8.5 3 8.5 6.8s-3.8 6.8-8.5 6.8c-.9 0-1.8-.1-2.6-.3L5 20l1-3.6c-1.5-1.3-2.5-3-2.5-5.1C3.5 7.5 7.3 4.5 12 4.5z"/></svg>
+  </a>
+  <a class="ui-pill member-row__call" href="tel:{{ number }}" aria-label="Ring {{ name }}" title="Ring">
+    <svg class="ui-row__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h3l1.5 4.5-2 1.5a11 11 0 0 0 4.5 4.5l1.5-2L20 14v3a3 3 0 0 1-3.2 3A14.5 14.5 0 0 1 4 7.2 3 3 0 0 1 7 4z"/></svg>
+  </a>
+{% endif %}

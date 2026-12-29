@@ -1,0 +1,17 @@
+<?php
+
+/**
+ * @file
+ * The survey report page for members.
+ */
+
+/**
+ * Implements hook_theme().
+ */
+function gob_utvardering_theme(): array {
+  return [
+    'gob_utvardering' => [
+      'variables' => ['report' => NULL],
+    ],
+  ];
+}

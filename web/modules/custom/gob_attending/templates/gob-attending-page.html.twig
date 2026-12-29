@@ -25,14 +25,11 @@
 {% endif %}
 
 {% for event in data %}
-  <details class="cal-acc" id="nid-{{ event.nid }}">
+  <details class="cal-acc ui-card" id="nid-{{ event.nid }}">
     <summary class="cal-acc__summary">
-      <span class="cal-acc__date">
-        <b>{{ event.date }}</b>
-        <span class="cal-acc__time">{{ event.time }}</span>
-      </span>
       <span class="cal-acc__title">
         <span class="cal-acc__title-name">{{ event.title }}</span>
+        <span class="cal-acc__time">{{ event.date }} {{ event.time == '00.00' ? 'heldag' : event.time }}</span>
         <span class="cal-acc__counts">Kommer: {{ event.counts.kommer }}, Kommer inte: {{ event.counts.kommer_ej }}, Saknar besked: {{ event.counts.inget_besked }}</span>
       </span>
     </summary>

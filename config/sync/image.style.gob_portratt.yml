@@ -1,0 +1,21 @@
+uuid: fa0230e7-90b1-4e11-93d3-1e24bf6b533d
+langcode: sv
+status: true
+dependencies: {  }
+name: gob_portratt
+label: 'Porträtt på startsidan (480 bred, WebP)'
+effects:
+  5523bbf2-4259-4b8a-8abb-a623dc96533d:
+    uuid: 5523bbf2-4259-4b8a-8abb-a623dc96533d
+    id: image_scale
+    weight: 0
+    data:
+      width: 480
+      height: null
+      upscale: false
+  ff4041d0-2422-4b59-ad75-beb2f1ca2d5e:
+    uuid: ff4041d0-2422-4b59-ad75-beb2f1ca2d5e
+    id: image_convert
+    weight: 1
+    data:
+      extension: webp

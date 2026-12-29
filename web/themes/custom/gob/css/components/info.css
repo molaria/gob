@@ -91,7 +91,7 @@
   height: 18px;
 }
 
-.info-tile--dragging {
+.is-dragging .info-tile {
   opacity: 0.5;
   cursor: grabbing;
 }

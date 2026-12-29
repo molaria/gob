@@ -96,6 +96,18 @@ tr:hover > td {
   background: var(--color-accent-tint);
 }
 
+/* iPhone zooms the page when a field with text below 16px is tapped */
+@media (pointer: coarse) {
+  :root {
+    --text-field: 1rem;
+  }
+
+  /* The page behind an open dialog must not scroll along with the finger */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
 /* --- Forms: quiet fields on raised surface --- */
 input[type="text"],
 input[type="email"],
@@ -107,7 +119,7 @@ input[type="date"],
 textarea,
 select {
   font-family: var(--font-sans);
-  font-size: var(--text-base);
+  font-size: var(--text-field);
   color: var(--color-ink);
   background: var(--color-surface-raised);
   border: var(--border-strong);

@@ -1,0 +1,124 @@
+/* ==========================================================================
+   Gott och Blandat - shared interface parts
+   Every page should be built from these: large title, segmented control,
+   section heading, card and grouped rows.
+   ========================================================================== */
+
+h1.page-title {
+  font-size: 2.125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Without a visible title the content needs its own air at the top */
+body:has(h1.page-title.visually-hidden) main {
+  padding-top: var(--space-5);
+}
+
+.ui-segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  margin: 0;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--fill);
+}
+
+.ui-segmented a {
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-md);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.ui-segmented a[aria-current] {
+  background: var(--color-surface-raised);
+  font-weight: var(--weight-semibold);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+}
+
+.ui-section {
+  margin: var(--space-8) var(--space-5) var(--space-3);
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.ui-card {
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.ui-rows > * {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  min-height: var(--touch);
+  padding: var(--space-4) var(--space-5);
+  color: var(--color-ink);
+}
+
+.ui-rows > * + * {
+  border-top: var(--border-hairline);
+}
+
+.ui-rows a.ui-row:hover {
+  background: var(--fill);
+  text-decoration: none;
+}
+
+.ui-row__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.ui-row__icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ui-row__sub {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--color-ink-secondary);
+}
+
+/* Quiet secondary action: hairline frame, regular weight */
+.ui-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 38px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-base);
+  font-weight: var(--weight-regular);
+  text-decoration: none;
+}
+
+/* Slim to the eye, still a 44px target for the finger */
+.ui-pill::after {
+  content: "";
+  position: absolute;
+  inset: -3px 0;
+}
+
+.ui-pill:hover {
+  color: var(--color-ink);
+  text-decoration: none;
+}

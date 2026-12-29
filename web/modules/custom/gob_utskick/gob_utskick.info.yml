@@ -1,0 +1,7 @@
+name: 'GoB Utskick'
+type: module
+description: 'Lets members download an Utskick letter as a PDF with the choir logotype.'
+core_version_requirement: ^11
+package: GoB
+dependencies:
+  - drupal:node

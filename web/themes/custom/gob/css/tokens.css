@@ -8,14 +8,14 @@
 
 :root {
   /* --- Colour: warm paper, navy ink (from the wordmark) --- */
-  --color-canvas: #F6F1E7;          /* app background */
-  --color-surface: #FDFAF4;         /* panels, cards */
+  --color-canvas: #F2F2F7;          /* app background */
+  --color-surface: #FAFAFC;         /* panels, cards */
   --color-surface-raised: #FFFFFF;  /* top layer, used sparingly */
-  --color-ink: #22293B;             /* primary text */
-  --color-ink-secondary: #5A6274;   /* secondary text */
-  --color-ink-tertiary: #8B91A0;    /* hints, placeholders */
-  --color-line: #E7DFD0;            /* hairline border */
-  --color-line-strong: #D5CAB6;     /* border on hover / emphasis */
+  --color-ink: #1C1C1E;             /* primary text */
+  --color-ink-secondary: #63636A;   /* secondary text */
+  --color-ink-tertiary: #8E8E93;    /* hints, placeholders */
+  --color-line: #E3E3E8;            /* hairline border */
+  --color-line-strong: #C7C7CC;     /* border on hover / emphasis */
 
   /* --- Colour: accent (logo purple) --- */
   --color-accent: #703E84;          /* fills, indicators, focus mark */
@@ -38,8 +38,8 @@
   --dot-plum: #912A7D;
 
   /* --- Typography --- */
-  --font-display: "Nunito", ui-rounded, "Avenir Next", "Avenir", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
 
   --text-2xs: 0.6875rem;   /* 11px — micro labels */
@@ -47,6 +47,7 @@
   --text-sm:  0.8125rem;   /* 13px */
   --text-base: 0.875rem;   /* 14px — dense default */
   --text-md:  0.9375rem;   /* 15px — body */
+  --text-field: var(--text-base); /* form fields, see base.css */
   --text-lg:  1.0625rem;   /* 17px */
   --text-xl:  1.25rem;     /* 20px */
   --text-2xl: 1.5rem;      /* 24px */
@@ -60,7 +61,7 @@
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
-  --weight-display: 800;   /* Nunito headings */
+  --weight-display: 800;   /* headings */
 
   --tracking-tight: -0.015em;
   --tracking-wide: 0.06em;
@@ -79,10 +80,17 @@
 
   /* --- Radius --- */
   --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
   --radius-pill: 999px;
+
+  /* --- Shared component sizes --- */
+  --fill: rgba(118, 118, 128, 0.12);
+  --touch: 50px;            /* primary touch target */
+  --page-width: 640px;      /* reading column */
+  --tabbar-height: 62px;
+  --header-height: 56px;    /* 0 where members have no header */
 
   /* --- Border --- */
   --border-hairline: 1px solid var(--color-line);
