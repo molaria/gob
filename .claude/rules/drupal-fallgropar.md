@@ -25,4 +25,5 @@ paths:
 - Datum lagras i UTC. Konvertera via Europe/Stockholm när de skapas, eftersom sommar- och vintertid skiljer.
 - `Url::fromRoute(...)->toString()` för en rutt med `_csrf_token` ger en platshållare som bara ersätts i renderpipelinen. Ska token in i `drupalSettings` eller liknande: `\Drupal::csrfToken()->get($path)`, där `$path` är ruttens sökväg utan inledande snedstreck.
 - `locale:update` rör aldrig översättningar som är sparade som anpassade. Felaktig svensk text där måste rättas för hand.
+- `hook_deploy_NAME()` körs i bokstavsordning, inte i den ordning de står i filen. Bygger ett hook på ett annat måste namnet sortera efter det.
 - `block.block.*` undantas av config_ignore, så blockplacering följer inte med `config:import`.

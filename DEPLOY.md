@@ -164,6 +164,12 @@ git add -A && git commit -m "..." && git push
 
 Deployen sker automatiskt vid push till `main`.
 
+**Lägga upp färdiga noter och ljud från Macen** (undantag, bara efter överenskommelse). Det enklaste är att ladda upp filerna i sångens formulär på produktionssajten. Är de många går det med ett skript, men då gäller:
+
+- Privata filer ägs av `php-gob`. `$SERVER_USER` kan varken läsa eller skriva dem, så skriptet måste köras av `$SERVER_ADMIN_USER` med sudo, och Drush som `php-gob`.
+- Provkör först utan att ändra något, och ta en databasdump och en kopia av notkatalogen före den skarpa körningen.
+- Leta upp noder på titel. Nod-id för nytt innehåll skiljer sig mellan Macen och servern.
+
 ## f) Regeln om flödesriktning
 
 - **Kod och config går uppåt** via git och pipelinen.

@@ -24,6 +24,7 @@ Många av körens medlemmar är ovana vid webben. En inloggad körmedlem ska ome
 - Ändra aldrig kod direkt på servern. Drupal-uppdateringar görs däremot där, med `~/bin/drupal-uppdatera.sh`, som själv committar och pushar (`[skip ci]`).
 - Läs `DEPLOY.md` innan du arbetar med driftsättning, serveråtkomst, rättigheter eller felmeddelanden från pipelinen. Där står användare, sökvägar och åtgärder.
 - **Innehåll följer inte med git.** Noder, termer, menylänkar och uppladdade filer som skapas i DDEV når aldrig medlemmarna. Skapa dem på produktionssajten, eller fyll befintlig data med ett `hook_deploy_NAME()` (`DEPLOY.md` avsnitt g).
+- **Förrådet är publikt på GitHub.** Medlemsuppgifter, dörrkoder, enkätsvar, noter och ljud får aldrig committas, inte heller i ett deploy-hook. Sådant läggs upp som innehåll.
 
 ## Konfiguration
 
@@ -34,7 +35,7 @@ Många av körens medlemmar är ovana vid webben. En inloggad körmedlem ska ome
 
 - Visa förslag och invänta godkännande innan större saker implementeras. Små granskbara steg, en sak i taget. Inga oombedda förbättringar.
 - Ta `ddev snapshot` före ändringar som rör befintligt innehåll.
-- Verifiera varje ändring i webbläsaren, mot live-DOM och inte bara skärmdump.
+- Verifiera varje ändring i webbläsaren, mot live-DOM och inte bara skärmdump. Laddas sidan ostylad med `ERR_BLOCKED_BY_CLIENT` är det webbläsarpanelen som blockerar, inte sajten: testa med Playwright i stället. Det lokala kontot `testmedlem` visar sajten som en vanlig körmedlem (`ddev drush uli --name=testmedlem`).
 
 ## Kodstil
 
@@ -53,5 +54,6 @@ Fler fällor och besluten bakom varje funktion ligger i `.claude/rules/` och lad
 
 ## Öppet
 
+- `composer audit` varnar för `masterminds/html5` 2.12.0. Drupal core 11.5.1 låser versionen, så rättelsen kommer med en core-uppdatering på servern.
 - Lösenordsnollställningen för medlemmarna är medvetet inte gjord. Den hör ihop med lanseringsbeskedet till kören och är inte en teknisk migrering.
 - Gamla flaggdata (modulen `flag`, fyra flaggor och koden `kalendarium_deltagande`, som inte är installerad) ligger kvar som säkerhetsnät efter bytet till `gob_attendance`. Städas när Mats-Olof säger till.

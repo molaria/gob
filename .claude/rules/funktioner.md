@@ -17,10 +17,12 @@ Hur det är byggt framgår av koden. Här står det som är avsiktligt och inte 
 - Svarsknapparna uppdaterar kortet på plats (`attendance-ajax.js`, DOM-utbyte på `data-nid`). Länkarna måste fortsätta fungera som vanlig sidladdning utan JS eller vid fel.
 - `/kalendarium/tidigare` visar bara status, inga svarsknappar.
 - Närvarosidorna (`/gob/narvaro`) använder temats `gob/kalendarium`-bibliotek och samma gräns som kalendariet för vad som är kommande (midnatt idag). Ändra dem tillsammans.
+- En post vid midnatt utan sluttid betyder att klockslag saknas och visas som "Heldag".
 
 ## Fika
 
 - `field_fikafixare` på noden är datalagret, ingen egen tabell. Rutten `/fika/{node}/{ja|nej}` tar medvetet ingen användarparameter: man kan bara lägga till eller ta bort sig själv.
+- Fika och anmälan hänger ihop: den som avanmäler sig tas bort från fikat, den som tar fikat utan att ha svarat blir anmäld, och en avanmäld kan inte ta fikat.
 
 ## Noter och konsertprogram
 
@@ -28,6 +30,20 @@ Hur det är byggt framgår av koden. Här står det som är avsiktligt och inte 
 - Programmet på termsidan är bara för inloggade (`gob_form_taxonomy_term_access`).
 - Notregistret och låttipsen delar snabbsöket `notes-filter.js`.
 - Stämmixerns spellista (`player.js`) följer nodens fältordning.
+- Notlinjen i spelaren styrs av en tidsfil, `<namn>.takt.json`, som måste ha exakt samma namn som PDF:en den hör till. Saknas den visas noten utan linje.
+- Tidsfiler görs bara för LilyPond-noter. Automatisk tolkning av andra PDF:er är prövad och släppt.
+- `tools/publicera-gob/` bygger PDF, ljud och tidsfil ur LilyPond på Macen och lägger dem i lokala DDEV. Till produktionen krävs `DEPLOY.md` avsnitt e.
+- `PrivateFileRevalidationSubscriber` låter webbläsaren återanvända noter och ljud, men frågan går alltid till Drupal så att åtkomsten prövas varje gång. Byt inte till en vanlig cachetid.
+
+## Navigering för inloggade
+
+- Inloggade har flikrad i stället för sidhuvud, utom på startsidan. Panelen "Mer" byggs ur menyerna `main` och `account`, så nya sidor läggs till i menyn och inte i mallen.
+- Sidrubriken döljs visuellt på översiktssidor men finns kvar för skärmläsare (`gob_preprocess_page_title`).
+
+## Utskick och utvärdering
+
+- PDF:en av ett utskick byggs med dompdf i `gob_utskick` och använder typsnitten i temats `lib/pdfjs/standard_fonts/`. Ta inte bort dem om PDF.js byts ut.
+- `/utvardering` läser `private://gob-utvardering/rapport.json`. Resultatet är bara för medlemmar och förrådet är publikt, så filen får aldrig committas.
 
 ## Publikt innehåll
 
