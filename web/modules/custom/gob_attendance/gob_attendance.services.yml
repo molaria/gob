@@ -1,4 +1,8 @@
 services:
+  gob_attendance.invoices:
+    class: Drupal\gob_attendance\InvoiceManager
+    arguments: ['@database']
+
   gob_attendance.manager:
     class: Drupal\gob_attendance\AttendanceManager
     arguments: ['@database', '@datetime.time']

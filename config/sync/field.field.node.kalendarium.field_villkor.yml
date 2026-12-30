@@ -1,0 +1,19 @@
+uuid: 216d9ad9-3c1e-401e-945b-571fc0bbf8e9
+langcode: sv
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_villkor
+    - node.type.kalendarium
+id: node.kalendarium.field_villkor
+field_name: field_villkor
+entity_type: node
+bundle: kalendarium
+label: 'Villkor vid förhinder'
+description: 'Visas på händelsens sida och i sista steget före en bindande anmälan.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string_long

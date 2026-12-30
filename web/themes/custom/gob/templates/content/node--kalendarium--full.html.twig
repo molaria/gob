@@ -8,11 +8,22 @@
 {{ attach_library('gob/node') }}
 <article{{ attributes.addClass('node', 'node--type-kalendarium') }}>
   {% if binding %}
-    <div class="cal-bind-page ui-card">
-      <p class="cal-bind-page__when">{{ event_date }}</p>
-      {% include '@gob/misc/binding-answer.html.twig' with { on_page: true } %}
+    {% set answer %}
+      <div class="cal-bind-page ui-card">
+        <p class="cal-bind-page__when">{{ event_date }}</p>
+        {% include '@gob/misc/binding-answer.html.twig' with { on_page: true } %}
+      </div>
+    {% endset %}
+    {# Read the terms first; once signed up, the own answer leads #}
+    {% if binding.bound %}{{ answer }}{% endif %}
+    <div class="cal-bind-page cal-acc__meta ui-card">
+      {{ node.field_information.processed }}
+      {% if binding.terms %}
+        <h3>Om du får förhinder</h3>
+        <p>{{ binding.terms }}</p>
+      {% endif %}
     </div>
-    <div class="cal-bind-page cal-acc__meta ui-card">{{ node.field_information.processed }}</div>
+    {% if not binding.bound %}{{ answer }}{% endif %}
     <p class="cal-bind-page__back"><a href="{{ path('view.kalendarium.page_1') }}">&lsaquo; Till kalendariet</a></p>
   {% else %}
     <div{{ content_attributes.addClass('node__content') }}>{{ content }}</div>

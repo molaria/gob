@@ -63,6 +63,10 @@ class RevokeBindingForm extends ConfirmFormBase {
 
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     $this->manager->clearStatus((int) $this->member->id(), (int) $this->node->id());
+    $number = \Drupal::service('gob_attendance.invoices')->revoke((int) $this->member->id(), (int) $this->node->id());
+    if ($number) {
+      $this->messenger()->addWarning($this->t('Faktura @number ska krediteras. Kassören har fått besked.', ['@number' => $number]));
+    }
     $this->logger('gob_attendance')->notice('Bindande anmälan hävd för uid @uid, händelse @nid.', [
       '@uid' => $this->member->id(),
       '@nid' => $this->node->id(),

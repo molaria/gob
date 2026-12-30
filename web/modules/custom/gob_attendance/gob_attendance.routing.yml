@@ -37,3 +37,19 @@ gob_attendance.set:
     parameters:
       node:
         type: entity:node
+
+gob_attendance.invoice_settings:
+  path: '/admin/config/gob/faktura'
+  defaults:
+    _form: '\Drupal\gob_attendance\Form\InvoiceSettingsForm'
+    _title: 'Fakturor för bindande anmälan'
+  requirements:
+    _permission: 'administer gob invoices'
+
+gob_attendance.invoice_pdf:
+  path: '/admin/config/gob/faktura/{number}'
+  defaults:
+    _controller: '\Drupal\gob_attendance\Controller\InvoicePdfController::show'
+  requirements:
+    _permission: 'administer gob invoices'
+    number: '\d+'

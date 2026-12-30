@@ -59,6 +59,13 @@ class BindingSignupForm extends FormBase {
     $form['warning'] = [
       '#markup' => '<p class="cal-bind-confirm__warning"><strong>Anmälan är bindande.</strong> När du trycker på den gröna knappen kan du inte ångra dig.</p>',
     ];
+    if ($info['terms']) {
+      $form['terms'] = [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => $this->t('@terms', ['@terms' => $info['terms']]),
+      ];
+    }
     if ($info['amount']) {
       $form['pay'] = [
         '#type' => 'html_tag',
@@ -94,6 +101,9 @@ class BindingSignupForm extends FormBase {
     $nid = $form_state->get('nid');
     $this->manager->setBinding((int) $this->currentUser()->id(), $nid);
     $this->messenger()->addStatus('Tack! Din anmälan är registrerad.');
+    if (\Drupal::service('gob_attendance.invoices')->issue((int) $this->currentUser()->id(), (int) $nid)) {
+      $this->messenger()->addStatus('Fakturan är mejlad till dig.');
+    }
     $form_state->setRedirect('entity.node.canonical', ['node' => $nid]);
   }
 

@@ -1,3 +1,8 @@
+administer gob invoices:
+  title: 'Sköta församlingens fakturor'
+  description: 'Fylla i avsändaruppgifter och se skapade fakturor.'
+  restrict access: true
+
 revoke binding signup:
   title: 'Häva bindande anmälan'
   description: 'Ta bort en medlems bindande anmälan, till exempel vid sjukdom eller feltryck.'

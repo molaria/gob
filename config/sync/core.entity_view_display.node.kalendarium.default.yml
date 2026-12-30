@@ -19,6 +19,8 @@ dependencies:
     - field.field.node.kalendarium.field_publik_text
     - field.field.node.kalendarium.field_sluttid
     - field.field.node.kalendarium.field_svara_senast
+    - field.field.node.kalendarium.field_uppmaning
+    - field.field.node.kalendarium.field_villkor
     - node.type.kalendarium
   module:
     - datetime
@@ -100,6 +102,8 @@ hidden:
   field_publik_text: true
   field_sluttid: true
   field_svara_senast: true
+  field_uppmaning: true
+  field_villkor: true
   flag_delta_ej_andrad: true
   flag_deltar: true
   flag_deltar_andrad: true
