@@ -97,7 +97,10 @@ function gob_attendance_preprocess_views_view(array &$variables): void {
     }
     $answer_by = $node->get('field_svara_senast')->value;
     $text = $node->get('field_uppmaning')->value;
-    if ($answer_by) {
+    if ($info['not_open']) {
+      $text = 'Läs om resan. Anmälan öppnar ' . $info['opens'];
+    }
+    elseif ($answer_by) {
       $text .= ' senast ' . \Drupal::service('date.formatter')->format(strtotime($answer_by . ' 12:00 UTC'), 'custom', 'l j F');
     }
     $variables['header'][] = [
@@ -121,7 +124,10 @@ function _gob_attendance_binding_info(NodeInterface $node, int $uid): array {
   $answer_by = $node->get('field_svara_senast')->value;
   // The whole last day counts, in Swedish time.
   $today = (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Stockholm')))->format('Y-m-d');
+  $opens = $node->get('field_anmalan_oppnar')->value;
   return [
+    'not_open' => $opens && $today < $opens,
+    'opens' => $opens ? \Drupal::service('date.formatter')->format(strtotime($opens . ' 12:00 UTC'), 'custom', 'l j F') : NULL,
     'answer_by' => $answer_by ? \Drupal::service('date.formatter')->format(strtotime($answer_by . ' 12:00 UTC'), 'custom', 'j F') : NULL,
     'note' => $node->get('field_betalningsbesked')->value,
     'answer_by_long' => $answer_by ? \Drupal::service('date.formatter')->format(strtotime($answer_by . ' 12:00 UTC'), 'custom', 'l j F') : NULL,

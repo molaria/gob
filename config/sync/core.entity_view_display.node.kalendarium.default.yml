@@ -5,6 +5,7 @@ dependencies:
   config:
     - field.field.node.kalendarium.feeds_item
     - field.field.node.kalendarium.field_anmalan_mojlig
+    - field.field.node.kalendarium.field_anmalan_oppnar
     - field.field.node.kalendarium.field_avgift
     - field.field.node.kalendarium.field_betalas_senast
     - field.field.node.kalendarium.field_betalningsbesked
@@ -92,6 +93,7 @@ content:
 hidden:
   feeds_item: true
   field_anmalan_mojlig: true
+  field_anmalan_oppnar: true
   field_avgift: true
   field_betalas_senast: true
   field_betalningsbesked: true

@@ -42,6 +42,10 @@ class AttendanceController extends ControllerBase {
         $this->messenger()->addWarning('Din anmälan är bindande och kan inte ändras.');
         return new RedirectResponse($node->toUrl()->toString());
       }
+      if (_gob_attendance_binding_info($node, (int) $this->currentUser()->id())['not_open']) {
+        $this->messenger()->addWarning('Anmälan har inte öppnat än.');
+        return new RedirectResponse($node->toUrl()->toString());
+      }
       // Saying yes always goes through the confirmation step.
       if ($answer === 'ja') {
         \Drupal::request()->query->remove('destination');

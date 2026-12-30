@@ -1,0 +1,20 @@
+uuid: 4344c5f2-9dbd-43e3-8333-ab3f4f1aaeeb
+langcode: sv
+status: true
+dependencies:
+  module:
+    - datetime
+    - node
+id: node.field_anmalan_oppnar
+field_name: field_anmalan_oppnar
+entity_type: node
+type: datetime
+settings:
+  datetime_type: date
+module: datetime
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

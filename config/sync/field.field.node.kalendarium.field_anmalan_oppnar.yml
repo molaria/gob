@@ -1,0 +1,21 @@
+uuid: f32acaf0-3de7-4803-badc-9e4908431ccc
+langcode: sv
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_anmalan_oppnar
+    - node.type.kalendarium
+  module:
+    - datetime
+id: node.kalendarium.field_anmalan_oppnar
+field_name: field_anmalan_oppnar
+entity_type: node
+bundle: kalendarium
+label: 'Anmälan öppnar'
+description: 'Gäller bindande anmälan. Före denna dag syns all information, men det går inte att svara. Tomt fält: öppet direkt.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

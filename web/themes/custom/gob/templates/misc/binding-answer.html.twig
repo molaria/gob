@@ -26,6 +26,9 @@
     <span class="cal-bind__facts">
       <strong>Bindande anmälan</strong>{% if binding.amount %} &middot; {{ binding.amount }}{% endif %}{% if binding.due %} &middot; betalas senast {{ binding.due }}{% endif %}{% if binding.note %} - {{ binding.note|slice(0, 1)|lower ~ binding.note|slice(1) }}{% endif %}
     </span>
+    {% if binding.not_open %}
+      <span class="cal-bind__deadline">Anmälan öppnar {{ binding.opens }}.</span>
+    {% else %}
     {% if binding.closed %}
       <span class="cal-bind__deadline">Anmälan stängde {{ binding.answer_by }}. Prata med körledaren om du vill följa med.</span>
     {% elseif binding.answer_by and attendance_status == 'declined' %}
@@ -42,6 +45,7 @@
     {# Both answers are given on the event page, after reading the terms #}
     {% if on_page and attendance_status != 'declined' %}
       <a class="cal-bind__no" href="{{ decline_url }}">Kommer inte</a>
+    {% endif %}
     {% endif %}
   {% endif %}
 </span>

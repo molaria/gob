@@ -46,6 +46,16 @@ class BindingSignupForm extends FormBase {
       return $form;
     }
 
+    if ($info['not_open']) {
+      $form['not_open'] = [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => $this->t('Anmälan öppnar @date.', ['@date' => $info['opens']]),
+      ];
+      $form['actions']['back'] = ['#type' => 'link', '#title' => 'Tillbaka', '#url' => $back, '#attributes' => ['class' => ['cal-bind__no']]];
+      return $form;
+    }
+
     if ($info['closed']) {
       $form['closed'] = [
         '#type' => 'html_tag',
