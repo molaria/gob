@@ -15,14 +15,20 @@
       {% if binding.amount %}
         <span>Betala <strong>{{ binding.amount }}</strong>{% if binding.due %} senast <strong>{{ binding.due }}</strong>{% endif %}.</span>
       {% endif %}
+      {% if binding.note %}
+        <span>{{ binding.note }}</span>
+      {% endif %}
       {% if not on_page %}
-        <a href="{{ binding.page_url }}">Så här betalar du</a>
+        <a href="{{ binding.page_url }}">Läs mer om resan</a>
       {% endif %}
     </span>
   {% else %}
     <span class="cal-bind__facts">
       <strong>Bindande anmälan</strong>{% if binding.amount %} &middot; {{ binding.amount }}{% endif %}{% if binding.due %} &middot; betalas senast {{ binding.due }}{% endif %}
     </span>
+    {% if binding.note %}
+      <span>{{ binding.note }}</span>
+    {% endif %}
     {% if binding.closed %}
       <span class="cal-bind__deadline">Anmälan stängde {{ binding.answer_by }}. Prata med körledaren om du vill följa med.</span>
     {% elseif binding.answer_by %}
@@ -36,8 +42,9 @@
     {% elseif not on_page %}
       <a href="{{ binding.page_url }}">Läs mer om resan</a>
     {% endif %}
-    {% if attendance_status != 'declined' %}
-      <a class="cal-bind__no{{ on_page ? '' : ' att-btn' }}" href="{{ decline_url }}">Kommer inte</a>
+    {# Both answers are given on the event page, after reading the terms #}
+    {% if on_page and attendance_status != 'declined' %}
+      <a class="cal-bind__no" href="{{ decline_url }}">Kommer inte</a>
     {% endif %}
   {% endif %}
 </span>

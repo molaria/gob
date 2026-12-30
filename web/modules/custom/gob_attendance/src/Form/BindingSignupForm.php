@@ -68,6 +68,13 @@ class BindingSignupForm extends FormBase {
           : $this->t('Du ska betala @amount.', ['@amount' => $info['amount']]),
       ];
     }
+    if ($info['note']) {
+      $form['note'] = [
+        '#type' => 'html_tag',
+        '#tag' => 'p',
+        '#value' => $this->t('@note', ['@note' => $info['note']]),
+      ];
+    }
     $form['actions'] = ['#type' => 'actions'];
     $form['actions']['submit'] = [
       '#type' => 'submit',

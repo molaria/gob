@@ -8,6 +8,7 @@ dependencies:
     - field.field.node.kalendarium.field_anmalan_mojlig
     - field.field.node.kalendarium.field_avgift
     - field.field.node.kalendarium.field_betalas_senast
+    - field.field.node.kalendarium.field_betalningsbesked
     - field.field.node.kalendarium.field_bindande
     - field.field.node.kalendarium.field_datum
     - field.field.node.kalendarium.field_fika_mojlig
@@ -77,6 +78,7 @@ hidden:
   field_anmalan_mojlig: true
   field_avgift: true
   field_betalas_senast: true
+  field_betalningsbesked: true
   field_bindande: true
   field_datum: true
   field_fika_mojlig: true

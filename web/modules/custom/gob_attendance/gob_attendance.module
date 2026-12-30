@@ -76,6 +76,7 @@ function _gob_attendance_binding_info(NodeInterface $node, int $uid): array {
   $today = (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Stockholm')))->format('Y-m-d');
   return [
     'answer_by' => $answer_by ? \Drupal::service('date.formatter')->format(strtotime($answer_by . ' 12:00 UTC'), 'custom', 'j F') : NULL,
+    'note' => $node->get('field_betalningsbesked')->value,
     'closed' => $answer_by && $today > $answer_by,
     'bound' => \Drupal::service('gob_attendance.manager')->isBound($uid, (int) $node->id()),
     // Non-breaking spaces keep "2 900 kr" on one line.
