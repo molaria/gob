@@ -42,11 +42,63 @@ class AttendanceManager {
       throw new \InvalidArgumentException("Okänd status: $status");
     }
     $previous = $this->getStatus($uid, $nid);
+    // A binding sign-up can never be changed by a later answer.
+    if ($this->isBound($uid, $nid)) {
+      return $previous;
+    }
     $this->database->merge('gob_attendance')
       ->keys(['uid' => $uid, 'nid' => $nid])
       ->fields(['status' => $status, 'changed' => $this->time->getRequestTime()])
       ->execute();
     return $previous;
+  }
+
+  /**
+   * Whether the member has confirmed a binding sign-up for the event.
+   */
+  public function isBound(int $uid, int $nid): bool {
+    return (bool) $this->database->select('gob_attendance', 'a')
+      ->fields('a', ['binding'])
+      ->condition('uid', $uid)
+      ->condition('nid', $nid)
+      ->execute()
+      ->fetchField();
+  }
+
+  /**
+   * Signs the member up with a binding answer.
+   */
+  public function setBinding(int $uid, int $nid): void {
+    $this->database->merge('gob_attendance')
+      ->keys(['uid' => $uid, 'nid' => $nid])
+      ->fields([
+        'status' => self::ATTENDING,
+        'binding' => 1,
+        'changed' => $this->time->getRequestTime(),
+      ])
+      ->execute();
+  }
+
+  /**
+   * Uids with a confirmed binding sign-up for the event.
+   */
+  public function getBoundUids(int $nid): array {
+    return array_map('intval', $this->database->select('gob_attendance', 'a')
+      ->fields('a', ['uid'])
+      ->condition('nid', $nid)
+      ->condition('binding', 1)
+      ->execute()
+      ->fetchCol());
+  }
+
+  /**
+   * Removes the answer altogether, so the member counts as not answered.
+   */
+  public function clearStatus(int $uid, int $nid): void {
+    $this->database->delete('gob_attendance')
+      ->condition('uid', $uid)
+      ->condition('nid', $nid)
+      ->execute();
   }
 
   /**

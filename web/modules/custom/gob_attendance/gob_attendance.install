@@ -30,6 +30,13 @@ function gob_attendance_schema(): array {
         'length' => 16,
         'not null' => TRUE,
       ],
+      'binding' => [
+        'description' => '1 when the member confirmed a binding sign-up.',
+        'type' => 'int',
+        'size' => 'tiny',
+        'not null' => TRUE,
+        'default' => 0,
+      ],
       'changed' => [
         'description' => 'Unix timestamp of the latest answer.',
         'type' => 'int',
@@ -43,4 +50,14 @@ function gob_attendance_schema(): array {
     ],
   ];
   return $schema;
+}
+
+/**
+ * Add the column that locks a confirmed binding sign-up.
+ */
+function gob_attendance_update_11001(): void {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->fieldExists('gob_attendance', 'binding')) {
+    $schema->addField('gob_attendance', 'binding', gob_attendance_schema()['gob_attendance']['fields']['binding']);
+  }
 }

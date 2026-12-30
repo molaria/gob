@@ -70,6 +70,8 @@
         <span class="cal-acc__status{{ attendance_status ? ' cal-acc__status--' ~ attendance_status }}">
           {{- attendance_status == 'attending' ? 'Du var anmäld' : attendance_status == 'declined' ? 'Du var avanmäld' : 'Du svarade inte' -}}
         </span>
+      {% elseif signup and binding %}
+        {% include '@gob/misc/binding-answer.html.twig' with { on_page: false } %}
       {% elseif signup %}
         {# The control shows the state; the words remain for screen readers #}
         <span class="visually-hidden">

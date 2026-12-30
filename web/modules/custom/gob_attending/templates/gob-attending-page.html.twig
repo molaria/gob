@@ -54,7 +54,7 @@
                   {% for row in rows %}
                     {% if row.stamma != current_stamma %}
                       <tr>
-                        <th colspan="4">{{ row.stamma }}</th>
+                        <th colspan="{{ event.binding ? 5 : 4 }}">{{ row.stamma }}</th>
                       </tr>
                       {% set current_stamma = row.stamma %}
                     {% endif %}
@@ -63,6 +63,15 @@
                       <td>{{ row.nr_local }}</td>
                       <td>{{ row.given }}</td>
                       <td>{{ row.family }}</td>
+                      {% if event.binding and section == 'kommer' %}
+                        <td>
+                          {% if not row.bound %}
+                            Ej bekräftad
+                          {% elseif can_revoke %}
+                            <a href="{{ path('gob_attendance.revoke', {'node': event.nid, 'user': row.uid}) }}">Häv anmälan</a>
+                          {% endif %}
+                        </td>
+                      {% endif %}
                     </tr>
                   {% endfor %}
                 {% endif %}

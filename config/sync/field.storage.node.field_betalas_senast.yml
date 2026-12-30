@@ -1,0 +1,20 @@
+uuid: 7a73a42e-d81e-4cb9-b44a-ea7ef6b14cbe
+langcode: sv
+status: true
+dependencies:
+  module:
+    - datetime
+    - node
+id: node.field_betalas_senast
+field_name: field_betalas_senast
+entity_type: node
+type: datetime
+settings:
+  datetime_type: date
+module: datetime
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

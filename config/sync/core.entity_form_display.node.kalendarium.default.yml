@@ -5,6 +5,9 @@ dependencies:
   config:
     - field.field.node.kalendarium.feeds_item
     - field.field.node.kalendarium.field_anmalan_mojlig
+    - field.field.node.kalendarium.field_avgift
+    - field.field.node.kalendarium.field_betalas_senast
+    - field.field.node.kalendarium.field_bindande
     - field.field.node.kalendarium.field_datum
     - field.field.node.kalendarium.field_fika_mojlig
     - field.field.node.kalendarium.field_fikafixare
@@ -14,6 +17,7 @@ dependencies:
     - field.field.node.kalendarium.field_publik_bild
     - field.field.node.kalendarium.field_publik_text
     - field.field.node.kalendarium.field_sluttid
+    - field.field.node.kalendarium.field_svara_senast
     - image.style.thumbnail
     - node.type.kalendarium
   module:
@@ -29,6 +33,25 @@ content:
   field_anmalan_mojlig:
     type: boolean_checkbox
     weight: 6
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  field_avgift:
+    type: number
+    weight: 9
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_betalas_senast:
+    type: datetime_default
+    weight: 10
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_bindande:
+    type: boolean_checkbox
+    weight: 8
     region: content
     settings:
       display_label: true
@@ -104,6 +127,12 @@ content:
     settings:
       enabled: false
       step: 5
+    third_party_settings: {  }
+  field_svara_senast:
+    type: datetime_default
+    weight: 10
+    region: content
+    settings: {  }
     third_party_settings: {  }
   title:
     type: string_textfield

@@ -5,6 +5,9 @@ dependencies:
   config:
     - field.field.node.kalendarium.feeds_item
     - field.field.node.kalendarium.field_anmalan_mojlig
+    - field.field.node.kalendarium.field_avgift
+    - field.field.node.kalendarium.field_betalas_senast
+    - field.field.node.kalendarium.field_bindande
     - field.field.node.kalendarium.field_datum
     - field.field.node.kalendarium.field_fika_mojlig
     - field.field.node.kalendarium.field_fikafixare
@@ -14,6 +17,7 @@ dependencies:
     - field.field.node.kalendarium.field_publik_bild
     - field.field.node.kalendarium.field_publik_text
     - field.field.node.kalendarium.field_sluttid
+    - field.field.node.kalendarium.field_svara_senast
     - node.type.kalendarium
   module:
     - datetime
@@ -85,11 +89,15 @@ content:
 hidden:
   feeds_item: true
   field_anmalan_mojlig: true
+  field_avgift: true
+  field_betalas_senast: true
+  field_bindande: true
   field_fika_mojlig: true
   field_publik: true
   field_publik_bild: true
   field_publik_text: true
   field_sluttid: true
+  field_svara_senast: true
   flag_delta_ej_andrad: true
   flag_deltar: true
   flag_deltar_andrad: true

@@ -4,6 +4,7 @@ namespace Drupal\gob_attendance\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Routing\RedirectDestinationInterface;
+use Drupal\Core\Url;
 use Drupal\gob_attendance\AttendanceManager;
 use Drupal\node\NodeInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -33,6 +34,19 @@ class AttendanceController extends ControllerBase {
   public function set(NodeInterface $node, string $answer): RedirectResponse {
     if ($node->bundle() !== 'kalendarium' || $node->get('field_anmalan_mojlig')->value != 1) {
       throw new AccessDeniedHttpException();
+    }
+
+    if ($node->get('field_bindande')->value == 1) {
+      $bound = $this->manager->isBound((int) $this->currentUser()->id(), (int) $node->id());
+      if ($bound) {
+        $this->messenger()->addWarning('Din anmälan är bindande och kan inte ändras.');
+        return new RedirectResponse($node->toUrl()->toString());
+      }
+      // Saying yes always goes through the confirmation step.
+      if ($answer === 'ja') {
+        \Drupal::request()->query->remove('destination');
+        return new RedirectResponse(Url::fromRoute('gob_attendance.binding', ['node' => $node->id()])->toString());
+      }
     }
 
     $status = $answer === 'ja' ? AttendanceManager::ATTENDING : AttendanceManager::DECLINED;

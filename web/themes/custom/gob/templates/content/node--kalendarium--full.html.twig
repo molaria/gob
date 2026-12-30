@@ -1,0 +1,20 @@
+{#
+/**
+ * @file
+ * Event page. Events with a binding sign-up get their own layout with the
+ * answer at the top; other events show their fields as usual.
+ */
+#}
+{{ attach_library('gob/node') }}
+<article{{ attributes.addClass('node', 'node--type-kalendarium') }}>
+  {% if binding %}
+    <div class="cal-bind-page ui-card">
+      <p class="cal-bind-page__when">{{ event_date }}</p>
+      {% include '@gob/misc/binding-answer.html.twig' with { on_page: true } %}
+    </div>
+    <div class="cal-bind-page cal-acc__meta ui-card">{{ node.field_information.processed }}</div>
+    <p class="cal-bind-page__back"><a href="{{ path('view.kalendarium.page_1') }}">&lsaquo; Till kalendariet</a></p>
+  {% else %}
+    <div{{ content_attributes.addClass('node__content') }}>{{ content }}</div>
+  {% endif %}
+</article>

@@ -1,0 +1,23 @@
+uuid: 3272de9e-507d-45b0-8061-35bd76c3b0a7
+langcode: sv
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_avgift
+    - node.type.kalendarium
+id: node.kalendarium.field_avgift
+field_name: field_avgift
+entity_type: node
+bundle: kalendarium
+label: 'Avgift (kr)'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: null
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: integer

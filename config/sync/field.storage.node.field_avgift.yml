@@ -1,0 +1,20 @@
+uuid: a49bcd05-5fa7-4aa5-bf78-2a680198f090
+langcode: sv
+status: true
+dependencies:
+  module:
+    - node
+id: node.field_avgift
+field_name: field_avgift
+entity_type: node
+type: integer
+settings:
+  unsigned: false
+  size: normal
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

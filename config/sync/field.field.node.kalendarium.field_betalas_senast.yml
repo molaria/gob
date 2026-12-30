@@ -1,0 +1,21 @@
+uuid: ce9c5922-8cf4-4148-acf6-f3cd40ad7c5e
+langcode: sv
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_betalas_senast
+    - node.type.kalendarium
+  module:
+    - datetime
+id: node.kalendarium.field_betalas_senast
+field_name: field_betalas_senast
+entity_type: node
+bundle: kalendarium
+label: 'Betalas senast'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

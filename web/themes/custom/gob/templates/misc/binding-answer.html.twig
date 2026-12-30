@@ -1,0 +1,43 @@
+{#
+/**
+ * @file
+ * Own answer for an event with a binding sign-up.
+ *
+ * Used on the kalendarium card (on_page false) and on the event page. Once
+ * the sign-up is confirmed there are no controls left, only what to do next.
+ */
+#}
+<span class="cal-bind">
+  {% if binding.bound %}
+    <span class="cal-bind__done">
+      <strong><span aria-hidden="true">&#10003;</span> Du är anmäld</strong>
+      <span>Anmälan är bindande.</span>
+      {% if binding.amount %}
+        <span>Betala <strong>{{ binding.amount }}</strong>{% if binding.due %} senast <strong>{{ binding.due }}</strong>{% endif %}.</span>
+      {% endif %}
+      {% if not on_page %}
+        <a href="{{ binding.page_url }}">Så här betalar du</a>
+      {% endif %}
+    </span>
+  {% else %}
+    <span class="cal-bind__facts">
+      <strong>Bindande anmälan</strong>{% if binding.amount %} &middot; {{ binding.amount }}{% endif %}{% if binding.due %} &middot; betalas senast {{ binding.due }}{% endif %}
+    </span>
+    {% if binding.closed %}
+      <span class="cal-bind__deadline">Anmälan stängde {{ binding.answer_by }}. Prata med körledaren om du vill följa med.</span>
+    {% elseif binding.answer_by %}
+      <span class="cal-bind__deadline">Svara senast {{ binding.answer_by }}</span>
+    {% endif %}
+    <span class="cal-bind__state{{ attendance_status == 'declined' ? ' cal-bind__state--declined' }}">
+      {{- attendance_status == 'declined' ? '✕ Du är avanmäld' : 'Du har inte svarat än' -}}
+    </span>
+    {% if not binding.closed %}
+      <a class="cal-bind__yes" href="{{ on_page ? binding.confirm_url : binding.page_url }}">{{ on_page ? 'Anmäl mig' : 'Läs mer och anmäl dig' }}</a>
+    {% elseif not on_page %}
+      <a href="{{ binding.page_url }}">Läs mer om resan</a>
+    {% endif %}
+    {% if attendance_status != 'declined' %}
+      <a class="cal-bind__no{{ on_page ? '' : ' att-btn' }}" href="{{ decline_url }}">Kommer inte</a>
+    {% endif %}
+  {% endif %}
+</span>

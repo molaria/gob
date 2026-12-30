@@ -1,0 +1,4 @@
+revoke binding signup:
+  title: 'Häva bindande anmälan'
+  description: 'Ta bort en medlems bindande anmälan, till exempel vid sjukdom eller feltryck.'
+  restrict access: true
