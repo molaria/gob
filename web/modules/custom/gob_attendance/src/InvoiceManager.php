@@ -23,7 +23,7 @@ class InvoiceManager {
   public function __construct(protected Connection $database) {}
 
   public function settings(): array {
-    return \Drupal::state()->get(self::STATE_KEY, []) + array_fill_keys([...self::REQUIRED, 'note', 'reference'], '') + ['first_number' => 1];
+    return \Drupal::state()->get(self::STATE_KEY, []) + array_fill_keys([...self::REQUIRED, 'from', 'note', 'reference'], '') + ['first_number' => 1];
   }
 
   public function isReady(): bool {
@@ -205,9 +205,9 @@ class InvoiceManager {
       $mail = new PHPMailer(TRUE);
       $mail->isMail();
       $mail->CharSet = 'UTF-8';
-      // The sender address stays on the site's domain so the mail is not
-      // rejected; replies go to the congregation.
-      $mail->setFrom(\Drupal::config('system.site')->get('mail'), $s['name']);
+      // The sender has to be on a domain the mail server may send for, or the
+      // mail is rejected; replies go to the congregation.
+      $mail->setFrom($s['from'] ?: \Drupal::config('system.site')->get('mail'), $s['name']);
       $mail->addReplyTo($s['email'], $s['name']);
       $mail->addAddress($to);
       if ($copy) {

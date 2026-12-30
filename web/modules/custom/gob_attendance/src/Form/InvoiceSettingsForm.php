@@ -37,6 +37,7 @@ class InvoiceSettingsForm extends FormBase {
       'payment' => ['textarea', 'Betalningsuppgifter (bankgiro eller Swish)'],
       'reference' => ['textfield', 'Märk inbetalningen med (”Nr” och fakturanumret sätts före)'],
       'email' => ['email', 'Kassörens e-post (får kopia och svar)'],
+      'from' => ['email', 'Avsändaradress för fakturamejlen (tom: sajtens adress)'],
       'note' => ['textarea', 'Text på fakturan, till exempel om moms'],
       'first_number' => ['number', 'Första fakturanummer'],
     ];
