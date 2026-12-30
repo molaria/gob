@@ -54,7 +54,7 @@ class FikaController extends ControllerBase {
         $node->save();
         $this->messenger()->addStatus('Tack, du står nu för fikat.');
         // Bringing the fika implies coming, if nothing was answered yet.
-        if ($this->attendance->getStatus($uid, (int) $node->id()) === NULL) {
+        if ($node->get('field_bindande')->value != 1 && $this->attendance->getStatus($uid, (int) $node->id()) === NULL) {
           $this->attendance->setStatus($uid, (int) $node->id(), AttendanceManager::ATTENDING);
           $this->messenger()->addStatus('Du är också anmäld till kvällen.');
         }

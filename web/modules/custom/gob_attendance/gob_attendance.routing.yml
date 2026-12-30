@@ -1,3 +1,30 @@
+gob_attendance.binding:
+  path: '/anmalan/{node}/bindande'
+  defaults:
+    _form: '\Drupal\gob_attendance\Form\BindingSignupForm'
+    _title: 'Bindande anmälan'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _entity_access: 'node.view'
+  options:
+    parameters:
+      node:
+        type: entity:node
+
+gob_attendance.revoke:
+  path: '/anmalan/{node}/hav/{user}'
+  defaults:
+    _form: '\Drupal\gob_attendance\Form\RevokeBindingForm'
+    _title: 'Häv anmälan'
+  requirements:
+    _permission: 'revoke binding signup'
+  options:
+    parameters:
+      node:
+        type: entity:node
+      user:
+        type: entity:user
+
 gob_attendance.set:
   path: '/anmalan/{node}/{answer}'
   defaults:
@@ -10,3 +37,19 @@ gob_attendance.set:
     parameters:
       node:
         type: entity:node
+
+gob_attendance.invoice_settings:
+  path: '/admin/config/gob/faktura'
+  defaults:
+    _form: '\Drupal\gob_attendance\Form\InvoiceSettingsForm'
+    _title: 'Fakturor för bindande anmälan'
+  requirements:
+    _permission: 'administer gob invoices'
+
+gob_attendance.invoice_pdf:
+  path: '/admin/config/gob/faktura/{number}'
+  defaults:
+    _controller: '\Drupal\gob_attendance\Controller\InvoicePdfController::show'
+  requirements:
+    _permission: 'administer gob invoices'
+    number: '\d+'

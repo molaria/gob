@@ -1,0 +1,19 @@
+uuid: dc50afde-d49a-4ec0-aa06-f68b093453fd
+langcode: sv
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_uppmaning
+    - node.type.kalendarium
+id: node.kalendarium.field_uppmaning
+field_name: field_uppmaning
+entity_type: node
+bundle: kalendarium
+label: 'Text på stor knapp'
+description: 'Visas överst i kalendariet för den som inte har anmält sig, till exempel ”Anmäl dig till Ålandsresan”. Sista svarsdagen läggs till efter texten.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

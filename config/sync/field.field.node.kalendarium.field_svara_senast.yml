@@ -1,0 +1,21 @@
+uuid: a42229f2-2cda-4ff1-9863-6cefe26072f0
+langcode: sv
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_svara_senast
+    - node.type.kalendarium
+  module:
+    - datetime
+id: node.kalendarium.field_svara_senast
+field_name: field_svara_senast
+entity_type: node
+bundle: kalendarium
+label: 'Svara senast'
+description: 'Gäller bindande anmälan. Efter denna dag går det inte att anmäla sig.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

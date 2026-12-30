@@ -326,3 +326,130 @@ details.cal-acc:not(.view-id-kalendarium .cal-acc) {
 .cal-acc--off .cal-acc__weekday {
   color: var(--color-ink-secondary);
 }
+
+/* --- Binding sign-up: own answer, event page and confirmation --- */
+.cal-bind {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  font-size: var(--text-md);
+}
+
+.cal-bind__deadline { font-weight: var(--weight-semibold); color: var(--color-caution-ink); }
+
+.cal-bind__state { font-weight: var(--weight-semibold); color: var(--color-ink-secondary); }
+.cal-bind__state--declined { color: var(--color-critical-ink); }
+
+/* The one thing a member without an answer must not overlook */
+.cal-bind__state--missing {
+  font-size: var(--text-xl);
+  line-height: var(--leading-snug);
+  color: var(--color-critical-ink);
+}
+
+.cal-bind__done {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-positive-tint);
+  color: var(--color-positive-ink);
+}
+
+.cal-bind__done > strong { font-size: var(--text-lg); }
+
+.cal-bind__yes,
+.cal-bind__no {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch);
+  width: 100%;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-md);
+  font-weight: var(--weight-semibold);
+  text-align: center;
+  text-decoration: none;
+}
+
+/* The class is doubled to beat the generic submit button styles */
+.cal-bind__yes.cal-bind__yes,
+.cal-bind__yes.cal-bind__yes:hover {
+  border: 0;
+  background: var(--color-positive);
+  color: #fff;
+  cursor: pointer;
+}
+
+.cal-bind__no {
+  border: var(--border-strong);
+  color: var(--color-ink);
+}
+
+.cal-bind-page,
+.cal-bind-confirm {
+  box-sizing: border-box;
+  max-width: var(--page-width);
+  margin: 0 auto var(--space-4);
+  padding: var(--space-5);
+}
+
+/* The cards sit on the page itself, not inside the generic node card */
+article.node--type-kalendarium:has(.cal-bind-page) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.cal-bind-page .cal-bind { margin-top: 0; }
+.cal-bind-page__when { margin: 0 0 var(--space-4); font-weight: var(--weight-semibold); }
+.cal-bind-page__back { max-width: var(--page-width); margin: 0 auto; }
+
+.cal-bind-confirm h2 { margin-top: 0; font-size: var(--text-xl); }
+.cal-bind-confirm .form-actions { display: grid; gap: var(--space-3); margin-bottom: 0; }
+.cal-bind-confirm .form-actions > * { margin: 0; }
+
+.cal-bind-confirm__warning {
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-caution-tint);
+  color: var(--color-caution-ink);
+}
+
+/* A binding sign-up cannot be folded */
+.cal-acc--open > .cal-acc__summary { cursor: default; }
+
+/* --- Call to sign up, above the upcoming events --- */
+.cal-call {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72px;
+  width: 100%;
+  margin: 0 0 var(--space-5);
+  padding: var(--space-5) var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  text-align: center;
+  text-decoration: none;
+}
+
+.cal-call:hover,
+.cal-call:visited { color: var(--color-on-accent); }
+.cal-call:hover { background: var(--color-accent-hover); }
+
+/* Headings share their left edge with the cards below them */
+.view-id-kalendarium .ui-section { margin-left: 0; }
+
+body:has(.cal-bind-page, .cal-bind-confirm) .page-title {
+  max-width: var(--page-width);
+  margin-left: auto;
+  margin-right: auto;
+}

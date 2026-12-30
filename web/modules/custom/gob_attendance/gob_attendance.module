@@ -7,6 +7,7 @@
 
 use Drupal\Core\Url;
 use Drupal\gob_attendance\AttendanceManager;
+use Drupal\node\NodeInterface;
 
 /**
  * Implements hook_preprocess_views_view_fields().
@@ -35,6 +36,10 @@ function gob_attendance_preprocess_views_view_fields(array &$variables): void {
   $nid = (int) $node->id();
   $variables['attendance_status'] = $answers[$page][$account->id()][$nid] ?? NULL;
 
+  if ($node->get('field_bindande')->value == 1) {
+    $variables['binding'] = _gob_attendance_binding_info($node, (int) $account->id());
+  }
+
   $destination = \Drupal::destination()->getAsArray();
   foreach (['ja' => 'attend_url', 'nej' => 'decline_url'] as $answer => $key) {
     $variables[$key] = Url::fromRoute('gob_attendance.set', [
@@ -58,6 +63,125 @@ function gob_attendance_preprocess_views_view_fields(array &$variables): void {
     $narvaroPath = $variables['view']->current_display === 'page_2' ? '/gob/narvaro/tidigare' : '/gob/narvaro';
     $variables['narvaro_url'] = $narvaroPath . '#nid-' . $node->id();
   }
+}
+
+/**
+ * Implements hook_preprocess_views_view().
+ *
+ * A large button above the upcoming events for each binding sign-up that the
+ * member has not made and that is still open.
+ */
+function gob_attendance_preprocess_views_view(array &$variables): void {
+  $view = $variables['view'];
+  if ($view->id() !== 'kalendarium' || $view->current_display !== 'page_1') {
+    return;
+  }
+  $uid = (int) \Drupal::currentUser()->id();
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $today = (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Stockholm')))->format('Y-m-d');
+  $ids = $storage->getQuery()
+    ->condition('type', 'kalendarium')
+    ->condition('status', 1)
+    ->condition('field_bindande', 1)
+    ->condition('field_anmalan_mojlig', 1)
+    ->exists('field_uppmaning')
+    ->condition('field_datum', $today, '>=')
+    ->sort('field_datum')
+    ->accessCheck(TRUE)
+    ->execute();
+
+  foreach ($storage->loadMultiple($ids) as $node) {
+    $info = _gob_attendance_binding_info($node, $uid);
+    if ($info['bound'] || $info['closed']) {
+      continue;
+    }
+    $answer_by = $node->get('field_svara_senast')->value;
+    $text = $node->get('field_uppmaning')->value;
+    if ($info['not_open']) {
+      $text = 'Läs om resan. Anmälan öppnar ' . $info['opens'];
+    }
+    elseif ($answer_by) {
+      $text .= ' senast ' . \Drupal::service('date.formatter')->format(strtotime($answer_by . ' 12:00 UTC'), 'custom', 'l j F');
+    }
+    $variables['header'][] = [
+      '#type' => 'link',
+      '#title' => $text,
+      '#url' => $node->toUrl(),
+      '#attributes' => ['class' => ['cal-call']],
+      // Above the Tidigare/Kommande switch, so that it is the first thing seen.
+      '#weight' => -100,
+      '#cache' => ['max-age' => 0],
+    ];
+  }
+}
+
+/**
+ * What the templates need to show a binding sign-up.
+ */
+function _gob_attendance_binding_info(NodeInterface $node, int $uid): array {
+  $amount = $node->get('field_avgift')->value;
+  $due = $node->get('field_betalas_senast')->value;
+  $answer_by = $node->get('field_svara_senast')->value;
+  // The whole last day counts, in Swedish time.
+  $today = (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Stockholm')))->format('Y-m-d');
+  $opens = $node->get('field_anmalan_oppnar')->value;
+  return [
+    'not_open' => $opens && $today < $opens,
+    'opens' => $opens ? \Drupal::service('date.formatter')->format(strtotime($opens . ' 12:00 UTC'), 'custom', 'l j F') : NULL,
+    'answer_by' => $answer_by ? \Drupal::service('date.formatter')->format(strtotime($answer_by . ' 12:00 UTC'), 'custom', 'j F') : NULL,
+    'note' => $node->get('field_betalningsbesked')->value,
+    'answer_by_long' => $answer_by ? \Drupal::service('date.formatter')->format(strtotime($answer_by . ' 12:00 UTC'), 'custom', 'l j F') : NULL,
+    'terms' => $node->get('field_villkor')->value,
+    'closed' => $answer_by && $today > $answer_by,
+    'bound' => \Drupal::service('gob_attendance.manager')->isBound($uid, (int) $node->id()),
+    // Non-breaking spaces keep "2 900 kr" on one line.
+    'amount' => $amount ? number_format((int) $amount, 0, ',', "\u{00A0}") . "\u{00A0}kr" : NULL,
+    // A date without a time, so no time zone conversion.
+    'due' => $due ? \Drupal::service('date.formatter')->format(strtotime($due . ' 12:00 UTC'), 'custom', 'j F Y') : NULL,
+    'page_url' => $node->toUrl()->toString(),
+    'confirm_url' => Url::fromRoute('gob_attendance.binding', ['node' => $node->id()])->toString(),
+  ];
+}
+
+/**
+ * Implements hook_node_view_alter().
+ *
+ * The trip page shows the member's own answer, so it must not be cached.
+ */
+function gob_attendance_node_view_alter(array &$build, NodeInterface $node): void {
+  if ($node->bundle() === 'kalendarium' && $node->get('field_bindande')->value == 1) {
+    $build['#cache']['max-age'] = 0;
+  }
+}
+
+/**
+ * Implements hook_preprocess_node().
+ */
+function gob_attendance_preprocess_node(array &$variables): void {
+  $node = $variables['node'];
+  if ($node->bundle() !== 'kalendarium' || $variables['view_mode'] !== 'full' || $node->get('field_bindande')->value != 1) {
+    return;
+  }
+  $uid = (int) \Drupal::currentUser()->id();
+  $variables['binding'] = _gob_attendance_binding_info($node, $uid);
+  // Formatted here since Twig's date filter would give English month names.
+  $start = $node->get('field_datum')->date;
+  $variables['event_date'] = $start ? \Drupal::service('date.formatter')->format($start->getTimestamp(), 'custom', 'l j F Y') : NULL;
+  $variables['attendance_status'] = \Drupal::service('gob_attendance.manager')->getStatus($uid, (int) $node->id());
+  $variables['decline_url'] = Url::fromRoute('gob_attendance.set', [
+    'node' => $node->id(),
+    'answer' => 'nej',
+  ], ['query' => ['destination' => $node->toUrl()->toString()]])->toString();
+}
+
+/**
+ * Implements hook_cron().
+ *
+ * Sends invoices that could not be sent at sign-up, including those made
+ * before the congregation's details were filled in.
+ */
+function gob_attendance_cron(): void {
+  \Drupal::service('gob_attendance.invoices')->sendPending();
 }
 
 /**

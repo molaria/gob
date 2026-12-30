@@ -1,0 +1,19 @@
+uuid: db77a487-3d33-45e1-b3a1-ce4cf4692955
+langcode: sv
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_betalningsbesked
+    - node.type.kalendarium
+id: node.kalendarium.field_betalningsbesked
+field_name: field_betalningsbesked
+entity_type: node
+bundle: kalendarium
+label: Betalningsbesked
+description: 'Visas under pris och betalningsdag vid bindande anmälan.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

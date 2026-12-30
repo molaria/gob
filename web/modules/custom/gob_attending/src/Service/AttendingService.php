@@ -51,13 +51,16 @@ class AttendingService {
         'inget_besked' => [],
       ];
 
+      $binding = $node->get('field_bindande')->value == 1;
+      $bound = $binding ? $this->attendance->getBoundUids((int) $nid) : [];
+
       foreach ($users as $uid => $user) {
         $status = match ($statusMap[$uid][$nid] ?? NULL) {
           AttendanceManager::ATTENDING => 'kommer',
           AttendanceManager::DECLINED => 'kommer_ej',
           default => 'inget_besked',
         };
-        $rows[$status][] = $this->buildUserRow($user);
+        $rows[$status][] = $this->buildUserRow($user) + ['bound' => in_array((int) $uid, $bound, TRUE)];
       }
 
       $missingPhones = [];
@@ -76,6 +79,7 @@ class AttendingService {
 
       $data[] = [
         'nid' => $nid,
+        'binding' => $binding,
         'title' => $node->label(),
         'date' => $this->dateFormatter->format($timestamp, 'gob_weekday_date'),
         'time' => $this->dateFormatter->format($timestamp, 'gob_time'),

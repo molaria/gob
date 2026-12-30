@@ -25,6 +25,8 @@
 {% endfor %}
 {% set konserter = konserter|sort((a, b) => a.label > b.label ? 1 : -1) %}
 {% set expandable = signup or information or konserter|length %}
+{# A binding sign-up is always open: nothing to fold away or miss #}
+{% set locked_open = signup and binding and not past %}
 
 {# Times as plain text; the end time is stored as seconds since midnight #}
 {% set start_time = fields.field_datum_1.content|render|striptags|trim %}
@@ -55,21 +57,25 @@
     </div>
   </div>
 {% else %}
-  <details class="cal-acc ui-card{{ signup and attendance_status ? ' is-answered' }}" data-nid="{{ node.id }}" {% if is_first %}open{% endif %}>
-    <summary class="cal-acc__summary">
+  <{{ locked_open ? 'div' : 'details' }} class="cal-acc ui-card{{ locked_open ? ' cal-acc--open' }}{{ signup and attendance_status ? ' is-answered' }}" data-nid="{{ node.id }}" {% if is_first and not locked_open %}open{% endif %}>
+    <{{ locked_open ? 'div' : 'summary' }} class="cal-acc__summary">
       <span class="cal-acc__head">
         {{ date_block }}
         <span class="cal-acc__title">
           <span class="cal-acc__title-name">{{ node.label }}</span>
           <span class="cal-acc__time">{% if whole_day %}Heldag{% else %}{{ start_time }}{% if end_time %}&ndash;{{ end_time }}{% endif %}{% endif %}</span>
         </span>
-        <span class="cal-acc__toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></span>
+        {% if not locked_open %}
+          <span class="cal-acc__toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></span>
+        {% endif %}
       </span>
 
       {% if signup and past %}
         <span class="cal-acc__status{{ attendance_status ? ' cal-acc__status--' ~ attendance_status }}">
           {{- attendance_status == 'attending' ? 'Du var anmäld' : attendance_status == 'declined' ? 'Du var avanmäld' : 'Du svarade inte' -}}
         </span>
+      {% elseif signup and binding %}
+        {% include '@gob/misc/binding-answer.html.twig' with { on_page: false } %}
       {% elseif signup %}
         {# The control shows the state; the words remain for screen readers #}
         <span class="visually-hidden">
@@ -86,7 +92,7 @@
           </a>
         </span>
       {% endif %}
-    </summary>
+    </{{ locked_open ? 'div' : 'summary' }}>
 
     <div class="cal-acc__body ui-rows">
       {% if information %}
@@ -146,5 +152,5 @@
         <div class="cal-acc__edit">{{ fields.edit_node.content }}</div>
       {% endif %}
     </div>
-  </details>
+  </{{ locked_open ? 'div' : 'details' }}>
 {% endif %}

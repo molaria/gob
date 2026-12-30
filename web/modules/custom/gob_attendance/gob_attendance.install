@@ -30,6 +30,13 @@ function gob_attendance_schema(): array {
         'length' => 16,
         'not null' => TRUE,
       ],
+      'binding' => [
+        'description' => '1 when the member confirmed a binding sign-up.',
+        'type' => 'int',
+        'size' => 'tiny',
+        'not null' => TRUE,
+        'default' => 0,
+      ],
       'changed' => [
         'description' => 'Unix timestamp of the latest answer.',
         'type' => 'int',
@@ -42,5 +49,40 @@ function gob_attendance_schema(): array {
       'nid' => ['nid'],
     ],
   ];
+  $schema['gob_invoice'] = [
+    'description' => 'Invoices issued for binding sign-ups. The PDF is frozen.',
+    'fields' => [
+      'number' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+      'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+      'nid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+      'name' => ['type' => 'varchar', 'length' => 255, 'not null' => TRUE],
+      'created' => ['type' => 'int', 'not null' => TRUE],
+      'sent' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+      'revoked' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+      'pdf' => ['type' => 'blob', 'size' => 'big', 'not null' => TRUE],
+    ],
+    'primary key' => ['number'],
+    'indexes' => ['member_event' => ['uid', 'nid']],
+  ];
   return $schema;
+}
+
+/**
+ * Add the column that locks a confirmed binding sign-up.
+ */
+function gob_attendance_update_11001(): void {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->fieldExists('gob_attendance', 'binding')) {
+    $schema->addField('gob_attendance', 'binding', gob_attendance_schema()['gob_attendance']['fields']['binding']);
+  }
+}
+
+/**
+ * Add the invoice table.
+ */
+function gob_attendance_update_11002(): void {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->tableExists('gob_invoice')) {
+    $schema->createTable('gob_invoice', gob_attendance_schema()['gob_invoice']);
+  }
 }

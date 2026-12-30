@@ -1,0 +1,21 @@
+uuid: 2542cd22-3c52-4b2b-b288-6009ab85d542
+langcode: sv
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_bindande
+    - node.type.kalendarium
+id: node.kalendarium.field_bindande
+field_name: field_bindande
+entity_type: node
+bundle: kalendarium
+label: 'Bindande anmälan'
+description: 'Medlemmen får bekräfta och kan sedan inte ändra sitt besked.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  on_label: På
+  off_label: Av
+field_type: boolean

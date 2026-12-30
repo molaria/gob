@@ -33,6 +33,7 @@ class AttendingController extends ControllerBase {
       '#theme' => 'gob_attending_page',
       '#data' => $this->service->buildData($past),
       '#past' => $past,
+      '#can_revoke' => $this->currentUser()->hasPermission('revoke binding signup'),
       '#attached' => [
         'library' => ['gob/kalendarium', 'gob_attending/narvaro-jump'],
       ],
