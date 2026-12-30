@@ -373,6 +373,22 @@ details.cal-acc:not(.view-id-kalendarium .cal-acc) {
   text-decoration: none;
 }
 
+/* Where the sign-up button will be: visibly not yet something to press */
+.cal-bind__soon {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch);
+  padding: 0 var(--space-5);
+  border: 2px dashed var(--color-line-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  font-weight: var(--weight-semibold);
+  text-align: center;
+  text-decoration: none;
+}
+
 /* The class is doubled to beat the generic submit button styles */
 .cal-bind__yes.cal-bind__yes,
 .cal-bind__yes.cal-bind__yes:hover {

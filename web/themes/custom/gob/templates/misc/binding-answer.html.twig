@@ -27,7 +27,15 @@
       <strong>Bindande anmälan</strong>{% if binding.amount %} &middot; {{ binding.amount }}{% endif %}{% if binding.due %} &middot; betalas senast {{ binding.due }}{% endif %}{% if binding.note %} - {{ binding.note|slice(0, 1)|lower ~ binding.note|slice(1) }}{% endif %}
     </span>
     {% if binding.not_open %}
-      <span class="cal-bind__deadline">Anmälan öppnar {{ binding.opens }}.</span>
+      {# Same message as after the opening day; only the answering is missing #}
+      <span class="cal-bind__state cal-bind__state--missing">
+        {{- binding.answer_by_long ? 'Obs! Du måste svara senast ' ~ binding.answer_by_long ~ ' om du följer med eller ej.' : 'Obs! Du måste svara om du följer med eller ej.' -}}
+      </span>
+      {% if on_page %}
+        <span class="cal-bind__soon">Anmälan öppnar {{ binding.opens }}</span>
+      {% else %}
+        <a class="cal-bind__soon" href="{{ binding.page_url }}">Anmälan öppnar {{ binding.opens }}</a>
+      {% endif %}
     {% else %}
     {% if binding.closed %}
       <span class="cal-bind__deadline">Anmälan stängde {{ binding.answer_by }}. Prata med körledaren om du vill följa med.</span>

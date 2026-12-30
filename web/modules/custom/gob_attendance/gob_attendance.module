@@ -97,10 +97,7 @@ function gob_attendance_preprocess_views_view(array &$variables): void {
     }
     $answer_by = $node->get('field_svara_senast')->value;
     $text = $node->get('field_uppmaning')->value;
-    if ($info['not_open']) {
-      $text = 'Läs om resan. Anmälan öppnar ' . $info['opens'];
-    }
-    elseif ($answer_by) {
+    if ($answer_by) {
       $text .= ' senast ' . \Drupal::service('date.formatter')->format(strtotime($answer_by . ' 12:00 UTC'), 'custom', 'l j F');
     }
     $variables['header'][] = [
