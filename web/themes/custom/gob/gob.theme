@@ -120,6 +120,11 @@ function gob_preprocess_views_view_fields(array &$variables): void {
   }
   if ($variables['view']->id() === 'utskick') {
     _gob_news_date_parts($variables);
+    // Only for the administrator, like the reordering of the info cards. The
+    // destination leads back to the same page of the list after saving.
+    if (\Drupal::currentUser()->hasPermission('administer nodes')) {
+      $variables['edit_url'] = $variables['row']->_entity->toUrl('edit-form', ['query' => \Drupal::destination()->getAsArray()]);
+    }
   }
 }
 

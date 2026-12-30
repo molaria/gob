@@ -3,7 +3,7 @@
  * @file
  * Utskick (news) row: the same card as in the calendar. Newest is first
  * (view sorts on created DESC) and starts open. The date parts come from
- * the theme.
+ * the theme, and so does edit_url, which only the administrator gets.
  */
 #}
 {% set node = row._entity %}
@@ -16,6 +16,15 @@
     <span class="cal-acc__day">{{ day }}</span>
   </span>
   <span class="cal-acc__title"><span class="cal-acc__title-name">{{ node.label }}</span></span>
+{% endset %}
+
+{% set edit_link %}
+  {% if edit_url %}
+    <a class="ui-row" href="{{ edit_url }}">
+      <svg class="ui-row__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1-4.5L16 4.5l3.5 3.5L9 18.5zM13.5 7l3.5 3.5"/></svg>
+      <span class="ui-row__main">Redigera<span class="visually-hidden">: {{ node.label }}</span></span>
+    </a>
+  {% endif %}
 {% endset %}
 
 {% if year_heading %}
@@ -35,11 +44,15 @@
         <svg class="ui-row__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg>
         <span class="ui-row__main">Ladda hem som PDF<span class="visually-hidden">: {{ node.label }}</span></span>
       </a>
+      {{ edit_link }}
     </div>
     <div class="news-body">{{ node.body.processed }}</div>
   </details>
 {% else %}
   <div class="cal-acc ui-card">
     <div class="cal-acc__summary news-plain"><span class="cal-acc__head">{{ head }}</span></div>
+    {% if edit_url %}
+      <div class="ui-rows news-tools">{{ edit_link }}</div>
+    {% endif %}
   </div>
 {% endif %}
