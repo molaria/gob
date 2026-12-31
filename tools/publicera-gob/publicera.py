@@ -30,6 +30,7 @@ VOICES = {
     'soprano': ('Sopran', 73), 'alto': ('Alt', 71),
     'tenor': ('Tenor', 71), 'bass': ('Bas', 70),
     'melody': ('Solist', 69),
+    'band': ('Piano', 0),
 }
 # Every voice is brought to the same measured loudness.
 LOUDNESS = -20.0
@@ -292,10 +293,11 @@ def main():
                     parts[key] = track
         if len(parts) < 2:
             stop('hittar inte stämmorna i midin: ' + ', '.join(t['name'] for t in tracks))
-        ends = {VOICES[k][0]: t['end'] for k, t in parts.items()}
+        # The band may stop long before the singers, so its length says nothing.
+        ends = {VOICES[k][0]: t['end'] for k, t in parts.items() if k != 'band'}
         if max(ends.values()) - min(ends.values()) > 4:
             stop(f'stämmorna är olika långa (i fjärdedelar): {ends}. Saknas en repris i någon stämma?')
-        length = seconds(max(ends.values()), tempos) + 2
+        length = seconds(max(t['end'] for t in parts.values()), tempos) + 2
 
         timing = out / f'{stem}.takt.json'
         (root / 'tempos.json').write_text(json.dumps(tempos))
