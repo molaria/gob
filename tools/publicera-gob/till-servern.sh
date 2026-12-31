@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Copies the songs built by publicera.py to the production server and starts
 # server.sh there. Run from the Mac; asks for the sudo password on the server.
+# Arguments: folder names under _import/publicera. Without any, all are sent.
 set -euo pipefail
 
 tool=$(cd "$(dirname "$0")" && pwd)
@@ -15,9 +16,16 @@ bundle=$(mktemp -d)
 remote=gob-noter-upload
 trap 'rm -rf "$bundle"' EXIT
 mkdir "$bundle/sanger"
-for dir in "$built"/*/; do
-  [[ -f $dir/manifest.json ]] && cp -R "${dir%/}" "$bundle/sanger/"
-done
+if (( $# )); then
+  for name in "$@"; do
+    [[ -f $built/$name/manifest.json ]] || { echo "Stoppat: $name är inte byggd."; exit 1; }
+    cp -R "$built/$name" "$bundle/sanger/"
+  done
+else
+  for dir in "$built"/*/; do
+    [[ -f $dir/manifest.json ]] && cp -R "${dir%/}" "$bundle/sanger/"
+  done
+fi
 cp "$tool/upload.php" "$tool/server.sh" "$bundle/"
 
 echo 'Sånger som skickas:'

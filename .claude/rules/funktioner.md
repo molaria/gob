@@ -33,6 +33,7 @@ Hur det är byggt framgår av koden. Här står det som är avsiktligt och inte 
 - Notlinjen i spelaren styrs av en tidsfil, `<namn>.takt.json`, som måste ha exakt samma namn som PDF:en den hör till. Saknas den visas noten utan linje.
 - Tidsfiler görs bara för LilyPond-noter. Automatisk tolkning av andra PDF:er är prövad och släppt.
 - `tools/publicera-gob/` bygger PDF, ljud och tidsfil ur LilyPond på Macen och lägger dem i lokala DDEV. Till produktionen krävs `DEPLOY.md` avsnitt e.
+- `python3 -I tools/publicera-gob/nya.py` (`--visa` för att bara lista) bygger och skickar till produktionen de märkta sånger vars LilyPond-källa ändrats sedan de lades upp. Vilka versioner sajten har står i Drupals state `gob_publicera.sources`.
 - `PrivateFileRevalidationSubscriber` låter webbläsaren återanvända noter och ljud, men frågan går alltid till Drupal så att åtkomsten prövas varje gång. Byt inte till en vanlig cachetid.
 
 ## Navigering för inloggade

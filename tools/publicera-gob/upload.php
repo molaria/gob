@@ -55,6 +55,13 @@ foreach ($manifest['files'] as $name) {
 $node->set('field_filer', array_merge($new, $keep));
 $node->save();
 
+// Remembered so that nya.py can tell which songs have changed since.
+if (isset($manifest['source'])) {
+  $sources = \Drupal::state()->get('gob_publicera.sources', []);
+  $sources[mb_strtolower($manifest['title'])] = $manifest['source'];
+  \Drupal::state()->set('gob_publicera.sources', $sources);
+}
+
 echo 'Sången ' . $node->label() . ' (nod ' . $node->id() . ') har fått: ' . implode(', ', $manifest['files']) . PHP_EOL;
 $removed = array_diff($old, $manifest['files']);
 if ($removed) {

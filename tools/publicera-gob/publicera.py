@@ -4,6 +4,7 @@
 Usage: publicera.py "Song title" [--bara-bygg]
 A song is marked with  gob = "Song title"  in the .ly file's \\header.
 """
+import hashlib
 import json
 import math
 import os
@@ -57,6 +58,17 @@ def find_song(title):
     if len(found) != 1:
         stop(f'{len(found)} filer har gob = "{title}". Exakt en ska ha det.')
     return found[0]
+
+
+def fingerprint(source):
+    """Identify the LilyPond input, to tell whether the site has this version.
+
+    Content is compared, not file times: a git checkout changes the times.
+    """
+    digest = hashlib.sha256()
+    for path in sorted(source.parent.glob('*.ly*')) + sorted((LILY / 'include').glob('*.ly*')):
+        digest.update(path.name.encode() + b'\0' + path.read_bytes() + b'\0')
+    return digest.hexdigest()
 
 
 def varlen(data, i):
@@ -223,6 +235,8 @@ def main():
         stop('ange sångens titel, till exempel: publicera.py "A Thousand Miles"')
     source, title = find_song(arguments[0])
     text = source.read_text(encoding='utf-8')
+    # Taken before the build, so an edit made meanwhile counts as newer.
+    built_from = fingerprint(source)
     if '\\tempo' not in text:
         stop('filen saknar \\tempo.')
     if not re.search(r'^fullScore\s*=', text, re.M):
@@ -338,7 +352,8 @@ def main():
         run('ffmpeg', '-loglevel', 'error', '-y', '-i', str(click), '-ac', '1', '-b:a', '128k', str(metronome))
         files.append(metronome.name)
 
-    (out / 'manifest.json').write_text(json.dumps({'title': title, 'files': files}, ensure_ascii=False))
+    (out / 'manifest.json').write_text(json.dumps({'title': title, 'files': files, 'source': built_from},
+                                             ensure_ascii=False))
     print(f'Byggt: {len(parts)} stämmor och metronom, {length:.0f} sekunder, tempo {tempos[0][1]:.0f}.')
     if '--bara-bygg' in sys.argv:
         print(f'Filerna ligger i {out}')
