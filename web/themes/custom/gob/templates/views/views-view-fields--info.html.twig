@@ -32,7 +32,8 @@
   <p class="info-tile__label">{{ titel }}</p>
   <h2 class="info-tile__statement">{{ statement }}</h2>
   {% if rest %}
-    <p class="info-tile__text">{{ rest }}</p>
+    {# A div: the processed body brings its own paragraphs #}
+    <div class="info-tile__text">{{ rest }}</div>
   {% endif %}
 
   <span class="info-tile__art" aria-hidden="true">

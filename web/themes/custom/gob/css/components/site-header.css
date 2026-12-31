@@ -203,6 +203,16 @@ header[role="banner"] {
   color: var(--color-ink);
 }
 
+/* Footer link starts on the same edge as the rest of the page */
+.menu--footer ul.menu {
+  margin: 0;
+  padding: 0;
+}
+
+.menu--footer ul.menu a {
+  padding-left: 0;
+}
+
 /* --- Visitors: plain white bar with the public pages --- */
 /* Outranks the translucent member header above */
 header[role="banner"].public-header {

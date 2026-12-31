@@ -171,6 +171,12 @@ kalendarium:
     - core/drupal
     - core/once
 
+public:
+  version: VERSION
+  css:
+    theme:
+      css/components/public.css: {}
+
 auth:
   version: VERSION
   css:

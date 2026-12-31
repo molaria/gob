@@ -11,6 +11,29 @@ use Drupal\taxonomy\TermInterface;
 use Drupal\views\Views;
 
 /**
+ * The public page a visitor is on, with the heading it shows, or NULL.
+ *
+ * Members see the same routes in the member layout, so they get NULL.
+ */
+function _gob_public_page(): ?array {
+  if (\Drupal::currentUser()->isAuthenticated()) {
+    return NULL;
+  }
+  $route = (string) \Drupal::routeMatch()->getRouteName();
+  $pages = [
+    'view.info.' => ['key' => 'info', 'title' => 'Så funkar det'],
+    'view.historik.' => ['key' => 'historik', 'title' => 'Körens dirigenter'],
+    'contact.site_page' => ['key' => 'contact', 'title' => 'Kontakt'],
+  ];
+  foreach ($pages as $prefix => $page) {
+    if (str_starts_with($route, $prefix)) {
+      return $page;
+    }
+  }
+  return NULL;
+}
+
+/**
  * Implements hook_preprocess_html().
  *
  * Marks the login/register/password-reset pages so auth.css can give
@@ -20,6 +43,12 @@ use Drupal\views\Views;
 function gob_preprocess_html(array &$variables): void {
   // Members navigate with the tab bar (see the page templates).
   $variables['#cache']['contexts'][] = 'user.roles:authenticated';
+  $variables['#cache']['contexts'][] = 'route';
+  if ($page = _gob_public_page()) {
+    $variables['attributes']['class'][] = 'public-page';
+    $variables['attributes']['class'][] = 'public-page--' . $page['key'];
+    $variables['#attached']['library'][] = 'gob/public';
+  }
   if (\Drupal::currentUser()->isAuthenticated()) {
     $variables['attributes']['class'][] = 'has-tabbar';
   }
@@ -294,6 +323,12 @@ function _gob_member_links(array &$variables): array {
  */
 function gob_preprocess_page_title(array &$variables): void {
   $variables['#cache']['contexts'][] = 'route';
+  $variables['#cache']['contexts'][] = 'user.roles:authenticated';
+  // Visitors arrive from anywhere, so the public pages name themselves.
+  if ($page = _gob_public_page()) {
+    $variables['title'] = $page['title'];
+    return;
+  }
   $route_match = \Drupal::routeMatch();
   $parameters = $route_match->getParameters();
   // Concert names start with the date to sort well; the page shows it as

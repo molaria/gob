@@ -131,9 +131,9 @@
 
 .info-tile__text {
   margin: var(--space-4) 0 0;
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   line-height: var(--leading-normal);
-  color: var(--color-ink-secondary);
+  color: var(--color-ink);
   /* Keep room for the artwork below */
   margin-bottom: var(--space-6);
 }

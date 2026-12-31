@@ -1,0 +1,165 @@
+/* ==========================================================================
+   Gott och Blandat — Public inner pages (visitors only)
+   Same language as the front page: white, a large page heading, hairlines
+   instead of boxes. Everything is scoped to .public-page, so the member
+   layout of the same pages is untouched.
+   ========================================================================== */
+
+body.public-page {
+  background: var(--color-surface-raised);
+}
+
+.public-page h1.page-title {
+  font-size: 2.75rem;
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-tight);
+  margin: var(--space-9) 0 var(--space-8);
+}
+
+.public-page .view {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+
+/* --- Så funkar det: one row per subject, heading left, text right --- */
+.public-page .view-id-info .view-content {
+  display: block;
+}
+
+.public-page .info-tile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-rows: auto 1fr;
+  column-gap: var(--space-10);
+  min-height: 0;
+  padding: var(--space-8) 0;
+  background: none;
+  border: 0;
+  border-top: var(--border-hairline);
+  border-radius: 0;
+  box-shadow: none;
+  transition: none;
+  overflow: visible;
+}
+
+.public-page .info-tile:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* The label repeats the heading */
+.public-page .info-tile__label {
+  display: none;
+}
+
+.public-page .info-tile__statement {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: 1.5rem;
+}
+
+.public-page .info-tile__art {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  justify-self: start;
+  width: 32px;
+  height: 32px;
+  margin: var(--space-5) 0 0;
+}
+
+.public-page .info-tile__text {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--color-ink);
+}
+
+.public-page .info-tile__text p {
+  margin: 0 0 var(--space-4);
+}
+
+.public-page .info-tile__text > :last-child {
+  margin-bottom: 0;
+}
+
+.public-page .info-tile__text a {
+  text-decoration: underline;
+}
+
+/* --- Dirigenter: the timeline without boxes --- */
+.public-page .view-id-historik .view-content {
+  margin-top: 0;
+}
+
+.public-page .tl-item__card,
+.public-page .tl-item--current .tl-item__card {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+/* Without card padding the rows need their own air */
+/* Each entry sits alone in its views row, so count rows, not entries */
+.public-page .views-row .tl-item {
+  padding-bottom: var(--space-8);
+}
+
+.public-page .views-row:last-child .tl-item {
+  padding-bottom: 0;
+}
+
+.public-page .tl-item__dot {
+  border-color: var(--color-surface-raised);
+}
+
+.public-page .tl-item__text {
+  font-size: var(--text-md);
+}
+
+/* --- Kontakt: a form no wider than a comfortable line --- */
+.public-page--contact main form {
+  max-width: 34rem;
+}
+
+.public-page footer[role="contentinfo"] {
+  margin-top: var(--space-9);
+}
+
+@media (max-width: 720px) {
+  .public-page h1.page-title {
+    font-size: 2.125rem;
+    margin: var(--space-7) 0 var(--space-6);
+  }
+
+  .public-page .info-tile {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    column-gap: var(--space-5);
+    padding: var(--space-7) 0;
+  }
+
+  .public-page .info-tile__art {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    width: 28px;
+    height: 28px;
+  }
+
+  .public-page .info-tile__text {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: var(--space-5);
+  }
+
+  .public-page .tl-item__card {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
