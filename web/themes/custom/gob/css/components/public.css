@@ -23,71 +23,101 @@ body.public-page {
   padding: 0;
 }
 
-/* --- Så funkar det: one row per subject, heading left, text right --- */
+/* --- Så funkar det: one fold per subject --- */
 .public-page .view-id-info .view-content {
+  display: block;
+  max-width: 46rem;
+}
+
+/* The member grid makes each row a flex box, which would shrink the fold */
+.public-page .view-id-info .views-row {
   display: block;
 }
 
-.public-page .info-tile {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  grid-template-rows: auto 1fr;
-  column-gap: var(--space-10);
-  min-height: 0;
-  padding: var(--space-8) 0;
-  background: none;
+/* Replaces the boxed look details.css gives form groups */
+.public-page .info-fold {
+  margin: 0;
+  padding: 0;
   border: 0;
   border-top: var(--border-hairline);
   border-radius: 0;
-  box-shadow: none;
-  transition: none;
-  overflow: visible;
 }
 
-.public-page .info-tile:hover {
-  transform: none;
-  box-shadow: none;
+.public-page .views-row:last-child .info-fold {
+  border-bottom: var(--border-hairline);
 }
 
-/* The label repeats the heading */
-.public-page .info-tile__label {
+/* The whole row is the button */
+.info-fold__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-height: 72px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.info-fold__summary::-webkit-details-marker {
   display: none;
 }
 
-.public-page .info-tile__statement {
-  grid-column: 1;
-  grid-row: 1;
-  font-size: 1.5rem;
+/* Plus when closed, minus when open */
+.info-fold__summary::after {
+  content: "+";
+  margin-left: auto;
+  font-size: 1.75rem;
+  font-weight: var(--weight-regular);
+  line-height: 1;
+  color: var(--color-accent);
 }
 
-.public-page .info-tile__art {
-  grid-column: 1;
-  grid-row: 2;
-  align-self: start;
-  justify-self: start;
-  width: 32px;
-  height: 32px;
-  margin: var(--space-5) 0 0;
+.info-fold[open] > .info-fold__summary::after {
+  content: "\2212";
 }
 
-.public-page .info-tile__text {
-  grid-column: 2;
-  grid-row: 1 / span 2;
+.info-fold__summary:hover .info-fold__title {
+  color: var(--color-accent-strong);
+}
+
+.info-fold__summary:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.info-fold__icon {
+  display: flex;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  color: var(--color-accent);
+}
+
+.info-fold__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.info-fold__title {
   margin: 0;
+  font-size: 1.25rem;
+}
+
+/* Text starts under the title, not under the icon */
+.info-fold__body {
+  padding: 0 0 var(--space-7) calc(26px + var(--space-5));
   font-size: 1.0625rem;
   line-height: 1.6;
-  color: var(--color-ink);
 }
 
-.public-page .info-tile__text p {
+.info-fold__body p {
   margin: 0 0 var(--space-4);
 }
 
-.public-page .info-tile__text > :last-child {
+.info-fold__body > :last-child {
   margin-bottom: 0;
 }
 
-.public-page .info-tile__text a {
+.info-fold__body a {
   text-decoration: underline;
 }
 
@@ -135,27 +165,6 @@ body.public-page {
   .public-page h1.page-title {
     font-size: 2.125rem;
     margin: var(--space-7) 0 var(--space-6);
-  }
-
-  .public-page .info-tile {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto;
-    column-gap: var(--space-5);
-    padding: var(--space-7) 0;
-  }
-
-  .public-page .info-tile__art {
-    grid-column: 2;
-    grid-row: 1;
-    margin: 0;
-    width: 28px;
-    height: 28px;
-  }
-
-  .public-page .info-tile__text {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    margin-top: var(--space-5);
   }
 
   .public-page .tl-item__card {

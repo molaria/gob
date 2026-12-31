@@ -18,6 +18,21 @@
 {% set statement = node.field_statement.0.value %}
 {% set rest = node.body.0.value ? node.body.processed : '' %}
 
+{% if not logged_in %}
+{# Visitors: native details, so it opens without JavaScript and works
+   from the keyboard. Members keep the cards with everything in view. #}
+<details class="info-fold">
+  <summary class="info-fold__summary">
+    <span class="info-fold__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        {{ icon }}
+      </svg>
+    </span>
+    <h2 class="info-fold__title">{{ statement|default(titel) }}</h2>
+  </summary>
+  <div class="info-fold__body">{{ rest }}</div>
+</details>
+{% else %}
 <article class="info-tile"{% if can_reorder %} data-nid="{{ node.id }}"{% endif %}>
   {% if can_reorder %}
     <span class="info-tile__drag" title="Dra för att ändra ordning" aria-hidden="true">
@@ -42,3 +57,4 @@
     </svg>
   </span>
 </article>
+{% endif %}
