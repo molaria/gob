@@ -4,12 +4,14 @@
  * Puts the built files on the song. Run through drush php:script.
  *
  * Replaces the song's PDF and audio; other files are left alone.
+ * With a second argument "prov" it only reports what would change.
  */
 
 use Drupal\Core\File\FileExists;
 use Drupal\node\Entity\Node;
 
 $dir = $extra[0];
+$dry_run = ($extra[1] ?? '') === 'prov';
 $manifest = json_decode(file_get_contents("$dir/manifest.json"), TRUE);
 
 $matches = [];
@@ -34,6 +36,14 @@ foreach ($node->get('field_filer') as $item) {
   else {
     $keep[] = $item->getValue();
   }
+}
+
+if ($dry_run) {
+  echo 'Sången ' . $node->label() . ' (nod ' . $node->id() . ')' . PHP_EOL;
+  echo '  ersätts:  ' . (implode(', ', array_intersect($old, $manifest['files'])) ?: '-') . PHP_EOL;
+  echo '  nytt:     ' . (implode(', ', array_diff($manifest['files'], $old)) ?: '-') . PHP_EOL;
+  echo '  TAS BORT: ' . (implode(', ', array_diff($old, $manifest['files'])) ?: '-') . PHP_EOL;
+  return;
 }
 
 $new = [];
