@@ -1,155 +1,153 @@
 /* ==========================================================================
-   Gott och Blandat — Info page
-   "Så funkar det" as Apple-style benefit cards: white boxes with big
-   radius and soft depth, a coloured category label, one bold statement,
-   quiet supporting copy and a large line drawing anchored bottom right.
-   Card colours cycle through the logotype palette.
+   Gott och Blandat — Info page ("Så funkar det")
+   One fold per subject, the whole row a button. Same for visitors and
+   members; admins also get a drag handle and an edit link beside the row.
    ========================================================================== */
 
+/* --- Så funkar det: one fold per subject --- */
 .view-id-info {
-  /* The card grid replaces the standard panel look */
   background: transparent;
   border: 0;
   padding: 0;
 }
 
 .view-id-info .view-content {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-  gap: var(--space-6);
+  display: block;
+  max-width: 46rem;
 }
 
+/* The member grid makes each row a flex box, which would shrink the fold */
 .view-id-info .views-row {
+  display: block;
+}
+
+/* Replaces the boxed look details.css gives form groups */
+.view-id-info .info-fold {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: var(--border-hairline);
+  border-radius: 0;
+}
+
+.view-id-info .views-row:last-child .info-fold {
+  border-bottom: var(--border-hairline);
+}
+
+/* The whole row is the button */
+.info-fold__summary {
   display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-height: 72px;
+  cursor: pointer;
+  list-style: none;
 }
 
-.info-tile {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  min-height: 300px;
-  padding: var(--space-8);
-  border-radius: 24px;
-  background: var(--color-surface-raised);
-  border: var(--border-hairline);
-  box-shadow: 0 12px 32px -18px rgba(34, 41, 59, 0.25);
-  transition: transform var(--duration-base) var(--ease-out),
-              box-shadow var(--duration-base) var(--ease-out);
-  overflow: hidden;
+.info-fold__summary::-webkit-details-marker {
+  display: none;
 }
 
-.info-tile:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 24px 48px -20px rgba(34, 41, 59, 0.35);
-}
-
-/* Only rendered for users with edit access to the node - invisible to
-   everyone else, so it never clutters the card for a general visitor. */
-.info-tile__edit {
-  position: absolute;
-  top: var(--space-4);
-  right: var(--space-4);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-  color: var(--color-ink-tertiary);
-}
-
-.info-tile__edit a {
-  color: inherit;
-  text-decoration: underline;
-}
-
-.info-tile__edit a:hover {
+/* Plus when closed, minus when open */
+.info-fold__summary::after {
+  content: "+";
+  margin-left: auto;
+  font-size: 1.75rem;
+  font-weight: var(--weight-regular);
+  line-height: 1;
   color: var(--color-accent);
 }
 
-/* Drag handle - admin only (see info-tile__edit above). Own corner so
-   it never overlaps the redigera-link. */
-.info-tile__drag {
-  position: absolute;
-  top: var(--space-4);
-  left: var(--space-4);
-  width: 28px;
-  height: 28px;
+.info-fold[open] > .info-fold__summary::after {
+  content: "\2212";
+}
+
+.info-fold__summary:hover .info-fold__title {
+  color: var(--color-accent-strong);
+}
+
+.info-fold__summary:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.info-fold__icon {
+  display: flex;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  color: var(--color-accent);
+}
+
+.info-fold__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.info-fold__title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+/* Text starts under the title, not under the icon */
+.info-fold__body {
+  padding: 0 0 var(--space-7) calc(26px + var(--space-5));
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.info-fold__body p {
+  margin: 0 0 var(--space-4);
+}
+
+.info-fold__body > :last-child {
+  margin-bottom: 0;
+}
+
+.info-fold__body a {
+  text-decoration: underline;
+}
+
+.info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.info-row .info-fold {
+  flex: 1;
+  min-width: 0;
+}
+
+.info-row__drag,
+.info-row__edit {
   display: flex;
   align-items: center;
-  justify-content: center;
+  min-height: 72px;
   color: var(--color-ink-tertiary);
-  border-radius: var(--radius-sm);
+}
+
+.info-row__drag {
   cursor: grab;
   touch-action: none;
 }
 
-.info-tile__drag:hover {
-  background: var(--color-canvas);
-  color: var(--color-ink);
-}
-
-.info-tile__drag svg {
+.info-row__drag svg {
   width: 18px;
   height: 18px;
 }
 
-.is-dragging .info-tile {
-  opacity: 0.5;
-  cursor: grabbing;
-}
-
-/* Category label and artwork share the card's colour; the cards cycle
-   through the logotype palette (readable ink variants) */
-.info-tile__label,
-.info-tile__art {
-  color: var(--color-accent-strong);
-}
-
-.view-id-info .views-row:nth-child(6n + 2) .info-tile__label,
-.view-id-info .views-row:nth-child(6n + 2) .info-tile__art { color: var(--dot-red); }
-.view-id-info .views-row:nth-child(6n + 3) .info-tile__label,
-.view-id-info .views-row:nth-child(6n + 3) .info-tile__art { color: var(--color-caution-ink); }
-.view-id-info .views-row:nth-child(6n + 4) .info-tile__label,
-.view-id-info .views-row:nth-child(6n + 4) .info-tile__art { color: var(--dot-navy); }
-.view-id-info .views-row:nth-child(6n + 5) .info-tile__label,
-.view-id-info .views-row:nth-child(6n + 5) .info-tile__art { color: var(--dot-plum); }
-.view-id-info .views-row:nth-child(6n + 6) .info-tile__label,
-.view-id-info .views-row:nth-child(6n + 6) .info-tile__art { color: var(--color-positive-ink); }
-
-.info-tile__label {
+.info-row__edit {
   font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  margin: 0 0 var(--space-3);
 }
 
-.info-tile__statement {
-  font-size: var(--text-xl);
-  line-height: var(--leading-tight);
-  margin: 0;
-  max-width: 17em;
+.info-row__edit a {
+  color: inherit;
+  text-decoration: underline;
 }
 
-.info-tile__text {
-  margin: var(--space-4) 0 0;
-  font-size: var(--text-md);
-  line-height: var(--leading-normal);
-  color: var(--color-ink);
-  /* Keep room for the artwork below */
-  margin-bottom: var(--space-6);
-}
-
-/* Large line drawing, quietly parked bottom right */
-.info-tile__art {
-  margin-top: auto;
-  align-self: flex-end;
-  width: 84px;
-  height: 84px;
-  opacity: 0.85;
-}
-
-.info-tile__art svg {
-  width: 100%;
-  height: 100%;
+.is-dragging {
+  opacity: 0.5;
 }
 
 /* A file attached to a card, shown as a button that is easy to hit */

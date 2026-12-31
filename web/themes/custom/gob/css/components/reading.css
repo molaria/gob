@@ -1,0 +1,40 @@
+/* ==========================================================================
+   Gott och Blandat — Reading pages (info, conductors, contact)
+   Same language as the front page: white, a large page heading, hairlines
+   instead of boxes. Scoped to .reading-page, set on those routes for
+   visitors and members alike.
+   ========================================================================== */
+
+body.reading-page {
+  background: var(--color-surface-raised);
+}
+
+.reading-page h1.page-title {
+  font-size: 2.75rem;
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-tight);
+  margin: var(--space-9) 0 var(--space-8);
+}
+
+.reading-page .view {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+
+/* --- Kontakt: a form no wider than a comfortable line --- */
+.reading-page--contact main form {
+  max-width: 34rem;
+}
+
+.reading-page footer[role="contentinfo"] {
+  margin-top: var(--space-9);
+}
+
+@media (max-width: 720px) {
+  .reading-page h1.page-title {
+    font-size: 2.125rem;
+    margin: var(--space-7) 0 var(--space-6);
+  }
+}

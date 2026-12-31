@@ -171,11 +171,11 @@ kalendarium:
     - core/drupal
     - core/once
 
-public:
+reading:
   version: VERSION
   css:
     theme:
-      css/components/public.css: {}
+      css/components/reading.css: {}
 
 auth:
   version: VERSION

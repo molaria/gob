@@ -11,14 +11,11 @@ use Drupal\taxonomy\TermInterface;
 use Drupal\views\Views;
 
 /**
- * The public page a visitor is on, with the heading it shows, or NULL.
+ * The reading page being shown, with its heading, or NULL.
  *
- * Members see the same routes in the member layout, so they get NULL.
+ * These look the same for visitors and members.
  */
-function _gob_public_page(): ?array {
-  if (\Drupal::currentUser()->isAuthenticated()) {
-    return NULL;
-  }
+function _gob_reading_page(): ?array {
   $route = (string) \Drupal::routeMatch()->getRouteName();
   $pages = [
     'view.info.' => ['key' => 'info', 'title' => 'Så funkar det'],
@@ -44,10 +41,10 @@ function gob_preprocess_html(array &$variables): void {
   // Members navigate with the tab bar (see the page templates).
   $variables['#cache']['contexts'][] = 'user.roles:authenticated';
   $variables['#cache']['contexts'][] = 'route';
-  if ($page = _gob_public_page()) {
-    $variables['attributes']['class'][] = 'public-page';
-    $variables['attributes']['class'][] = 'public-page--' . $page['key'];
-    $variables['#attached']['library'][] = 'gob/public';
+  if ($page = _gob_reading_page()) {
+    $variables['attributes']['class'][] = 'reading-page';
+    $variables['attributes']['class'][] = 'reading-page--' . $page['key'];
+    $variables['#attached']['library'][] = 'gob/reading';
   }
   if (\Drupal::currentUser()->isAuthenticated()) {
     $variables['attributes']['class'][] = 'has-tabbar';
@@ -104,7 +101,7 @@ function gob_preprocess_views_view(array &$variables): void {
   if ($variables['view']->id() === 'musik') {
     $variables['#attached']['library'][] = 'gob/musik';
   }
-  // Tinted tile grid for the info page.
+  // Folds for the info page.
   if ($variables['view']->id() === 'info') {
     $variables['#attached']['library'][] = 'gob/info';
   }
@@ -137,7 +134,7 @@ function gob_preprocess_views_view(array &$variables): void {
  * Implements hook_preprocess_views_view_fields().
  */
 function gob_preprocess_views_view_fields(array &$variables): void {
-  // Lets the info-tile template add the drag handle + data attributes
+  // Lets the info template add the drag handle + data attributes
   // only for someone who can actually save a new order.
   if ($variables['view']->id() === 'info') {
     $variables['can_reorder'] = \Drupal::currentUser()->hasPermission('administer nodes');
@@ -324,8 +321,8 @@ function _gob_member_links(array &$variables): array {
 function gob_preprocess_page_title(array &$variables): void {
   $variables['#cache']['contexts'][] = 'route';
   $variables['#cache']['contexts'][] = 'user.roles:authenticated';
-  // Visitors arrive from anywhere, so the public pages name themselves.
-  if ($page = _gob_public_page()) {
+  // These pages are read rather than worked in, so they name themselves.
+  if ($page = _gob_reading_page()) {
     $variables['title'] = $page['title'];
     return;
   }

@@ -1,6 +1,6 @@
 /**
  * @file
- * Drag-and-drop reordering of the /info cards, admin only. Pointer
+ * Drag-and-drop reordering of the /info rows, admin only. Pointer
  * events (not the HTML5 drag-and-drop API) so it works the same with
  * mouse, touch and pen. Only attached at all when the current user has
  * "administer nodes" - see gob_preprocess_views_view() in gob.theme,
@@ -13,9 +13,9 @@
   Drupal.behaviors.gobInfoDrag = {
     attach(context) {
       once('gob-info-drag', '.view-id-info .view-content', context).forEach((grid) => {
-        let dragging = null; // the row being moved, card included
+        let dragging = null; // the row being moved, fold included
 
-        once('gob-info-drag-handle', '.info-tile__drag', grid).forEach((handle) => {
+        once('gob-info-drag-handle', '.info-row__drag', grid).forEach((handle) => {
           handle.addEventListener('pointerdown', (event) => {
             event.preventDefault();
             dragging = handle.closest('.views-row');
@@ -40,7 +40,7 @@
           if (!over) {
             return;
           }
-          // Past the card when moving forwards, before it when moving back.
+          // Past the row when moving forwards, before it when moving back.
           const forwards = dragging.compareDocumentPosition(over) & Node.DOCUMENT_POSITION_FOLLOWING;
           grid.insertBefore(dragging, forwards ? over.nextSibling : over);
         }
@@ -58,7 +58,7 @@
   };
 
   function saveOrder(grid) {
-    const order = Array.from(grid.querySelectorAll('.info-tile')).map((tile) => tile.dataset.nid);
+    const order = Array.from(grid.querySelectorAll('.info-fold')).map((fold) => fold.dataset.nid);
     const url = drupalSettings.gobInfoDrag && drupalSettings.gobInfoDrag.saveUrl;
     if (!url) {
       return;
