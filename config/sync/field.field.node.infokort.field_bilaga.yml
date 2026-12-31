@@ -1,0 +1,27 @@
+uuid: e76a0871-4176-46c0-b5d6-8f8be876e088
+langcode: sv
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_bilaga
+    - node.type.infokort
+  module:
+    - file
+id: node.infokort.field_bilaga
+field_name: field_bilaga
+entity_type: node
+bundle: infokort
+label: 'Fil att ladda ner'
+description: 'PDF. Skriv i fältet Beskrivning vad länken ska heta, till exempel Hämta manualen.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:file'
+  handler_settings: {  }
+  file_directory: info
+  file_extensions: pdf
+  max_filesize: ''
+  description_field: true
+field_type: file

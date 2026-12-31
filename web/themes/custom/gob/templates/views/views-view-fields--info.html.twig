@@ -17,6 +17,13 @@
 {% set titel = node.label %}
 {% set statement = node.field_statement.0.value %}
 {% set rest = node.body.0.value ? node.body.processed : '' %}
+{# .0.entity: a bare .entity on an empty field returns the node itself #}
+{% set file = node.field_bilaga.0.entity %}
+{% set download %}
+  {% if file %}
+    <p class="info-file"><a href="{{ file_url(file.uri.value) }}">{{ node.field_bilaga.0.description|default('Hämta filen') }}</a></p>
+  {% endif %}
+{% endset %}
 
 {% if not logged_in %}
 {# Visitors: native details, so it opens without JavaScript and works
@@ -30,7 +37,7 @@
     </span>
     <h2 class="info-fold__title">{{ statement|default(titel) }}</h2>
   </summary>
-  <div class="info-fold__body">{{ rest }}</div>
+  <div class="info-fold__body">{{ rest }}{{ download }}</div>
 </details>
 {% else %}
 <article class="info-tile"{% if can_reorder %} data-nid="{{ node.id }}"{% endif %}>
@@ -50,6 +57,7 @@
     {# A div: the processed body brings its own paragraphs #}
     <div class="info-tile__text">{{ rest }}</div>
   {% endif %}
+  {{ download }}
 
   <span class="info-tile__art" aria-hidden="true">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

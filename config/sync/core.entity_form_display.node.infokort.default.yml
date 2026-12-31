@@ -4,11 +4,13 @@ status: true
 dependencies:
   config:
     - field.field.node.infokort.body
+    - field.field.node.infokort.field_bilaga
     - field.field.node.infokort.field_icon
     - field.field.node.infokort.field_statement
     - field.field.node.infokort.field_weight
     - node.type.infokort
   module:
+    - file
     - path
     - text_with_summary
 id: node.infokort.default
@@ -31,6 +33,13 @@ content:
     weight: 10
     region: content
     settings: {  }
+    third_party_settings: {  }
+  field_bilaga:
+    type: file_generic
+    weight: 122
+    region: content
+    settings:
+      progress_indicator: throbber
     third_party_settings: {  }
   field_icon:
     type: options_select

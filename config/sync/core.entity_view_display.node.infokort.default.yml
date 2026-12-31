@@ -1,0 +1,30 @@
+uuid: 67ea4d46-70fd-45e6-8e01-70755eaf45a6
+langcode: sv
+status: true
+dependencies:
+  config:
+    - field.field.node.infokort.body
+    - field.field.node.infokort.field_bilaga
+    - field.field.node.infokort.field_icon
+    - field.field.node.infokort.field_statement
+    - field.field.node.infokort.field_weight
+    - node.type.infokort
+  module:
+    - user
+id: node.infokort.default
+targetEntityType: node
+bundle: infokort
+mode: default
+content:
+  links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 100
+    region: content
+hidden:
+  body: true
+  field_bilaga: true
+  field_icon: true
+  field_statement: true
+  field_weight: true
+  langcode: true
