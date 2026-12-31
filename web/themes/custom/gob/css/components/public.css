@@ -121,37 +121,6 @@ body.public-page {
   text-decoration: underline;
 }
 
-/* --- Dirigenter: the timeline without boxes --- */
-.public-page .view-id-historik .view-content {
-  margin-top: 0;
-}
-
-.public-page .tl-item__card,
-.public-page .tl-item--current .tl-item__card {
-  background: none;
-  border: 0;
-  box-shadow: none;
-  padding: 0;
-}
-
-/* Without card padding the rows need their own air */
-/* Each entry sits alone in its views row, so count rows, not entries */
-.public-page .views-row .tl-item {
-  padding-bottom: var(--space-8);
-}
-
-.public-page .views-row:last-child .tl-item {
-  padding-bottom: 0;
-}
-
-.public-page .tl-item__dot {
-  border-color: var(--color-surface-raised);
-}
-
-.public-page .tl-item__text {
-  font-size: var(--text-md);
-}
-
 /* --- Kontakt: a form no wider than a comfortable line --- */
 .public-page--contact main form {
   max-width: 34rem;
@@ -165,10 +134,5 @@ body.public-page {
   .public-page h1.page-title {
     font-size: 2.125rem;
     margin: var(--space-7) 0 var(--space-6);
-  }
-
-  .public-page .tl-item__card {
-    flex-direction: row;
-    align-items: flex-start;
   }
 }
