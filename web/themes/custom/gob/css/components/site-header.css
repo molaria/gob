@@ -203,6 +203,36 @@ header[role="banner"] {
   color: var(--color-ink);
 }
 
+/* --- Visitors: plain white bar with the public pages --- */
+/* Outranks the translucent member header above */
+header[role="banner"].public-header {
+  background: var(--color-surface-raised);
+  border-bottom: 0;
+}
+
+.public-header .site-nav {
+  padding-top: var(--space-5);
+  padding-bottom: var(--space-5);
+}
+
+.public-nav {
+  display: flex;
+  gap: var(--space-8);
+  margin-left: auto;
+}
+
+.public-nav a {
+  font-size: var(--text-md);
+  color: var(--color-ink);
+  padding: var(--space-3) 0;
+}
+
+@media (max-width: 720px) {
+  .public-nav__extra {
+    display: none;
+  }
+}
+
 /* --- Hamburger: hidden on desktop --- */
 .nav-toggle {
   display: none;

@@ -8,6 +8,10 @@ dependencies:
     - field.field.node.startsida.field_ledare_bild
     - field.field.node.startsida.field_ledare_text
     - field.field.node.startsida.field_motto
+    - field.field.node.startsida.field_start_avgift
+    - field.field.node.startsida.field_start_bild
+    - field.field.node.startsida.field_start_ovning
+    - field.field.node.startsida.field_start_plats
     - node.type.startsida
   module:
     - user
@@ -28,4 +32,8 @@ hidden:
   field_ledare_bild: true
   field_ledare_text: true
   field_motto: true
+  field_start_avgift: true
+  field_start_bild: true
+  field_start_ovning: true
+  field_start_plats: true
   langcode: true

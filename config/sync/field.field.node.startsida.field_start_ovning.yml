@@ -1,0 +1,19 @@
+uuid: 1179d19b-81b0-4c7f-8502-a79fadb9901f
+langcode: sv
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_start_ovning
+    - node.type.startsida
+id: node.startsida.field_start_ovning
+field_name: field_start_ovning
+entity_type: node
+bundle: startsida
+label: 'Vi övar'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

@@ -51,6 +51,7 @@ Hur det är byggt framgår av koden. Här står det som är avsiktligt och inte 
 - Vyn `konserter` på startsidan har node access-omskrivningen avstängd med flit: bocken `field_publik` avgör vad som blir publikt. `gob_vapn_default` öppnar samtidigt noden för anonyma, annars nekas bilden.
 - `/info` är medvetet öppen för alla. Kortens ordning ligger i `field_weight` och dras direkt på sidan (`gob_infokort`). `draggableviews` provades och förkastades.
 - `/historik` är publik.
+- Besökarnas sidhuvud (`public-header.html.twig`) har fasta länkar med flit: menylänkar är innehåll och följer inte med till produktion. Faktaraden och körfotot på startsidan redigeras på startsidans nod.
 
 ## Inloggning
 

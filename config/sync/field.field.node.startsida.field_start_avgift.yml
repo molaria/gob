@@ -1,0 +1,19 @@
+uuid: f1549d85-5a0f-401a-a2d8-1d880715043f
+langcode: sv
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_start_avgift
+    - node.type.startsida
+id: node.startsida.field_start_avgift
+field_name: field_start_avgift
+entity_type: node
+bundle: startsida
+label: Avgift
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

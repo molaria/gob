@@ -1,0 +1,19 @@
+{#
+/**
+ * @file
+ * Header for visitors: wordmark and the public pages in plain sight.
+ * The links are fixed here because menu links are content and would not
+ * follow the code to production. Small screens keep only the login; the
+ * other two pages are reached from the front page and the footer.
+ */
+#}
+<header role="banner" class="public-header">
+  <div class="site-nav">
+    {{ page.header.gob_branding }}
+    <nav class="public-nav" aria-label="Huvudmeny">
+      <a class="public-nav__extra" href="{{ path('<front>') }}info">Så funkar det</a>
+      <a class="public-nav__extra" href="{{ path('<front>') }}contact">Kontakt</a>
+      <a href="{{ path('user.login') }}">Logga in</a>
+    </nav>
+  </div>
+</header>

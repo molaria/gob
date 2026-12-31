@@ -8,6 +8,10 @@ dependencies:
     - field.field.node.startsida.field_ledare_bild
     - field.field.node.startsida.field_ledare_text
     - field.field.node.startsida.field_motto
+    - field.field.node.startsida.field_start_avgift
+    - field.field.node.startsida.field_start_bild
+    - field.field.node.startsida.field_start_ovning
+    - field.field.node.startsida.field_start_plats
     - image.style.thumbnail
     - node.type.startsida
   module:
@@ -70,6 +74,30 @@ content:
     settings:
       size: 60
       placeholder: ''
+    third_party_settings: {  }
+  field_start_avgift:
+    type: string_textfield
+    weight: 2
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_start_bild:
+    type: image_image
+    weight: 0
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_start_ovning:
+    type: string_textfield
+    weight: 2
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_start_plats:
+    type: string_textfield
+    weight: 2
+    region: content
+    settings: {  }
     third_party_settings: {  }
   langcode:
     type: language_select

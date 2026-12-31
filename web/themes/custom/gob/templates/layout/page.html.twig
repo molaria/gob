@@ -45,15 +45,7 @@
 {# Members navigate with the tab bar, so inner pages carry no header.
    The front page keeps it: that is the public face of the choir. #}
 {% if not logged_in %}
-<header role="banner">
-  <div class="site-nav">
-    {{ page.header }}
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-label="Meny">
-      <span class="nav-toggle__bar"></span>
-      <span class="nav-toggle__bar"></span>
-    </button>
-  </div>
-</header>
+  {% include '@gob/layout/public-header.html.twig' %}
 {% endif %}
 
 

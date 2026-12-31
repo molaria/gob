@@ -1,0 +1,21 @@
+uuid: caa80bc0-1c0a-4d97-9502-590517f3adab
+langcode: sv
+status: true
+dependencies:
+  module:
+    - node
+id: node.field_start_ovning
+field_name: field_start_ovning
+entity_type: node
+type: string
+settings:
+  max_length: 255
+  case_sensitive: false
+  is_ascii: false
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

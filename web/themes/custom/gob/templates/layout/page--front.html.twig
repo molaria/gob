@@ -2,7 +2,7 @@
 /**
  * @file
  * Front page (startsida content type). Everything visible here is edited
- * on the node: motto, ingress, and the körledare photo + text. Concerts
+ * on the node: choir photo, motto, ingress, facts, and the körledare. Concerts
  * come from the konserter view (past events drop off by themselves).
  *
  * The node's own fields are hidden from the default view so nothing is
@@ -10,6 +10,7 @@
  * gob_preprocess_page().
  */
 #}
+{% if logged_in %}
 <header role="banner">
   <div class="site-nav">
     {{ page.header }}
@@ -19,88 +20,111 @@
     </button>
   </div>
 </header>
+{% else %}
+  {% include '@gob/layout/public-header.html.twig' %}
+{% endif %}
 
 
 <div class="layout-container">
 
-  {{ page.highlighted }}
+  <div class="front-wrap">
+    {{ page.highlighted }}
 
-  <section class="hero hero--text">
-    <div class="hero__text">
-      <p class="hero__eyebrow">Kören Gott och Blandat · Equmeniakyrkan Betel Örebro</p>
+    {% if node.field_start_bild.0.entity %}
+      <figure class="hero__photo">
+        {{ {
+          '#theme': 'image_style',
+          '#style_name': 'gob_startbild',
+          '#uri': node.field_start_bild.0.entity.uri.value,
+          '#width': node.field_start_bild.0.width,
+          '#height': node.field_start_bild.0.height,
+          '#alt': node.field_start_bild.0.alt,
+          '#attributes': {'fetchpriority': 'high'}
+        } }}
+      </figure>
+    {% endif %}
+
+    <section class="hero">
       <h1 class="hero__slogan">{{ node.field_motto.value }}</h1>
-      {% if node.field_ingress.value %}
-        <div class="hero__lede">{{ node.field_ingress.processed }}</div>
-      {% endif %}
-      <div class="hero__cta">
-        <a class="button button--primary" href="https://www.bilda.nu/arr/1154066/damkoren-gott-och-blandat-intresseanmalan-557324">Sjung med oss</a>
-        <a class="button" href="/info">Så funkar det</a>
-        {% if konserter %}
-          <a class="button" href="#konserter">Kom och lyssna</a>
-        {% elseif not logged_in %}
-          <a class="button" href="/user/login">Logga in som medlem</a>
+      <div>
+        {% if node.field_ingress.value %}
+          <div class="hero__lede">{{ node.field_ingress.processed }}</div>
         {% endif %}
+        <div class="hero__cta">
+          <a class="button button--primary" href="https://www.bilda.nu/arr/1154066/damkoren-gott-och-blandat-intresseanmalan-557324">Sjung med oss</a>
+          <a class="button" href="/info">Så funkar det</a>
+        </div>
       </div>
-      <div class="hero__dots" aria-hidden="true">
-        <i style="background:var(--dot-purple)"></i>
-        <i style="background:var(--dot-red)"></i>
-        <i style="background:var(--dot-gold)"></i>
-        <i style="background:var(--dot-navy)"></i>
-        <i style="background:var(--dot-gold)"></i>
-        <i style="background:var(--dot-plum)"></i>
-      </div>
+    </section>
+  </div>
+
+  {% if node.field_start_ovning.value or node.field_start_plats.value or node.field_start_avgift.value %}
+    <div class="facts">
+      <dl class="front-wrap facts__list">
+        {% for name in ['field_start_ovning', 'field_start_plats', 'field_start_avgift'] %}
+          {% if attribute(node, name).value %}
+            <div>
+              <dt>{{ attribute(node, name).fieldDefinition.label }}</dt>
+              <dd>{{ attribute(node, name).value }}</dd>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </dl>
     </div>
-  </section>
+  {% endif %}
 
   {% if konserter %}
-    <section class="concerts" id="konserter">
-      <p class="hero__eyebrow">Kom och lyssna</p>
-      <h2 class="concerts__title">Här hör du oss nästa gång</h2>
+    <section class="concerts front-wrap front-section" id="konserter">
+      <h2 class="front-title">Här hör du oss nästa gång</h2>
       <div class="concerts__list">
         {{ konserter }}
       </div>
     </section>
   {% endif %}
 
-  {% if node.field_allmant.value %}
-    <section class="about">
-      {{ node.field_allmant.processed }}
+  {% if node.field_ledare_text.value or node.field_ledare_bild.0.entity %}
+    <section class="leader front-wrap front-section front-columns">
+      <div>
+        {% if node.field_ledare_bild.0.entity %}
+          <figure class="leader__photo">
+            {{ {
+              '#theme': 'image_style',
+              '#style_name': 'gob_portratt',
+              '#uri': node.field_ledare_bild.0.entity.uri.value,
+              '#width': node.field_ledare_bild.0.width,
+              '#height': node.field_ledare_bild.0.height,
+              '#alt': node.field_ledare_bild.0.alt,
+              '#attributes': {'loading': 'lazy'}
+            } }}
+          </figure>
+        {% endif %}
+      </div>
+      <div class="leader__text">
+        <h2 class="front-title">Körledaren</h2>
+        {{ node.field_ledare_text.processed }}
+        <p><a href="/historik">Körens dirigenter genom åren</a></p>
+      </div>
     </section>
   {% endif %}
 
-  {% if node.field_ledare_text.value or node.field_ledare_bild.0.entity %}
-    <section class="leader">
-      {% if node.field_ledare_bild.0.entity %}
-        <figure class="leader__photo">
-          {{ {
-            '#theme': 'image_style',
-            '#style_name': 'gob_portratt',
-            '#uri': node.field_ledare_bild.0.entity.uri.value,
-            '#width': node.field_ledare_bild.0.width,
-            '#height': node.field_ledare_bild.0.height,
-            '#alt': node.field_ledare_bild.0.alt,
-            '#attributes': {'loading': 'lazy'}
-          } }}
-        </figure>
-      {% endif %}
-      <div class="leader__text">
-        <p class="hero__eyebrow">Körledaren</p>
-        {{ node.field_ledare_text.processed }}
-        <p class="leader__more"><a href="/historik">Körens dirigenter genom åren →</a></p>
-      </div>
+  {% if node.field_allmant.value %}
+    <section class="about front-wrap front-section front-columns">
+      <h2 class="front-title">Om kören</h2>
+      <div>{{ node.field_allmant.processed }}</div>
     </section>
   {% endif %}
 
   <main role="main">
     <a id="main-content" tabindex="-1"></a>{# link is in html.html.twig #}
-    <div class="layout-content">
+    <div class="layout-content front-wrap">
+      {# Renders nothing visible, but carries the node's cache tags #}
       {{ page.content }}
     </div>
   </main>
 
   {% if page.footer %}
     <footer role="contentinfo">
-      {{ page.footer }}
+      <div class="front-wrap">{{ page.footer }}</div>
     </footer>
   {% endif %}
 

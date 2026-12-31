@@ -1,0 +1,21 @@
+uuid: 5fd7b461-d879-466b-8085-7e513a2de870
+langcode: sv
+status: true
+dependencies: {  }
+name: gob_startbild
+label: 'GoB startbild'
+effects:
+  58ffdeca-fa26-4070-916e-619a13727332:
+    uuid: 58ffdeca-fa26-4070-916e-619a13727332
+    id: image_scale
+    weight: 0
+    data:
+      width: 1800
+      height: null
+      upscale: false
+  a8a001bf-ad40-4525-b4d3-f72847939fac:
+    uuid: a8a001bf-ad40-4525-b4d3-f72847939fac
+    id: image_convert
+    weight: 1
+    data:
+      extension: webp
