@@ -82,6 +82,13 @@
     </section>
   {% endif %}
 
+  {% if node.field_allmant.value %}
+    <section class="about front-wrap front-section front-columns">
+      <h2 class="front-title">Om kören</h2>
+      <div>{{ node.field_allmant.processed }}</div>
+    </section>
+  {% endif %}
+
   {% if node.field_ledare_text.value or node.field_ledare_bild.0.entity %}
     <section class="leader front-wrap front-section front-columns">
       <div>
@@ -108,13 +115,6 @@
         {{ node.field_ledare_text.processed }}
         <p><a href="/historik">Körens dirigenter genom åren</a></p>
       </div>
-    </section>
-  {% endif %}
-
-  {% if node.field_allmant.value %}
-    <section class="about front-wrap front-section front-columns">
-      <h2 class="front-title">Om kören</h2>
-      <div>{{ node.field_allmant.processed }}</div>
     </section>
   {% endif %}
 
