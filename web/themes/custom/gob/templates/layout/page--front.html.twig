@@ -96,6 +96,10 @@
               '#alt': node.field_ledare_bild.0.alt,
               '#attributes': {'loading': 'lazy'}
             } }}
+            {# The image's title field holds the photo credit #}
+            {% if node.field_ledare_bild.0.title %}
+              <figcaption>{{ node.field_ledare_bild.0.title }}</figcaption>
+            {% endif %}
           </figure>
         {% endif %}
       </div>

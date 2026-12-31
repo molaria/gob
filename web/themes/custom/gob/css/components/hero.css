@@ -191,6 +191,12 @@ body.path-frontpage {
   border-radius: var(--radius-lg);
 }
 
+.leader__photo figcaption {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-ink-secondary);
+}
+
 /* The hero is the front page's one heading, and the startsida node has
    no visible output of its own */
 .path-frontpage .block-page-title-block,
